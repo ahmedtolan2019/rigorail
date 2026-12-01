@@ -38,7 +38,7 @@ jobs:
           VITE_APP_RELEASE: ${{ github.sha }}
       # Pages serves 404.html for unknown paths, which lets the SPA handle deep links.
       - run: cp dist/index.html dist/404.html
-      - uses: actions/upload-pages-artifact@v3
+      - uses: actions/upload-pages-artifact@v5
         with:
           path: dist
       - id: deployment
