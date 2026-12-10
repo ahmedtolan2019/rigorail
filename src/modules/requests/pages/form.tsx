@@ -14,7 +14,8 @@ import { toast } from 'sonner'
 import { ArrowLeft, CircleAlert, RotateCw } from 'lucide-react'
 import { useServices } from '@/shared/api/services'
 import { AccessBoundary } from '@/shared/auth/access'
-import { useConfiguration, selectRequestLimit } from '@/shared/config/business'
+import { selectRequestLimit } from '@/shared/config/business'
+import { useConfiguration } from '@/shared/config/hooks'
 import { ApiError } from '@/shared/api/client'
 import { money, normalizeNumber, getCurrency } from '@/shared/lib/format'
 import { Alert, AlertDescription, AlertTitle } from '@/shared/ui/alert'
@@ -67,12 +68,12 @@ import { detailOptions, requestKeys, saveRequest } from '../queries'
 import {
   requestCategories,
   requestInput,
-  toMinorUnits,
   type RequestRecord,
   type RequestInput,
 } from '../schema'
 import { AiSuggestion } from '../ai-suggestion'
 import { categoryIcons } from '../categories'
+import { isEditable, saveBlock } from '../rules'
 import { ns } from '../i18n'
 
 // Shared by /requests/new and /requests/$requestId/edit; list search lives on the parent.
@@ -119,7 +120,7 @@ function FormContent({ record }: { record?: RequestRecord }) {
     navigate = useNavigate()
   const search = listRoute.useSearch()
   const limit = useConfiguration(selectRequestLimit)
-  const editable = !record || record.status === 'draft'
+  const editable = isEditable(record)
   const [serverError, setServerError] = useState<unknown>(null)
   const [confirmReload, setConfirmReload] = useState(false)
   const form = useForm<RequestInput>({
@@ -153,18 +154,21 @@ function FormContent({ record }: { record?: RequestRecord }) {
   })
   async function save(values: RequestInput) {
     setServerError(null)
-    if (!editable) {
-      setServerError(new ApiError('Record changed', 409, 'conflict'))
-      return
-    }
-    if (!limit.isSuccess) {
-      setServerError(new Error('Configuration unavailable'))
-      return
-    }
-    if (toMinorUnits(values.amount) > limit.data) {
-      form.setError('amount', { message: 'limit' }, { shouldFocus: true })
-      return
-    }
+    const block = saveBlock({
+      record,
+      amount: values.amount,
+      limitMinor: limit.data,
+    })
+    if (block === 'locked')
+      return setServerError(new ApiError('Record changed', 409, 'conflict'))
+    if (block === 'configuration')
+      return setServerError(new Error('Configuration unavailable'))
+    if (block === 'limit')
+      return form.setError(
+        'amount',
+        { message: 'limit' },
+        { shouldFocus: true },
+      )
     try {
       const result = await mutation.mutateAsync(values)
       form.reset(values)

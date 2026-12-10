@@ -119,6 +119,7 @@ Controls to reuse before writing new ones:
 | Build, caching, security headers and release checklist                | `docs/deployment.md`                                             |
 | Building and presenting a client demo                                 | `docs/demo-playbook.md`                                          |
 | Presenter notes, cycles and their checks                              | `docs/presenter.md`                                              |
+| Portable core, business rules and building a native (Expo) app        | `docs/porting-to-expo.md`                                        |
 | Installed component source and exports                                | `docs/component-catalog.md`                                      |
 | UI patterns to copy (tokens, data tables, filters, exports, screens)  | `/design-system`, `/compositions` routes and their module source |
 | Reusable artwork, ambient decoration and adding new illustrations     | `/design-system?tab=illustrations`, `docs/illustrations.md`      |

@@ -1,6 +1,6 @@
 import { createRootRouteWithContext } from '@tanstack/react-router'
 import type { QueryClient } from '@tanstack/react-query'
-import type { Services } from '../api/services'
+import type { Services } from '../api/services-model'
 
 /**
  * Available to every route `loader`. Loaders should only prefetch queries

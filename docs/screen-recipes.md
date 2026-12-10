@@ -27,7 +27,12 @@ them. Each recipe names the working reference to copy from; read it with
    start with the module id, plain functions for writes
    (see [requests queries](../src/modules/requests/queries.ts)). Pages never build
    URLs or request bodies.
-5. Build the screens below, then update `contract.md` and the module `AGENTS.md`.
+5. Put business decisions in `rules.ts` with a test next to it: the next workflow
+   step and the permission it needs, editability, save preconditions (see
+   [requests rules](../src/modules/requests/rules.ts)). Pages render; rules and
+   queries decide. Keep `rules.ts`, `queries.ts` and `schema.ts` free of React and
+   browser APIs; `check:architecture` enforces it.
+6. Build the screens below, then update `contract.md` and the module `AGENTS.md`.
 
 ## Compose any screen
 
@@ -193,6 +198,7 @@ Run `npm run check:fast` while editing and `npm run check` before finishing.
 
 - [ ] The decision and its consequence are visible; the primary action is obvious.
 - [ ] All API calls live in `queries.ts`; schemas match `contracts/openapi.yaml`.
+- [ ] Business decisions live in `rules.ts` with tests; pages only render them.
 - [ ] URL holds shareable state; reload and back/forward restore the screen.
 - [ ] Loading, empty, no-match, error, denied and partial states exist.
 - [ ] Business references and names only; no internal ids on screen.

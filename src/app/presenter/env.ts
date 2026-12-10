@@ -1,5 +1,5 @@
 import type { AnyRouter } from '@tanstack/react-router'
-import type { Services } from '@/shared/api/services'
+import type { Services } from '@/shared/api/services-model'
 
 /**
  * What the cycle player needs from the mounted app. The host registers it on mount;

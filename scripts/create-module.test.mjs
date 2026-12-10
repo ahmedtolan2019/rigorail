@@ -15,6 +15,7 @@ test('a scaffolded module has every required contract file', () => {
   assert.match(files['public.ts'], /purchaseOrdersModule/)
   assert.match(files['permissions.ts'], /'purchase-orders\.read'/)
   assert.match(files['queries.ts'], /\['purchase-orders', scope\]/)
+  assert.match(files['rules.ts'], /Pages render; rules and queries decide/)
   assert.match(files['presenter.ts'], /route: '\/purchase-orders'/)
   assert.match(files['presenter.ts'], /tier: 'safe'/)
 })

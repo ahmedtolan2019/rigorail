@@ -1,6 +1,6 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
-import { allowedImport } from './architecture-rules.mjs'
+import { allowedImport, isPortable } from './architecture-rules.mjs'
 test('shared code cannot depend on app composition or business modules', () => {
   assert.equal(allowedImport('shared/ui/button.tsx', 'app/config.ts'), false)
   assert.equal(
@@ -320,4 +320,69 @@ test('a static import of presenter code from a page fails the audit; a guarded d
     1,
   )
   assert(!ownership.some((issue) => issue.startsWith('app/presenter/host.tsx')))
+})
+
+const portableIssues = (files) =>
+  audit(files).filter((issue) => issue.includes('portable'))
+test('portable files cannot touch browser globals', () => {
+  assert.equal(
+    portableIssues({
+      'src/modules/a/schema.ts': "document.title = 'x'; export {}",
+    }).length,
+    1,
+  )
+  // A type reference counts too: a copied file must still typecheck.
+  assert.equal(
+    portableIssues({
+      'src/shared/lib/focus.ts':
+        'export const focus = (node: HTMLElement) => node.focus()',
+    }).length,
+    1,
+  )
+  // Property names are not the global, and web-only files are free to use it.
+  assert.deepEqual(
+    portableIssues({
+      'src/modules/a/rules.ts':
+        "export const link = { location: '/a', history: 1 }; export const path = link.location",
+      'src/modules/a/page.tsx': "document.title = 'x'; export {}",
+      'src/modules/a/schema.test.ts': 'window.scrollTo(0, 0); export {}',
+    }),
+    [],
+  )
+})
+test('portable files import only allowlisted packages and portable files', () => {
+  assert.equal(
+    portableIssues({
+      'src/modules/a/queries.ts': "import 'react-dom'; export {}",
+    }).length,
+    1,
+  )
+  assert.equal(
+    portableIssues({
+      'src/shared/hooks/use-thing.ts': 'export const useThing = () => 1',
+      'src/modules/a/rules.ts':
+        "import type { useThing } from '@/shared/hooks/use-thing'; export type T = typeof useThing",
+    }).length,
+    1,
+  )
+  assert.deepEqual(
+    portableIssues({
+      'src/shared/lib/format.ts':
+        "import { z } from 'zod'; export const s = z.string()",
+      'src/modules/a/queries.ts':
+        "import { queryOptions } from '@tanstack/react-query'; import { s } from '@/shared/lib/format'; export const q = queryOptions({ queryKey: [s] })",
+    }),
+    [],
+  )
+})
+test('portable names cannot be .tsx', () => {
+  assert.equal(
+    portableIssues({ 'src/modules/a/rules.tsx': 'export const a = 1' }).length,
+    1,
+  )
+  assert.equal(isPortable('modules/a/pages/list.tsx'), false)
+  assert.equal(isPortable('modules/a/routes.ts'), false)
+  assert.equal(isPortable('shared/i18n/web.ts'), false)
+  assert.equal(isPortable('shared/i18n/core.ts'), true)
+  assert.equal(isPortable('modules/a/domain/totals.ts'), true)
 })

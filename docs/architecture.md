@@ -67,6 +67,16 @@ labels outside the module's `<id>.` / `<id>:` prefix. `app/modules.test.ts` fail
 when a module is half registered. Removing a module means deleting its folder and
 its lines in `app/modules.ts` (plus any demo transport fixtures).
 
+Pages render; rules and queries decide. A module's business decisions (which
+workflow step a record offers next, whether it is editable, what blocks a save)
+live in `rules.ts` with unit tests, its API calls in `queries.ts`, and its pages
+only map those answers to UI ([requests rules](../src/modules/requests/rules.ts)).
+These files, the schemas, permissions and dictionaries form the **portable core**:
+plain `.ts` with no React, DOM or web-only imports, enforced by
+`check:architecture`, so a native app copies it unchanged. Shared folders keep the
+same split: `model.ts` is portable, `hooks.ts` is the React side. See
+[porting-to-expo.md](porting-to-expo.md) for the full list and the native mapping.
+
 ## State ownership
 
 | State                                             | Owner                                           |

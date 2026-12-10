@@ -4,6 +4,51 @@ const isTest = (file) =>
 // Presenter code (docs/presenter.md) ships only in demo builds: module notes are read
 // by app/presenter alone, and app/presenter is reached only through the two guarded
 // dynamic imports in the shell and bootstrap.
+// Portable core (docs/porting-to-expo.md): platform-agnostic TypeScript that a
+// native app copies unchanged. A file is portable by its path; everything else
+// (every .tsx, routes, shared UI, hooks, theme, routing, app/**) is web-only.
+const portablePaths = [
+  /^modules\/[^/]+\/(schema|queries|permissions|permission-labels|i18n|messages|presenter|rules|paths)\.tsx?$/,
+  /^modules\/[^/]+\/domain\/.+\.tsx?$/,
+  /^shared\/api\/(client|contract|error-feedback|openapi\.gen|services-model)\.tsx?$/,
+  /^shared\/(auth\/model|capabilities\/model|uploads\/model|realtime\/events|data-table\/saved-views-model)\.tsx?$/,
+  // A folder's hooks.ts is its React side (auth/hooks.ts, config/hooks.ts).
+  /^shared\/(config|lib|presenter)\/(?!hooks\.tsx?$).+\.tsx?$/,
+  /^shared\/i18n\/(core|common|formatter)\.tsx?$/,
+]
+const isPortable = (file) =>
+  !isTest(file) && portablePaths.some((pattern) => pattern.test(file))
+/** Packages a portable file may import: each runs unchanged in React Native. */
+const portablePackages = new Set([
+  'zod',
+  '@tanstack/react-query',
+  'i18next',
+  'date-fns',
+  'zustand',
+  'clsx',
+  'tailwind-merge',
+])
+const packageName = (specifier) =>
+  specifier
+    .split('/')
+    .slice(0, specifier.startsWith('@') ? 2 : 1)
+    .join('/')
+const allowedPortablePackage = (specifier) =>
+  portablePackages.has(packageName(specifier))
+/** Browser globals a portable file must not reference. */
+const browserGlobals = new Set([
+  'document',
+  'window',
+  'localStorage',
+  'sessionStorage',
+  'navigator',
+  'location',
+  'history',
+  'matchMedia',
+  'BroadcastChannel',
+  'indexedDB',
+  'HTMLElement',
+])
 const isModulePresenter = (file) => /^modules\/[^/]+\/presenter\.ts$/.test(file)
 const isAppPresenter = (file) => file.startsWith('app/presenter/')
 const isSharedPresenter = (file) => file.startsWith('shared/presenter/')
@@ -36,6 +81,8 @@ export function allowedImport(from, to, { dynamic = false } = {}) {
   )
     return false
   if (isTest(to) && !isTest(from)) return false
+  // Portable files stay portable together: no web-only file, not even for a type.
+  if (isPortable(from) && !isPortable(to)) return false
   if (!allowedPresenterImport(from, to, dynamic)) return false
   if (from.startsWith('shared/') && !to.startsWith('shared/')) return false
   if (from.startsWith('modules/')) {
@@ -56,4 +103,4 @@ export function allowedImport(from, to, { dynamic = false } = {}) {
     return false
   return true
 }
-export { isTest }
+export { isTest, isPortable, allowedPortablePackage, browserGlobals }

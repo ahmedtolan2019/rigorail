@@ -1,4 +1,10 @@
-import { allowedImport, isTest } from './architecture-rules.mjs'
+import {
+  allowedImport,
+  allowedPortablePackage,
+  browserGlobals,
+  isPortable,
+  isTest,
+} from './architecture-rules.mjs'
 import ts from 'typescript'
 import { readdirSync, readFileSync, existsSync } from 'node:fs'
 import { isBuiltin } from 'node:module'
@@ -90,8 +96,22 @@ export function auditArchitecture(root) {
         ts.ScriptTarget.Latest,
         true,
       ),
-      edges = []
+      edges = [],
+      portable = isPortable(name)
+    if (portable && name.endsWith('.tsx'))
+      issues.push(
+        `${name}: portable files are plain .ts; move rendering into a page or component`,
+      )
     function inspect(node) {
+      if (
+        portable &&
+        ts.isIdentifier(node) &&
+        browserGlobals.has(node.text) &&
+        !isPropertyName(node)
+      )
+        issues.push(
+          `${name}: portable files cannot use the browser global ${node.text}; keep it in web-only code (docs/porting-to-expo.md)`,
+        )
       const dynamic =
         ts.isCallExpression(node) &&
         node.expression.kind === ts.SyntaxKind.ImportKeyword
@@ -129,6 +149,16 @@ export function auditArchitecture(root) {
           issues.push(
             `${name}: Node-only module ${specifier.text} is not part of this browser application`,
           )
+        const internalSpecifier =
+          specifier.text.startsWith('@/') || specifier.text.startsWith('.')
+        if (
+          portable &&
+          !internalSpecifier &&
+          !allowedPortablePackage(specifier.text)
+        )
+          issues.push(
+            `${name}: portable files cannot import ${specifier.text}; allowed packages are listed in scripts/architecture-rules.mjs`,
+          )
         let target = ts.resolveModuleName(specifier.text, file, options, ts.sys)
           .resolvedModule?.resolvedFileName
         const internal =
@@ -157,7 +187,11 @@ export function auditArchitecture(root) {
           )
         if (target?.startsWith(source + path.sep)) {
           if (!allowedImport(name, rel(target), { dynamic }))
-            issues.push(`${name} -> ${rel(target)} violates module ownership`)
+            issues.push(
+              portable && !isPortable(rel(target))
+                ? `${name} -> ${rel(target)}: a portable file imports only portable files; ${rel(target)} is web-only (docs/porting-to-expo.md)`
+                : `${name} -> ${rel(target)} violates module ownership`,
+            )
           const clause = ts.isImportDeclaration(node)
             ? node.importClause
             : undefined
@@ -184,6 +218,7 @@ export function auditArchitecture(root) {
     inspect(tree)
     graph.set(file, edges)
   }
+  const portableFiles = files.map(rel).filter(isPortable)
   const visited = new Set(),
     active = new Set()
   function visit(file, chain = []) {
@@ -198,5 +233,25 @@ export function auditArchitecture(root) {
     visited.add(file)
   }
   for (const file of files) visit(file)
-  return { files: files.length, issues }
+  return { files: files.length, issues, portable: portableFiles }
+}
+
+/** A name in a property position (`a.location`, `{ history: x }`), not a reference. */
+function isPropertyName(node) {
+  const parent = node.parent
+  if (!parent) return false
+  if (ts.isPropertyAccessExpression(parent) && parent.name === node) return true
+  if (ts.isQualifiedName(parent) && parent.right === node) return true
+  return (
+    (ts.isPropertyAssignment(parent) ||
+      ts.isPropertySignature(parent) ||
+      ts.isPropertyDeclaration(parent) ||
+      ts.isMethodDeclaration(parent) ||
+      ts.isMethodSignature(parent) ||
+      ts.isGetAccessorDeclaration(parent) ||
+      ts.isSetAccessorDeclaration(parent) ||
+      ts.isEnumMember(parent) ||
+      ts.isBindingElement(parent)) &&
+    parent.name === node
+  )
 }

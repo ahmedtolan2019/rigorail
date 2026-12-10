@@ -94,6 +94,12 @@ export const ns = defineTranslations(
   },
 )
 `,
+    'rules.ts': `// Business decisions: what a record allows next and what blocks a save.
+// Pages render; rules and queries decide. Plain TypeScript with no React or
+// browser APIs, so a native app copies it unchanged (docs/porting-to-expo.md).
+// Test every rule in rules.test.ts.
+export {}
+`,
     'schema.ts': `import { z } from 'zod'
 
 /** Placeholder record; replace with the agreed contract. */

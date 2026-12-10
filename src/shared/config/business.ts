@@ -1,6 +1,7 @@
 import { z } from 'zod'
-import { useQuery } from '@tanstack/react-query'
-import { useServices } from '../api/services'
+import { queryOptions } from '@tanstack/react-query'
+import type { ApiClient } from '../api/client'
+import type { Session } from '../auth/model'
 export const configurationSchema = z.object({
   revision: z.string(),
   limits: z.object({
@@ -9,11 +10,12 @@ export const configurationSchema = z.object({
   features: z.object({ aiSuggestions: z.boolean() }),
 })
 export type BusinessConfiguration = z.infer<typeof configurationSchema>
-export function useConfiguration<T>(
-  select: (configuration: BusinessConfiguration) => T,
+/** Business configuration for the session; `useConfiguration` (hooks.ts) reads it. */
+export function configurationOptions(
+  api: ApiClient,
+  session: Pick<Session, 'user' | 'workspace' | 'revision'>,
 ) {
-  const { api, session } = useServices()
-  return useQuery({
+  return queryOptions({
     queryKey: [
       'configuration',
       session.user.id,
@@ -22,7 +24,6 @@ export function useConfiguration<T>(
     ],
     queryFn: ({ signal }) =>
       api.request('/configuration', configurationSchema, { signal }),
-    select,
     staleTime: 60_000,
     refetchInterval: 60_000,
     retry: false,

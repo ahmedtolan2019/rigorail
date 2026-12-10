@@ -1,5 +1,4 @@
 import { z } from 'zod'
-import type { ModuleDefinition } from '../routing/module'
 
 /**
  * A server notification that data changed. Topics name business resources
@@ -20,7 +19,7 @@ export type RealtimeSource = (
  * with its id, and `refreshOn` lists the topics that make them stale.
  */
 export function invalidationsFor(
-  modules: readonly Pick<ModuleDefinition, 'id' | 'refreshOn'>[],
+  modules: readonly { id: string; refreshOn?: readonly string[] }[],
   event: RealtimeEvent,
 ) {
   return modules

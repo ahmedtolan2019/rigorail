@@ -47,6 +47,7 @@ import { ConfirmAction } from '@/shared/ui/confirm-action'
 import { FileUpload } from '@/shared/uploads/file-upload'
 import type { Attachment } from '@/shared/uploads/model'
 import { permissions } from '../permissions'
+import { isEditable, nextAction, statusAfter } from '../rules'
 import {
   attachToRequest,
   detailOptions,
@@ -94,7 +95,7 @@ function Detail() {
       if (previous)
         client.setQueryData<RequestRecord>(detailKey, {
           ...previous,
-          status: action === 'approve' ? 'approved' : 'pending',
+          status: statusAfter(action),
         })
       return { previous }
     },
@@ -113,7 +114,8 @@ function Detail() {
   })
   const [printing, setPrinting] = useState(false)
   const canEdit =
-    query.data?.status === 'draft' &&
+    !!query.data &&
+    isEditable(query.data) &&
     services.access.decide(permissions.edit, query.data).status === 'allowed'
   // Phone stack header: the reference as title, secondary actions in one menu.
   useScreen({
@@ -163,20 +165,12 @@ function Detail() {
   const item = query.data
   const can = (action: string) =>
     services.access.decide(action, item).status === 'allowed'
-  const next =
-    item.status === 'draft'
-      ? {
-          action: 'submit' as const,
-          icon: Send,
-          allowed: can(permissions.submit),
-        }
-      : item.status === 'pending'
-        ? {
-            action: 'approve' as const,
-            icon: CheckCheck,
-            allowed: can(permissions.approve),
-          }
-        : undefined
+  const step = nextAction(item)
+  const next = step && {
+    action: step.action,
+    icon: step.action === 'submit' ? Send : CheckCheck,
+    allowed: can(step.permission),
+  }
   return (
     <>
       <Link className={backLinkClass} to="/requests" search={search}>
