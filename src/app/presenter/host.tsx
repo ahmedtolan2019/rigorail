@@ -9,6 +9,7 @@ import { setActive, usePresenter, type CheckResult } from './store'
 // activation and the player environment and lazy-loads the panel and player.
 const PresenterUi = lazy(() => import('./ui'))
 const loadPlayer = () => import('./player')
+let urlRead = false
 
 declare global {
   interface Window {
@@ -42,6 +43,9 @@ export default function PresenterHost() {
     [router, services, i18n],
   )
   useEffect(() => {
+    // Once per page load: a persona switch remounts the host mid-cycle.
+    if (urlRead) return
+    urlRead = true
     const flag = new URLSearchParams(window.location.search).get('presenter')
     if (flag === '1') setActive(true)
     else if (flag === '0') setActive(false)

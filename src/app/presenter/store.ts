@@ -70,6 +70,8 @@ export function setActive(active: boolean) {
   } catch {
     /* Presenter mode still works for this page load. */
   }
+  // Opening presenter mode shows the panel; repeating the request keeps its state.
+  if (active === usePresenter.getState().active) return
   usePresenter.setState(active ? { active, panelOpen: true } : { active })
 }
 
