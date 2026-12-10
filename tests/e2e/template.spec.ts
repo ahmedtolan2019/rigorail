@@ -19,7 +19,16 @@ async function navigate(page: Page, name: string | RegExp) {
       .locator('[data-slot="app-header"]')
       .getByRole('link', { name, exact, includeHidden: true })
       .filter({ visible: true })
-    if (await tab.count()) return tab.first().click()
+    // A demo control remounts the session scope; gated tabs return once its
+    // capabilities load, so give them a moment before trying the More sheet.
+    const tabbed = await tab
+      .first()
+      .waitFor({ state: 'attached', timeout: 2000 })
+      .then(
+        () => true,
+        () => false,
+      )
+    if (tabbed) return tab.first().click()
     // Tab roots show the brand at the top (the title replaces it once scrolled).
     await page.evaluate(() => window.scrollTo(0, 0))
     const branded = await brand
@@ -267,7 +276,8 @@ test('Arabic RTL, Arabic amount entry, appearance and catalog work without page 
     'data-shell',
     'topbar',
   )
-  await navigate(page, 'نظام التصميم')
+  // Reference screens are reachable by URL only outside `npm run dev:reference`.
+  await page.goto('/design-system')
   await page.getByRole('tab', { name: 'الفهرس' }).click()
   await page.getByRole('searchbox', { name: 'ابحث عن مكون' }).fill('calendar')
   await expect(page.getByText('calendar', { exact: true })).toBeVisible()
