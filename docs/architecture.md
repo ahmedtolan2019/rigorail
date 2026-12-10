@@ -205,6 +205,22 @@ See [access-control.md](access-control.md) for integration and lifecycle details
 
 ## Loading and failure recovery
 
+Loading rule: pages and panels show skeletons that mirror their final layout
+(`PageSkeleton`, `DetailSkeleton`, table and card skeletons), so nothing jumps
+when data lands; spinners appear only inside the button that started the work.
+Warm navigations finish before `defaultPendingMs` (400 ms) and never flash a
+skeleton; navigation links preload on render, other links on intent. Lists stay
+server-paginated; phone card lists virtualize past 100 items. `ChartContainer` draws its SVG in a deferred, interruptible render, so a page's heading and numbers paint first inside a frame that is already sized. Images declare
+`width`, `height`, `loading="lazy"` and `decoding="async"`; the two fonts of the
+first paint are preloaded from `main.tsx`.
+
+Budgets: `check:bundle` (in `check`) caps the entry at 207 KiB JS and 40 KiB CSS
+gzip and every lazy chunk at 150 KiB (charts 200, Excel export 250). `check:perf`
+measures the demo build at 4x CPU throttle: LCP under 2 s, CLS under 0.05 on the
+four main screens, a warm route change under 300 ms and a tab change under
+200 ms to next paint. It is a separate command because timings vary by machine;
+run it after changes to the shell, the list or data loading.
+
 Use [error-handling.md](error-handling.md) for shared loading, background refresh,
 empty, validation, conflict and crash patterns. Errors map to localized categories;
 raw backend exception messages are not UI copy. Temporary capability errors preserve

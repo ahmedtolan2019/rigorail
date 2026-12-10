@@ -280,3 +280,28 @@ test('the simulated teammate approves only while simulation is on', async () => 
     vi.useRealTimers()
   }
 })
+
+test('the list handler answers within 100 ms at 5,000 records', async () => {
+  const demo = createDemoTransport(
+    [...requestPermissions, ...reportPermissions],
+    // Handler time only: no simulated network latency.
+    { sizes: { north: 5000, south: 0 }, latencyMs: 0 },
+  )
+  const api = new ApiClient('https://demo.local', demo.transport)
+  const queries = [
+    '/requests?page=1&size=50',
+    '/requests?status=pending&category=equipment&sort=amount&dir=desc&size=50',
+    '/requests?q=equipment&sort=title&dir=asc&page=3&size=20',
+  ]
+  // Warm up once (JIT), then take the slowest of several rounds.
+  for (const path of queries) await api.request(path, list)
+  let slowest = 0
+  for (let round = 0; round < 3; round++)
+    for (const path of queries) {
+      const started = performance.now()
+      const page = await api.request(path, list)
+      slowest = Math.max(slowest, performance.now() - started)
+      expect(page.total).toBeGreaterThan(0)
+    }
+  expect(slowest).toBeLessThanOrEqual(100)
+})

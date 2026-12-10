@@ -108,7 +108,10 @@ Copy from the [Request detail](../src/modules/requests/pages/detail.tsx).
    steps run directly; final or destructive ones use `ConfirmAction` with details.
    On success invalidate the module keys and toast the result; on 403 call
    `refreshSession()`. Show any failure with `Failure` above the content: a 409
-   explains that the record changed, and its retry reloads it.
+   explains that the record changed, and its retry reloads it. Make predictable
+   state changes optimistic: `onMutate` cancels the detail query, keeps the
+   previous record and writes the expected status; `onError` writes the previous
+   record back; `onSuccess` stores the server's record, then invalidates.
 5. **Body**: main content in two thirds (description, attachments with
    `FileUpload`, workflow), context in one third (summary values, owner, dates).
    For richer records follow `record-tabs`: lifecycle stepper, metric strip,

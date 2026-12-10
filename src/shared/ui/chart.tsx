@@ -55,6 +55,10 @@ function ChartContainer({
 }) {
   const uniqueId = React.useId()
   const chartId = `chart-${id ?? uniqueId.replace(/:/g, '')}`
+  // The SVG is the expensive part of a page with charts. It renders in a
+  // follow-up, interruptible render, so headings, numbers and the chart frame
+  // (sized by its classes, so nothing shifts) paint on the first frame.
+  const drawn = React.useDeferredValue(true, false)
 
   return (
     <ChartContext.Provider value={{ config }}>
@@ -70,11 +74,13 @@ function ChartContainer({
         {...props}
       >
         <ChartStyle id={chartId} config={config} />
-        <RechartsPrimitive.ResponsiveContainer
-          initialDimension={initialDimension}
-        >
-          {children}
-        </RechartsPrimitive.ResponsiveContainer>
+        {drawn && (
+          <RechartsPrimitive.ResponsiveContainer
+            initialDimension={initialDimension}
+          >
+            {children}
+          </RechartsPrimitive.ResponsiveContainer>
+        )}
       </div>
     </ChartContext.Provider>
   )

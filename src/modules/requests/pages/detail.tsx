@@ -76,20 +76,37 @@ function Detail() {
     client = useQueryClient()
   const { requestId } = route.useParams(),
     search = route.useSearch()
-  const query = useQuery(
-    detailOptions(services.api, services.session.workspace.id, requestId),
+  const detail = detailOptions(
+    services.api,
+    services.session.workspace.id,
+    requestId,
   )
+  const detailKey = detail.queryKey
+  const query = useQuery(detail)
   useDocumentTitle(query.data?.title, t('navigation'))
   const mutation = useMutation({
     mutationFn: (action: 'submit' | 'approve') =>
       runRequestAction(services.api, requestId, action, query.data!.version),
-    onSuccess: async (_, action) => {
+    // Optimistic: the status moves at once; a failure puts the record back.
+    onMutate: async (action) => {
+      await client.cancelQueries({ queryKey: detailKey })
+      const previous = client.getQueryData<RequestRecord>(detailKey)
+      if (previous)
+        client.setQueryData<RequestRecord>(detailKey, {
+          ...previous,
+          status: action === 'approve' ? 'approved' : 'pending',
+        })
+      return { previous }
+    },
+    onSuccess: async (record, action) => {
+      client.setQueryData(detailKey, record)
       toast.success(t(action === 'approve' ? 'approvalDone' : 'submitted'))
       await client.invalidateQueries({
         queryKey: requestKeys.all(services.session.workspace.id),
       })
     },
-    onError: (error) => {
+    onError: (error, _, context) => {
+      if (context?.previous) client.setQueryData(detailKey, context.previous)
       if (error instanceof ApiError && error.status === 403)
         void services.refreshSession()
     },

@@ -256,7 +256,12 @@ function NavigationItem({
   return (
     <SidebarMenuItem>
       <SidebarMenuButton asChild isActive={active} tooltip={t(entry.labelKey)}>
-        <Link {...entry.link} onClick={() => setOpenMobile(false)}>
+        {/* Navigation is always one tap away: load the code once it renders. */}
+        <Link
+          {...entry.link}
+          preload="render"
+          onClick={() => setOpenMobile(false)}
+        >
           <Icon aria-hidden="true" />
           <span>{t(entry.labelKey)}</span>
         </Link>
@@ -483,6 +488,7 @@ function TopNavigationLink({
   return (
     <Link
       {...entry.link}
+      preload="render"
       aria-label={t(entry.labelKey)}
       aria-current={active ? 'page' : undefined}
       className={cn(

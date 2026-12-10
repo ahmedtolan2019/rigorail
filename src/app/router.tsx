@@ -37,6 +37,11 @@ export const router = createRouter({
   // Back/forward returns to the previous scroll position, as in a classic site.
   scrollRestoration: true,
   defaultPendingComponent: PageSkeleton,
+  // Warm navigations (code and data cached or prefetched) finish well within
+  // this, so they never flash a skeleton; a skeleton that does show stays long
+  // enough to read as intentional instead of a flicker.
+  defaultPendingMs: 400,
+  defaultPendingMinMs: 300,
   // Phones slide pushed screens in and out (index.css); tablets, desktops and
   // reduced motion keep instant changes. Search-only changes never animate.
   defaultViewTransition: { types: screenTransition },

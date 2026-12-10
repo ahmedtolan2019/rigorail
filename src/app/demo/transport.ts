@@ -192,39 +192,61 @@ const response = (body: unknown, status = 200) =>
 function matches(
   item: RequestRecord,
   filter: RequestFilter,
-  skip?: keyof RequestFilter,
+  ...skips: (keyof RequestFilter)[]
 ) {
+  const skip = (key: keyof RequestFilter) => skips.includes(key)
   const q = filter.q.toLowerCase()
   return (
     (!q ||
       item.title.toLowerCase().includes(q) ||
       item.reference.toLowerCase().includes(q) ||
       item.description.toLowerCase().includes(q)) &&
-    (skip === 'status' ||
+    (skip('status') ||
       !filter.status.length ||
       filter.status.includes(item.status)) &&
-    (skip === 'category' ||
+    (skip('category') ||
       !filter.category.length ||
       filter.category.includes(item.category)) &&
-    (skip === 'owner' ||
+    (skip('owner') ||
       !filter.owner.length ||
       filter.owner.includes(item.ownerId)) &&
     (!filter.from || item.createdAt.slice(0, 10) >= filter.from) &&
     (!filter.to || item.createdAt.slice(0, 10) <= filter.to)
   )
 }
-function ownerCounts(scoped: RequestRecord[], filter: RequestFilter) {
-  return people
-    .map((person) => ({
-      ...person,
-      count: scoped.filter(
-        (item) => item.ownerId === person.id && matches(item, filter, 'owner'),
-      ).length,
-    }))
-    .sort((a, b) => b.count - a.count || a.name.localeCompare(b.name))
+/**
+ * One pass over the workspace: the matching records plus each facet's counts
+ * (a facet ignores its own filter, so its options show what choosing them gives).
+ */
+function tally(scoped: RequestRecord[], filter: RequestFilter) {
+  const status = new Map<string, number>()
+  const category = new Map<string, number>()
+  const owner = new Map<string, number>()
+  const filtered: RequestRecord[] = []
+  const add = (counts: Map<string, number>, key: string) =>
+    counts.set(key, (counts.get(key) ?? 0) + 1)
+  for (const item of scoped) {
+    if (!matches(item, filter, 'status', 'category', 'owner')) continue
+    const byStatus =
+      !filter.status.length || filter.status.includes(item.status)
+    const byCategory =
+      !filter.category.length || filter.category.includes(item.category)
+    const byOwner = !filter.owner.length || filter.owner.includes(item.ownerId)
+    if (byCategory && byOwner) add(status, item.status)
+    if (byStatus && byOwner) add(category, item.category)
+    if (byStatus && byCategory) add(owner, item.ownerId)
+    if (byStatus && byCategory && byOwner) filtered.push(item)
+  }
+  return { filtered, status, category, owner }
 }
-function ownerFacets(scoped: RequestRecord[], filter: RequestFilter) {
-  const counts = ownerCounts(scoped, filter).filter(
+const collator = new Intl.Collator()
+function ownerCounts(counts: Map<string, number>) {
+  return people
+    .map((person) => ({ ...person, count: counts.get(person.id) ?? 0 }))
+    .sort((a, b) => b.count - a.count || collator.compare(a.name, b.name))
+}
+function ownerFacets(counted: Map<string, number>, filter: RequestFilter) {
+  const counts = ownerCounts(counted).filter(
     (person) => person.count > 0 || filter.owner.includes(person.id),
   )
   const top = counts.slice(0, OWNER_FACETS)
@@ -238,14 +260,25 @@ function ownerFacets(scoped: RequestRecord[], filter: RequestFilter) {
     ownerTotal: counts.length,
   }
 }
-export function createDemoTransport(catalog: readonly PermissionDefinition[]) {
+export function createDemoTransport(
+  catalog: readonly PermissionDefinition[],
+  {
+    sizes = { north: 240, south: 180 },
+    latencyMs = 140,
+  }: {
+    /** Seeded requests per workspace; larger sizes exercise handler performance. */
+    sizes?: { north: number; south: number }
+    /** Simulated network latency per request. */
+    latencyMs?: number
+  } = {},
+) {
   let persona = 'manager',
     workspace = 'north',
     plan = 'pro',
     requestsEnabled = true
   const seed = () => [
-    ...seedRecords('north', 240),
-    ...seedRecords('south', 180),
+    ...seedRecords('north', sizes.north),
+    ...seedRecords('south', sizes.south),
   ]
   const records: RequestRecord[] = seed()
   const identity = createDemoIdentity()
@@ -326,7 +359,7 @@ export function createDemoTransport(catalog: readonly PermissionDefinition[]) {
       const timer = setTimeout(() => {
         request.signal.removeEventListener('abort', abort)
         resolve()
-      }, 140)
+      }, latencyMs)
       request.signal.addEventListener('abort', abort, { once: true })
     })
     request.signal.throwIfAborted()
@@ -439,7 +472,7 @@ export function createDemoTransport(catalog: readonly PermissionDefinition[]) {
         (item) => item.workspaceId === actor.workspace.id,
       )
       return response({
-        items: ownerCounts(scoped, filter)
+        items: ownerCounts(tally(scoped, filter).owner)
           .filter((person) => person.name.toLowerCase().includes(name))
           .slice(0, 20),
       })
@@ -453,7 +486,7 @@ export function createDemoTransport(catalog: readonly PermissionDefinition[]) {
       const scoped = records.filter(
         (item) => item.workspaceId === actor.workspace.id,
       )
-      const filtered = scoped.filter((item) => matches(item, search))
+      const { filtered, ...counts } = tally(scoped, search)
       const key = (item: RequestRecord) =>
         search.sort === 'title'
           ? item.title
@@ -466,28 +499,27 @@ export function createDemoTransport(catalog: readonly PermissionDefinition[]) {
                 : search.sort === 'created'
                   ? item.createdAt
                   : item.updatedAt
+      // Names and titles sort by language; ISO dates, ids and codes by code unit.
+      const text = search.sort === 'title' || search.sort === 'owner'
+      const compare = (left: string, right: string) =>
+        left < right ? -1 : left > right ? 1 : 0
       filtered.sort((a, b) => {
         const left = key(a),
           right = key(b)
         const order =
           typeof left === 'number' && typeof right === 'number'
             ? left - right
-            : String(left).localeCompare(String(right))
-        return (
-          (search.dir === 'asc' ? order : -order) || a.id.localeCompare(b.id)
-        )
+            : text
+              ? collator.compare(String(left), String(right))
+              : compare(String(left), String(right))
+        return (search.dir === 'asc' ? order : -order) || compare(a.id, b.id)
       })
       const facet = <K extends 'status' | 'category'>(
         field: K,
         keys: readonly RequestRecord[K][],
       ) =>
         Object.fromEntries(
-          keys.map((value) => [
-            value,
-            scoped.filter(
-              (item) => item[field] === value && matches(item, search, field),
-            ).length,
-          ]),
+          keys.map((value) => [value, counts[field].get(value) ?? 0]),
         )
       if (path === '/requests/export')
         return response({
@@ -504,7 +536,7 @@ export function createDemoTransport(catalog: readonly PermissionDefinition[]) {
         facets: {
           status: facet('status', ['draft', 'pending', 'approved']),
           category: facet('category', requestCategories),
-          ...ownerFacets(scoped, search),
+          ...ownerFacets(counts.owner, search),
         },
       })
     }

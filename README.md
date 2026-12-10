@@ -284,17 +284,18 @@ packages/create-rigorail/  The `npm create rigorail` initializer
 
 ## Scripts
 
-| Command                         | Purpose                                                                               |
-| ------------------------------- | ------------------------------------------------------------------------------------- |
-| `npm run dev`                   | Start the app with demo data at http://localhost:5173                                 |
-| `npm run check:fast`            | Lint, architecture, catalog, API types and typecheck while editing                    |
-| `npm run check`                 | Full gate: everything above plus unit tests, builds and bundle budget                 |
-| `npm run test:e2e`              | Browser flows and accessibility audits (`E2E_ALL_BROWSERS=1` adds Firefox and WebKit) |
-| `npm run context -- <module>`   | Print one module's contract, source map and focused checks                            |
-| `npm run module:create -- <id>` | Scaffold a checked domain module with a browser test                                  |
-| `npm run module:remove -- <id>` | Remove a module and report remaining references                                       |
-| `npm run api:types`             | Regenerate types from `contracts/openapi.yaml`                                        |
-| `npm run build`                 | Production build for your API (`VITE_APP_MODE=api`)                                   |
+| Command                         | Purpose                                                                                    |
+| ------------------------------- | ------------------------------------------------------------------------------------------ |
+| `npm run dev`                   | Start the app with demo data at http://localhost:5173                                      |
+| `npm run check:fast`            | Lint, architecture, catalog, API types and typecheck while editing                         |
+| `npm run check`                 | Full gate: everything above plus unit tests, builds and bundle budget                      |
+| `npm run test:e2e`              | Browser flows and accessibility audits (`E2E_ALL_BROWSERS=1` adds Firefox and WebKit)      |
+| `npm run check:perf`            | LCP, CLS and interaction budgets on the demo build at 4x CPU throttle (after `build:demo`) |
+| `npm run context -- <module>`   | Print one module's contract, source map and focused checks                                 |
+| `npm run module:create -- <id>` | Scaffold a checked domain module with a browser test                                       |
+| `npm run module:remove -- <id>` | Remove a module and report remaining references                                            |
+| `npm run api:types`             | Regenerate types from `contracts/openapi.yaml`                                             |
+| `npm run build`                 | Production build for your API (`VITE_APP_MODE=api`)                                        |
 
 ## Demo accounts
 
