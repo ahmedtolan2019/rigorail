@@ -31,6 +31,7 @@ npm run api:types           # regenerate API types after editing contracts/opena
 npm run module:create -- <id>  # scaffold a new domain module the template's way
 npm run module:remove -- <module> --dry-run # preview removing a module
 npm run check:fast           # lint, boundaries, catalog and types while editing
+npm run check:presenter     # presenter notes cover every routed screen
 npm run check               # full gate, demo/API builds and bundle budget
 npm run test:e2e            # browser tests; starts its own local Vite server
 npm run test:watch          # component tests during implementation
@@ -84,6 +85,24 @@ Report commands actually run and remaining gaps. Never hide failures.
 - Do not claim mocks are live backend integrations or generated types are runtime validation.
 - Use Conventional Commits when a commit is requested. Do not publish by default.
 
+## Client demos
+
+Demo builds carry presenter mode: notes for every screen and guided cycles through
+the real UI, authored in each module's `presenter.ts`. Building a client demo
+follows `docs/demo-playbook.md` (write `ai/domain.md` first); authoring notes and
+cycles follows `docs/presenter.md`. A screen is not done until it has a note;
+`npm run check:presenter` and `await window.__presenter.check()` verify them.
+
+Controls to reuse before writing new ones:
+
+- `DatePicker`, `DateRangePicker` (`shared/ui`): never native date inputs; lint
+  rejects `type="date"` in modules.
+- `RemoteCombobox` (`shared/ui/remote-combobox`): server-searched pickers.
+- `ConfirmAction` (`shared/ui/confirm-action`): destructive or final actions.
+- `DataTable` (`shared/data-table`): every list, with filters and saved views.
+- `UnsavedChangesGuard`: not available yet (planned); until then follow the
+  dirty-form handling in `docs/screen-recipes.md`.
+
 ## Context map
 
 | Need | Read |
@@ -98,6 +117,8 @@ Report commands actually run and remaining gaps. Never hide failures.
 | Loading, failures and recovery patterns | `docs/error-handling.md` |
 | External API, session, AI and hosting contract | `docs/backend-contract.md` |
 | Build, caching, security headers and release checklist | `docs/deployment.md` |
+| Building and presenting a client demo | `docs/demo-playbook.md` |
+| Presenter notes, cycles and their checks | `docs/presenter.md` |
 | Installed component source and exports | `docs/component-catalog.md` |
 | UI patterns to copy (tokens, data tables, filters, exports, screens) | `/design-system`, `/compositions` routes and their module source |
 | Reusable artwork, ambient decoration and adding new illustrations | `/design-system?tab=illustrations`, `docs/illustrations.md` |

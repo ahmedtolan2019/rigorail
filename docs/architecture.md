@@ -16,8 +16,8 @@ place that enables modules; `app/shell.tsx` renders the navigation they contribu
 
 | Layer | Owns | Allowed internal dependencies |
 | --- | --- | --- |
-| `src/app/` | Module composition, shell, identity, explicit demo transport | Shared code and module `public.ts` files |
-| `src/modules/<domain>/` | Routes, UI, strings, schemas, queries, permission vocabulary, tests | Own files, shared code, another module's `public.ts` |
+| `src/app/` | Module composition, shell, identity, explicit demo transport, presenter (demo builds only) | Shared code and module `public.ts` files; `app/presenter/**` also module `presenter.ts` files |
+| `src/modules/<domain>/` | Routes, UI, strings, schemas, queries, permission vocabulary, presenter notes, tests | Own files, shared code, another module's `public.ts` |
 | `src/shared/` | UI, transport, session adapters, capabilities, config, locale, theme | Shared code only |
 
 `npm run check:architecture` resolves TypeScript imports and dynamic imports,
@@ -33,6 +33,10 @@ and must exist. Production source cannot import helpers outside `src`; `main.tsx
 only composes app/shared code and the root `index.css`. TypeScript module resolution
 is cached during each audit to avoid repeatedly resolving the same dependencies.
 Only app composition imports and wires modules. Modules must not import app config.
+Presenter code is isolated: a module's `presenter.ts` imports only `shared/**` and
+only `app/presenter/**` imports it; `app/presenter/**` is reached only through the
+guarded dynamic imports in `app/shell.tsx` and `app/bootstrap.tsx`
+([presenter mode](presenter.md)).
 Read a module's `AGENTS.md` and `contract.md` before its implementation.
 
 ## Module composition
@@ -220,7 +224,7 @@ assistance, not an exhaustive affected-test calculation. Run `npm run check:fast
 and focused behavior tests while editing, then `npm run check` for a cohesive change.
 Browser tests are risk-based; full suite before broad UI/auth/routing releases.
 `check` builds explicit demo mode and separately compiles API mode using an example
-URL in a temporary directory. It asserts that API output excludes the demo transport.
+URL in a temporary directory. It asserts that API output excludes the demo transport and all presenter code.
 CI does not require or contact a live backend.
 Production builds require the API URL. Host static assets with SPA route fallback;
 `vite preview` is not a production server. Deployment/monitoring are application
@@ -237,6 +241,11 @@ integration tasks, not silently provisioned services.
 - Modules own routes, navigation, strings and permissions; the app only lists enabled modules.
 - One styling system (Tailwind + tokens in `index.css`) and one primitive library (Radix).
 - One list toolkit (`shared/data-table`) and one export path (`shared/export`).
+- Client demos run on demo builds with presenter mode: notes per screen and guided
+  cycles authored next to each module (`presenter.ts`), checked by
+  `check:presenter` and absent from API builds ([presenter](presenter.md)).
+- Product screens use the shared date pickers; lint rejects native date inputs
+  (`type="date"`, `datetime-local`) in `src/modules/**`.
 
 The check runs inside `npm run check` and the CI verify job, which also runs the
 Chromium browser suite on every pull request. Configure that job as

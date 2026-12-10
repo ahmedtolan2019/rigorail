@@ -1,6 +1,8 @@
 # Work plan and handoff
 
-Updated 2026-11-06. Backend stays external. The template is ready to start a real
+This file is the current state and next steps, not a log: rewrite entries instead
+of appending, and keep it under 16 KB (`npm run check:fast` fails above). Updated
+2026-12-10. Backend stays external. The template is ready to start a real
 product: define its first domain, agree the API, then build with the tools below.
 
 ## Delivered foundation
@@ -29,6 +31,29 @@ product: define its first domain, agree the API, then build with the tools below
   audits (light, dark, mobile, Arabic), Chromium desktop/mobile suite, Firefox and
   WebKit core flows in CI, bundle budget, Dependabot and a PR checklist.
 - Business references (REQ-1042) are shown instead of internal ids (AGENTS.md).
+
+## Client demos and presenter mode
+
+Branch `feat/presenter-mode` (upgrade phases 0-5 done):
+
+- Presenter mode in demo builds (`docs/presenter.md`): `Alt+Shift+P` or
+  `?presenter=1`; panel with screen notes, cycles and a map; cycle player with
+  spotlight, caption, toolbar, clicker keys, take over and restart; notes window
+  over `BroadcastChannel`; self-check (`window.__presenter.check()`).
+- Notes and the `requests.approval` cycle in `src/modules/requests/presenter.ts`;
+  reports notes; other routes exempt in `src/app/presenter/registry.ts`.
+- Checks: `check:presenter` (coverage, run by `build:demo`), architecture rules
+  for presenter imports, `check:bundle` and `check:production` prove API builds
+  ship no presenter code. `tests/e2e/presenter.spec.ts` covers activation, the
+  self-check and an Arabic run.
+- Demo services: `services.demo.reset()` and `setSimulation(on)`.
+- Scaffolding: `module:create` adds a `safe` note and registers it;
+  `module:remove` unregisters it; `npm run context` points at it.
+- Playbook for client demos: `docs/demo-playbook.md`. Lint forbids native date
+  inputs in modules.
+
+Gaps: phone layout for the panel and player, and `UnsavedChangesGuard`, are later
+phases. The notes window is desktop only.
 
 ## Verified
 
