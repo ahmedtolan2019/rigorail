@@ -5,6 +5,7 @@ import { configureFormatting, configureTimeZone } from '@/shared/lib/format'
 import { BrandMark } from '@/shared/brand/brand-mark'
 import { useTranslation } from 'react-i18next'
 import {
+  lazy,
   Suspense,
   useCallback,
   useEffect,
@@ -272,7 +273,28 @@ function SessionLoader({ runtime }: { runtime: Runtime }) {
     </>
   )
 }
+// Presenter notes window (?presenter=notes, docs/presenter.md), demo builds only.
+// Keep the condition inline so API builds replace it statically and drop the chunk.
+const NotesWindow =
+  import.meta.env.VITE_APP_MODE === 'demo' &&
+  import.meta.env.VITE_PRESENTER !== 'off' &&
+  new URLSearchParams(window.location.search).get('presenter') === 'notes'
+    ? lazy(() => import('./presenter/notes-window'))
+    : null
+
 export function Bootstrap() {
+  if (NotesWindow)
+    return (
+      <ThemeProvider defaultTheme="light" storageKey={`${appConfig.id}:theme`}>
+        <Suspense fallback={<Splash />}>
+          <NotesWindow />
+        </Suspense>
+      </ThemeProvider>
+    )
+  return <App />
+}
+
+function App() {
   const { t } = useTranslation()
   const [state, setState] = useState<{ runtime?: Runtime; error?: string }>({})
   const [client] = useState(() => new QueryClient())
