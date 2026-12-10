@@ -2,7 +2,7 @@
 
 This file is the current state and next steps, not a log: rewrite entries instead
 of appending, and keep it under 16 KB (`npm run check:fast` fails above). Updated
-2026-12-10. Backend stays external. The template is ready to start a real
+2026-12-11. Backend stays external. The template is ready to start a real
 product: define its first domain, agree the API, then build with the tools below.
 
 ## Delivered foundation
@@ -34,34 +34,43 @@ product: define its first domain, agree the API, then build with the tools below
 
 ## Client demos and presenter mode
 
-Branch `feat/presenter-mode` (upgrade phases 0-5 done):
+Branch `feat/presenter-mode`: upgrade phases 0-8 done (Run A: 0-5, Run B: 6-8).
 
 - Presenter mode in demo builds (`docs/presenter.md`): `Alt+Shift+P` or
   `?presenter=1`; panel with screen notes, cycles and a map; cycle player with
   spotlight, caption, toolbar, clicker keys, take over and restart; notes window
-  over `BroadcastChannel`; self-check (`window.__presenter.check()`).
+  over `BroadcastChannel`; self-check (`window.__presenter.check()`). On phones
+  the panel is a bottom sheet and the toolbar a compact dock above the tab bar.
 - Notes and the `requests.approval` cycle in `src/modules/requests/presenter.ts`;
   reports notes; other routes exempt in `src/app/presenter/registry.ts`.
-- Checks: `check:presenter` (coverage, run by `build:demo`), architecture rules
-  for presenter imports, `check:bundle` and `check:production` prove API builds
-  ship no presenter code. `tests/e2e/presenter.spec.ts` covers activation, the
-  self-check and an Arabic run.
-- Demo services: `services.demo.reset()` and `setSimulation(on)`.
-- Scaffolding: `module:create` adds a `safe` note and registers it;
-  `module:remove` unregisters it; `npm run context` points at it.
-- Playbook for client demos: `docs/demo-playbook.md`. Lint forbids native date
-  inputs in modules.
+- Checks: `check:presenter`, presenter import rules, `check:bundle` and
+  `check:production` prove API builds ship no presenter code.
+- Demo services: `services.demo.reset()` and `setSimulation(on)`. Playbook:
+  `docs/demo-playbook.md`.
+- Phones (phase 6): tab bar and More sheet, stack header (`useScreen`), `Modal`,
+  `ActionMenu` and `ResponsivePopover` become sheets, `DataTable` `mobileCard`
+  lists, `FormActions` save bar above the keyboard, PWA manifest.
+  `tests/e2e/mobile.spec.ts` covers them at 375px.
+- Gates (phase 7): `check:bundle` budgets (entry 207 KiB JS / 40 KiB CSS gzip,
+  lazy chunks 150 KiB); `npm run check:perf` (LCP, CLS, warm route, tab
+  interaction at 4x throttle; separate from `check` because timings vary by
+  machine); axe in Arabic and at 375px and for the presenter; token contrast unit
+  test; keyboard-only spec; lint bans physical left/right utilities.
+- Portable core (phase 8): `check:architecture` enforces plain-TS portable files
+  (`node scripts/architecture.mjs --portable`); `shared/i18n/{core,web}.ts`;
+  `modules/*/rules.ts` holds business decisions; `docs/porting-to-expo.md`.
 
-Gaps: phone layout for the panel and player, and `UnsavedChangesGuard`, are later
-phases. The notes window is desktop only.
+API-mode bundle growth from phases 1-4 is under 1 KiB JS (189.60 -> 189.69 KiB
+gzip entry). Gaps: `UnsavedChangesGuard`, the tokens export and sheets closing on
+browser back are not built; the notes window is desktop only. Next: phases 9-11
+of the upgrade brief (demo backend kit, promotions, UX defaults).
 
 ## Verified
 
-On 2026-11-06: `npm run check` (lint, architecture, catalog, API types, types,
-tooling and unit tests, demo/API builds, entry bundle under 240 KiB) and the full
-Chromium browser suite. WebKit passed the core flows locally. Firefox could not
-launch on the macOS development machine (Playwright profile error), so it is
-verified only in CI on Linux.
+On 2026-12-11: `npm run check`, the full Chromium desktop and mobile browser suite
+(`npm run test:e2e`) and `npm run check:perf`. WebKit passed the core flows
+locally earlier. Firefox could not launch on the macOS development machine
+(Playwright profile error), so it is verified only in CI on Linux.
 
 ## Next action
 
@@ -75,4 +84,4 @@ Real backend, identity provider, error/analytics services and ERP-scale data are
 not connected or load-tested. Export beyond 5,000 rows and import jobs are backend
 work. Private repository: https://github.com/ahmedtolan2019/react-ai-powered-template.
 `origin` points there; `upstream` preserves the original author's repository. Work
-happens on `template-agent-readiness`, targeting `main`. No deployment performed.
+happens on feature branches (currently `feat/presenter-mode`), targeting `main`. No deployment performed.
