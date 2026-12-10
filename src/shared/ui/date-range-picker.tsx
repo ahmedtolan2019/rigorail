@@ -6,7 +6,11 @@ import { cn } from '@/shared/lib/utils'
 import { useIsMobile } from '@/shared/hooks/use-mobile'
 import { Button } from './button'
 import { Calendar } from './calendar'
-import { Popover, PopoverContent, PopoverTrigger } from './popover'
+import {
+  ResponsivePopover,
+  ResponsivePopoverContent,
+  ResponsivePopoverTrigger,
+} from './responsive-popover'
 import {
   fromIsoDate,
   presetKeys,
@@ -80,7 +84,7 @@ export function DateRangePicker({
       ? format.formatRange(value.from, value.to)
       : (placeholder ?? t('dateRange'))
   return (
-    <Popover
+    <ResponsivePopover
       open={open}
       onOpenChange={(next) => {
         setOpen(next)
@@ -90,7 +94,7 @@ export function DateRangePicker({
         }
       }}
     >
-      <PopoverTrigger asChild>
+      <ResponsivePopoverTrigger asChild>
         <Button
           variant="outline"
           className={cn(
@@ -104,8 +108,10 @@ export function DateRangePicker({
           <span className="truncate">{label}</span>
           <ChevronDown aria-hidden="true" className="ms-auto opacity-50" />
         </Button>
-      </PopoverTrigger>
-      <PopoverContent
+      </ResponsivePopoverTrigger>
+      <ResponsivePopoverContent
+        title={placeholder ?? t('dateRange')}
+        sheetClassName="px-0 pb-0"
         align={align}
         collisionPadding={12}
         className="w-auto max-w-[calc(100vw-1.5rem)] p-0"
@@ -185,7 +191,7 @@ export function DateRangePicker({
             </div>
           </div>
         </div>
-      </PopoverContent>
-    </Popover>
+      </ResponsivePopoverContent>
+    </ResponsivePopover>
   )
 }

@@ -5,14 +5,14 @@ import { columnLabel } from './column-labels'
 import { RotateCcw, Settings2 } from 'lucide-react'
 import { Button } from '@/shared/ui/button'
 import {
-  DropdownMenu,
-  DropdownMenuCheckboxItem,
-  DropdownMenuContent,
-  DropdownMenuItem,
-  DropdownMenuLabel,
-  DropdownMenuSeparator,
-  DropdownMenuTrigger,
-} from '@/shared/ui/dropdown-menu'
+  ActionMenu,
+  ActionMenuCheckboxItem,
+  ActionMenuContent,
+  ActionMenuItem,
+  ActionMenuLabel,
+  ActionMenuSeparator,
+  ActionMenuTrigger,
+} from '@/shared/ui/action-menu'
 
 /** Column visibility menu. Columns declare `meta.label` for a translated name. */
 export function DataTableViewOptions<TData>({
@@ -30,8 +30,8 @@ export function DataTableViewOptions<TData>({
     .filter((column) => column.getCanHide() && !column.getIsVisible()).length
   const setPreferences = usePreferences((state) => state.set)
   return (
-    <DropdownMenu>
-      <DropdownMenuTrigger asChild>
+    <ActionMenu>
+      <ActionMenuTrigger asChild>
         <Button variant="outline" className="gap-1.5 px-3">
           <Settings2 aria-hidden="true" />
           <span className="sr-only sm:not-sr-only">{t('view')}</span>
@@ -46,14 +46,14 @@ export function DataTableViewOptions<TData>({
             </span>
           )}
         </Button>
-      </DropdownMenuTrigger>
-      <DropdownMenuContent align="end" className="w-60">
-        <DropdownMenuLabel>{t('toggleColumns')}</DropdownMenuLabel>
-        <DropdownMenuSeparator />
+      </ActionMenuTrigger>
+      <ActionMenuContent align="end" className="w-60" title={t('view')}>
+        <ActionMenuLabel>{t('toggleColumns')}</ActionMenuLabel>
+        <ActionMenuSeparator />
         <ColumnItems table={table} />
-        <DropdownMenuSeparator />
+        <ActionMenuSeparator />
         {/* A personal preference: every table follows it. */}
-        <DropdownMenuCheckboxItem
+        <ActionMenuCheckboxItem
           checked={pinned}
           onCheckedChange={(value) =>
             setPreferences({ tableHeader: value ? 'pinned' : 'scroll' })
@@ -61,8 +61,8 @@ export function DataTableViewOptions<TData>({
           onSelect={(event) => event.preventDefault()}
         >
           {t('pinHeader')}
-        </DropdownMenuCheckboxItem>
-        <DropdownMenuCheckboxItem
+        </ActionMenuCheckboxItem>
+        <ActionMenuCheckboxItem
           checked={pinnedPages}
           onCheckedChange={(value) =>
             setPreferences({ tablePagination: value ? 'pinned' : 'scroll' })
@@ -70,10 +70,10 @@ export function DataTableViewOptions<TData>({
           onSelect={(event) => event.preventDefault()}
         >
           {t('pinPagination')}
-        </DropdownMenuCheckboxItem>
-        <DropdownMenuSeparator />
+        </ActionMenuCheckboxItem>
+        <ActionMenuSeparator />
         {/* Restores the table's initial visibility, pinning and sizing. */}
-        <DropdownMenuItem
+        <ActionMenuItem
           onClick={() => {
             table.resetColumnVisibility()
             table.resetColumnPinning()
@@ -82,9 +82,9 @@ export function DataTableViewOptions<TData>({
         >
           <RotateCcw />
           {t('resetColumns')}
-        </DropdownMenuItem>
-      </DropdownMenuContent>
-    </DropdownMenu>
+        </ActionMenuItem>
+      </ActionMenuContent>
+    </ActionMenu>
   )
 }
 
@@ -100,14 +100,14 @@ function ColumnItems<TData>({ table }: { table: Table<TData> }) {
       .map((column) => ({ column, label: columnLabel(table, column) }))
       .filter(({ column, label }) => column.getCanHide() && label !== '')
       .map(({ column, label }) => (
-        <DropdownMenuCheckboxItem
+        <ActionMenuCheckboxItem
           key={column.id}
           checked={column.getIsVisible()}
           onCheckedChange={(value) => column.toggleVisibility(value)}
           onSelect={(event) => event.preventDefault()}
         >
           {label}
-        </DropdownMenuCheckboxItem>
+        </ActionMenuCheckboxItem>
       ))
   )
 }

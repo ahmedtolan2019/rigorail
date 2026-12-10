@@ -23,11 +23,11 @@ import { Button } from '@/shared/ui/button'
 import { Card, CardContent, CardHeader, CardTitle } from '@/shared/ui/card'
 import { ConfirmAction } from '@/shared/ui/confirm-action'
 import {
-  DropdownMenu,
-  DropdownMenuContent,
-  DropdownMenuItem,
-  DropdownMenuTrigger,
-} from '@/shared/ui/dropdown-menu'
+  ActionMenu,
+  ActionMenuContent,
+  ActionMenuItem,
+  ActionMenuTrigger,
+} from '@/shared/ui/action-menu'
 import { ns } from '../messages'
 import { registerCopy } from '../example-utils'
 import {
@@ -244,16 +244,16 @@ export default function Customer360() {
                 {hold ? t('cxRelease') : t('cxHold')}
               </Button>
             </ConfirmAction>
-            <DropdownMenu>
-              <DropdownMenuTrigger asChild>
+            <ActionMenu>
+              <ActionMenuTrigger asChild>
                 <Button className="flex-1 sm:flex-none">
                   <Plus data-icon="inline-start" />
                   {t('cxLog')}
                 </Button>
-              </DropdownMenuTrigger>
-              <DropdownMenuContent align="end">
+              </ActionMenuTrigger>
+              <ActionMenuContent align="end">
                 {kinds.map((kind) => (
-                  <DropdownMenuItem
+                  <ActionMenuItem
                     key={kind.key}
                     onClick={() => {
                       setTimeline((list) => [
@@ -271,10 +271,10 @@ export default function Customer360() {
                   >
                     <kind.icon />
                     {t(kind.key)}
-                  </DropdownMenuItem>
+                  </ActionMenuItem>
                 ))}
-              </DropdownMenuContent>
-            </DropdownMenu>
+              </ActionMenuContent>
+            </ActionMenu>
           </>
         }
       />

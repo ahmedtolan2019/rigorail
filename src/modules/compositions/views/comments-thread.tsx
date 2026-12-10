@@ -8,11 +8,11 @@ import { Avatar, AvatarFallback } from '@/shared/ui/avatar'
 import { Button } from '@/shared/ui/button'
 import { Card } from '@/shared/ui/card'
 import {
-  DropdownMenu,
-  DropdownMenuContent,
-  DropdownMenuItem,
-  DropdownMenuTrigger,
-} from '@/shared/ui/dropdown-menu'
+  ActionMenu,
+  ActionMenuContent,
+  ActionMenuItem,
+  ActionMenuTrigger,
+} from '@/shared/ui/action-menu'
 import { Textarea } from '@/shared/ui/textarea'
 import { ns } from '../messages'
 import { registerCopy } from '../example-utils'
@@ -370,8 +370,8 @@ export default function CommentsThread() {
                 </p>
                 {/* Only the author can change a comment; the backend enforces this too. */}
                 {comment.author === ME && editing !== comment.id && (
-                  <DropdownMenu>
-                    <DropdownMenuTrigger asChild>
+                  <ActionMenu>
+                    <ActionMenuTrigger asChild>
                       <Button
                         size="icon"
                         variant="ghost"
@@ -380,12 +380,12 @@ export default function CommentsThread() {
                       >
                         <MoreHorizontal />
                       </Button>
-                    </DropdownMenuTrigger>
-                    <DropdownMenuContent align="end">
-                      <DropdownMenuItem onClick={() => setEditing(comment.id)}>
+                    </ActionMenuTrigger>
+                    <ActionMenuContent align="end">
+                      <ActionMenuItem onClick={() => setEditing(comment.id)}>
                         {t('ctEdit')}
-                      </DropdownMenuItem>
-                      <DropdownMenuItem
+                      </ActionMenuItem>
+                      <ActionMenuItem
                         variant="destructive"
                         onClick={() => {
                           const before = threads
@@ -406,9 +406,9 @@ export default function CommentsThread() {
                         }}
                       >
                         {t('ctDelete')}
-                      </DropdownMenuItem>
-                    </DropdownMenuContent>
-                  </DropdownMenu>
+                      </ActionMenuItem>
+                    </ActionMenuContent>
+                  </ActionMenu>
                 )}
               </div>
               {editing === comment.id ? (

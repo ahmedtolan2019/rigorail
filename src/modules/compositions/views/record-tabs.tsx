@@ -31,11 +31,11 @@ import { Button } from '@/shared/ui/button'
 import { Card, CardContent, CardHeader, CardTitle } from '@/shared/ui/card'
 import { ConfirmAction } from '@/shared/ui/confirm-action'
 import {
-  DropdownMenu,
-  DropdownMenuContent,
-  DropdownMenuItem,
-  DropdownMenuTrigger,
-} from '@/shared/ui/dropdown-menu'
+  ActionMenu,
+  ActionMenuContent,
+  ActionMenuItem,
+  ActionMenuTrigger,
+} from '@/shared/ui/action-menu'
 import {
   Table,
   TableBody,
@@ -272,8 +272,8 @@ export default function RecordTabs() {
         }
         actions={
           <>
-            <DropdownMenu>
-              <DropdownMenuTrigger asChild>
+            <ActionMenu>
+              <ActionMenuTrigger asChild>
                 <Button
                   size="icon"
                   variant="outline"
@@ -282,18 +282,18 @@ export default function RecordTabs() {
                 >
                   <MoreHorizontal />
                 </Button>
-              </DropdownMenuTrigger>
-              <DropdownMenuContent align="end">
-                <DropdownMenuItem onClick={() => setPrinting(true)}>
+              </ActionMenuTrigger>
+              <ActionMenuContent align="end">
+                <ActionMenuItem onClick={() => setPrinting(true)}>
                   <Printer />
                   {t('print')}
-                </DropdownMenuItem>
-                <DropdownMenuItem onClick={exportCsv}>
+                </ActionMenuItem>
+                <ActionMenuItem onClick={exportCsv}>
                   <Download />
                   {t('rtExport')}
-                </DropdownMenuItem>
-              </DropdownMenuContent>
-            </DropdownMenu>
+                </ActionMenuItem>
+              </ActionMenuContent>
+            </ActionMenu>
             {!approved ? (
               <ConfirmAction
                 tone="default"

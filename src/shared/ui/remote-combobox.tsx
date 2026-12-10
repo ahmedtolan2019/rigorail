@@ -13,7 +13,11 @@ import {
   CommandItem,
   CommandList,
 } from './command'
-import { Popover, PopoverContent, PopoverTrigger } from './popover'
+import {
+  ResponsivePopover,
+  ResponsivePopoverContent,
+  ResponsivePopoverTrigger,
+} from './responsive-popover'
 import { Spinner } from './spinner'
 
 export interface RemoteSearchResult {
@@ -132,8 +136,8 @@ export function RemoteCombobox({
     setOpen(next)
   }
   return (
-    <Popover open={open} onOpenChange={toggle}>
-      <PopoverTrigger asChild>
+    <ResponsivePopover open={open} onOpenChange={toggle}>
+      <ResponsivePopoverTrigger asChild>
         <Button
           id={id}
           type="button"
@@ -153,8 +157,10 @@ export function RemoteCombobox({
           <span className="min-w-0 truncate">{label}</span>
           <ChevronsUpDown className="size-4 shrink-0 opacity-50" />
         </Button>
-      </PopoverTrigger>
-      <PopoverContent
+      </ResponsivePopoverTrigger>
+      <ResponsivePopoverContent
+        title={ariaLabel ?? placeholder ?? t('selectOption')}
+        sheetClassName="px-2"
         className="w-(--radix-popover-trigger-width) min-w-80 p-0"
         align="start"
       >
@@ -258,7 +264,7 @@ export function RemoteCombobox({
             )}
           </CommandList>
         </Command>
-      </PopoverContent>
-    </Popover>
+      </ResponsivePopoverContent>
+    </ResponsivePopover>
   )
 }

@@ -78,6 +78,7 @@ export const en = {
   account: 'Account',
   sortedAscending: 'sorted ascending',
   sortedDescending: 'sorted descending',
+  sort: 'Sort',
   sortAscending: 'Sort ascending',
   sortDescending: 'Sort descending',
   hideColumn: 'Hide column',
@@ -197,6 +198,12 @@ export const en = {
   undo: 'Undo',
   cannotUndo: 'This cannot be undone.',
   moreCount: '+{{count}} more',
+  actions: 'Actions',
+  back: 'Back',
+  settings: 'Settings',
+  language: 'Language',
+  pageShort: '{{page}} / {{pages}}',
+  pageLoaded: '{{title}}, page loaded',
 }
 export const ar: Record<keyof typeof en, string> &
   ArabicPlurals<keyof typeof en> = {
@@ -271,6 +278,7 @@ export const ar: Record<keyof typeof en, string> &
   account: 'الحساب',
   sortedAscending: 'ترتيب تصاعدي',
   sortedDescending: 'ترتيب تنازلي',
+  sort: 'ترتيب',
   sortAscending: 'ترتيب تصاعدي',
   sortDescending: 'ترتيب تنازلي',
   hideColumn: 'إخفاء العمود',
@@ -389,4 +397,10 @@ export const ar: Record<keyof typeof en, string> &
   undo: 'تراجع',
   cannotUndo: 'لا يمكن التراجع عن هذا الإجراء.',
   moreCount: '+{{count}} أخرى',
+  actions: 'الإجراءات',
+  back: 'رجوع',
+  settings: 'الإعدادات',
+  language: 'اللغة',
+  pageShort: '{{page}} من {{pages}}',
+  pageLoaded: 'تم فتح صفحة {{title}}',
 }

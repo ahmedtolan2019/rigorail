@@ -21,14 +21,14 @@ import {
 } from '@/shared/ui/card'
 import { ConfirmAction } from '@/shared/ui/confirm-action'
 import {
-  Dialog,
-  DialogContent,
-  DialogDescription,
-  DialogFooter,
-  DialogHeader,
-  DialogTitle,
-  DialogTrigger,
-} from '@/shared/ui/dialog'
+  Modal,
+  ModalContent,
+  ModalDescription,
+  ModalFooter,
+  ModalHeader,
+  ModalTitle,
+  ModalTrigger,
+} from '@/shared/ui/modal'
 import {
   Field,
   FieldDescription,
@@ -282,7 +282,7 @@ function ChangePassword() {
   const errors = form.formState.errors
   const fieldError = errors.current || errors.password
   return (
-    <Dialog
+    <Modal
       open={open}
       onOpenChange={(next) => {
         setOpen(next)
@@ -292,14 +292,14 @@ function ChangePassword() {
         }
       }}
     >
-      <DialogTrigger asChild>
+      <ModalTrigger asChild>
         <Button variant="outline">{t('changePassword')}</Button>
-      </DialogTrigger>
-      <DialogContent className="sm:max-w-md">
-        <DialogHeader>
-          <DialogTitle>{t('changePassword')}</DialogTitle>
-          <DialogDescription>{t('changePasswordHint')}</DialogDescription>
-        </DialogHeader>
+      </ModalTrigger>
+      <ModalContent className="sm:max-w-md">
+        <ModalHeader>
+          <ModalTitle>{t('changePassword')}</ModalTitle>
+          <ModalDescription>{t('changePasswordHint')}</ModalDescription>
+        </ModalHeader>
         <form
           noValidate
           id="change-password"
@@ -364,7 +364,7 @@ function ChangePassword() {
             {change.isError && !fieldError && <Failure error={change.error} />}
           </FieldGroup>
         </form>
-        <DialogFooter>
+        <ModalFooter>
           <Button variant="outline" onClick={() => setOpen(false)}>
             {t('cancel')}
           </Button>
@@ -376,9 +376,9 @@ function ChangePassword() {
             {change.isPending && <Spinner data-icon="inline-start" />}
             {t('updatePassword')}
           </Button>
-        </DialogFooter>
-      </DialogContent>
-    </Dialog>
+        </ModalFooter>
+      </ModalContent>
+    </Modal>
   )
 }
 

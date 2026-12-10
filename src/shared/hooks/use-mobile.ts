@@ -1,19 +1,14 @@
-import * as React from 'react'
+import { useMediaQuery } from './use-media-query'
 
-const MOBILE_BREAKPOINT = 768
+/** Tailwind's `md` breakpoint: below it the app behaves like a phone app. */
+export const MOBILE_BREAKPOINT = 768
+const phoneQuery = `(max-width: ${MOBILE_BREAKPOINT - 0.02}px)`
 
+/**
+ * True below `md`. Shared primitives (modal, action menu, pickers, confirmations)
+ * switch to bottom sheets with it, so modules never branch on the device. It reads
+ * the media query synchronously, so a sheet never renders first as a dialog.
+ */
 export function useIsMobile() {
-  const [isMobile, setIsMobile] = React.useState<boolean | undefined>(undefined)
-
-  React.useEffect(() => {
-    const mql = window.matchMedia(`(max-width: ${MOBILE_BREAKPOINT - 1}px)`)
-    const onChange = () => {
-      setIsMobile(window.innerWidth < MOBILE_BREAKPOINT)
-    }
-    mql.addEventListener('change', onChange)
-    setIsMobile(window.innerWidth < MOBILE_BREAKPOINT)
-    return () => mql.removeEventListener('change', onChange)
-  }, [])
-
-  return !!isMobile
+  return useMediaQuery(phoneQuery)
 }

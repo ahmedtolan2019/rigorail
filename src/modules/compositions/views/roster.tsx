@@ -5,13 +5,13 @@ import { TriangleAlert } from 'lucide-react'
 import { cn } from '@/shared/lib/utils'
 import { Card } from '@/shared/ui/card'
 import {
-  DropdownMenu,
-  DropdownMenuContent,
-  DropdownMenuLabel,
-  DropdownMenuRadioGroup,
-  DropdownMenuRadioItem,
-  DropdownMenuTrigger,
-} from '@/shared/ui/dropdown-menu'
+  ActionMenu,
+  ActionMenuContent,
+  ActionMenuLabel,
+  ActionMenuRadioGroup,
+  ActionMenuRadioItem,
+  ActionMenuTrigger,
+} from '@/shared/ui/action-menu'
 import { ns } from '../messages'
 
 const shifts = ['morning', 'evening', 'night', 'off', 'leave'] as const
@@ -196,8 +196,8 @@ export default function Roster() {
                     </th>
                     {plan[row]!.map((shift, day) => (
                       <td key={day} className="border-b p-1">
-                        <DropdownMenu>
-                          <DropdownMenuTrigger
+                        <ActionMenu>
+                          <ActionMenuTrigger
                             aria-label={`${person}, ${days[day]!.long}: ${t(style[shift].label)}`}
                             className={cn(
                               'grid h-8 w-full place-items-center rounded-md text-xs font-semibold transition-shadow hover:ring-1 hover:ring-border focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none data-[state=open]:ring-2 data-[state=open]:ring-primary',
@@ -206,28 +206,26 @@ export default function Roster() {
                             )}
                           >
                             {t(style[shift].short)}
-                          </DropdownMenuTrigger>
-                          <DropdownMenuContent align="center">
-                            <DropdownMenuLabel>
-                              {days[day]!.long}
-                            </DropdownMenuLabel>
-                            <DropdownMenuRadioGroup
+                          </ActionMenuTrigger>
+                          <ActionMenuContent align="center">
+                            <ActionMenuLabel>{days[day]!.long}</ActionMenuLabel>
+                            <ActionMenuRadioGroup
                               value={shift}
                               onValueChange={(value) =>
                                 assign(row, day, value as Shift)
                               }
                             >
                               {shifts.map((option) => (
-                                <DropdownMenuRadioItem
+                                <ActionMenuRadioItem
                                   key={option}
                                   value={option}
                                 >
                                   {t(style[option].label)}
-                                </DropdownMenuRadioItem>
+                                </ActionMenuRadioItem>
                               ))}
-                            </DropdownMenuRadioGroup>
-                          </DropdownMenuContent>
-                        </DropdownMenu>
+                            </ActionMenuRadioGroup>
+                          </ActionMenuContent>
+                        </ActionMenu>
                       </td>
                     ))}
                     <td

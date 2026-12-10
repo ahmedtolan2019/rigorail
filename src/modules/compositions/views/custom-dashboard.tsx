@@ -20,12 +20,12 @@ import { cn } from '@/shared/lib/utils'
 import { Button } from '@/shared/ui/button'
 import { Card } from '@/shared/ui/card'
 import {
-  DropdownMenu,
-  DropdownMenuContent,
-  DropdownMenuItem,
-  DropdownMenuLabel,
-  DropdownMenuTrigger,
-} from '@/shared/ui/dropdown-menu'
+  ActionMenu,
+  ActionMenuContent,
+  ActionMenuItem,
+  ActionMenuLabel,
+  ActionMenuTrigger,
+} from '@/shared/ui/action-menu'
 import { ns } from '../messages'
 import { registerCopy } from '../example-utils'
 import { BudgetBar, Metric, Sparkline } from '../sections/record'
@@ -210,22 +210,22 @@ export default function CustomDashboard() {
         <div className="ms-auto flex flex-wrap gap-2">
           {editing && (
             <>
-              <DropdownMenu>
-                <DropdownMenuTrigger asChild>
+              <ActionMenu>
+                <ActionMenuTrigger asChild>
                   <Button variant="outline" size="sm">
                     <Plus data-icon="inline-start" />
                     {t('cdAdd')}
                   </Button>
-                </DropdownMenuTrigger>
-                <DropdownMenuContent align="end">
-                  <DropdownMenuLabel>{t('cdAdd')}</DropdownMenuLabel>
+                </ActionMenuTrigger>
+                <ActionMenuContent align="end">
+                  <ActionMenuLabel>{t('cdAdd')}</ActionMenuLabel>
                   {missing.length === 0 ? (
                     <p className="px-2 py-1.5 text-sm text-muted-foreground">
                       {t('cdAllAdded')}
                     </p>
                   ) : (
                     missing.map((id) => (
-                      <DropdownMenuItem
+                      <ActionMenuItem
                         key={id}
                         onClick={() =>
                           setLayout([
@@ -235,11 +235,11 @@ export default function CustomDashboard() {
                         }
                       >
                         {name(id)}
-                      </DropdownMenuItem>
+                      </ActionMenuItem>
                     ))
                   )}
-                </DropdownMenuContent>
-              </DropdownMenu>
+                </ActionMenuContent>
+              </ActionMenu>
               <Button
                 variant="ghost"
                 size="sm"

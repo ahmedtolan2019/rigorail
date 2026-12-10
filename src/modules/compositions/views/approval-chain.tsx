@@ -15,12 +15,12 @@ import { Avatar, AvatarFallback } from '@/shared/ui/avatar'
 import { Button } from '@/shared/ui/button'
 import { Card } from '@/shared/ui/card'
 import {
-  DropdownMenu,
-  DropdownMenuContent,
-  DropdownMenuItem,
-  DropdownMenuLabel,
-  DropdownMenuTrigger,
-} from '@/shared/ui/dropdown-menu'
+  ActionMenu,
+  ActionMenuContent,
+  ActionMenuItem,
+  ActionMenuLabel,
+  ActionMenuTrigger,
+} from '@/shared/ui/action-menu'
 import { ToggleGroup, ToggleGroupItem } from '@/shared/ui/toggle-group'
 import { ns } from '../messages'
 
@@ -195,19 +195,17 @@ export default function ApprovalChain() {
                         <BellRing data-icon="inline-start" />
                         {t('remind')}
                       </Button>
-                      <DropdownMenu>
-                        <DropdownMenuTrigger asChild>
+                      <ActionMenu>
+                        <ActionMenuTrigger asChild>
                           <Button size="sm" variant="ghost">
                             <UserRoundCog data-icon="inline-start" />
                             {t('reassign')}
                           </Button>
-                        </DropdownMenuTrigger>
-                        <DropdownMenuContent align="end">
-                          <DropdownMenuLabel>
-                            {t('reassignTo')}
-                          </DropdownMenuLabel>
+                        </ActionMenuTrigger>
+                        <ActionMenuContent align="end">
+                          <ActionMenuLabel>{t('reassignTo')}</ActionMenuLabel>
                           {delegates.map((person) => (
-                            <DropdownMenuItem
+                            <ActionMenuItem
                               key={person}
                               onClick={() => {
                                 setAssignee(person)
@@ -215,10 +213,10 @@ export default function ApprovalChain() {
                               }}
                             >
                               {person}
-                            </DropdownMenuItem>
+                            </ActionMenuItem>
                           ))}
-                        </DropdownMenuContent>
-                      </DropdownMenu>
+                        </ActionMenuContent>
+                      </ActionMenu>
                     </div>
                   )}
                 </div>

@@ -45,4 +45,30 @@ export default tseslint.config(
       ],
     },
   },
+  // Modules get phone behavior from the shared responsive primitives: a dialog is a
+  // bottom sheet and a dropdown an action sheet below `md` (docs/architecture.md).
+  // The design system documents the raw registry components, so it may import them.
+  {
+    files: ['src/modules/**/*.{ts,tsx}'],
+    ignores: ['src/modules/design-system/**'],
+    rules: {
+      'no-restricted-imports': [
+        'error',
+        {
+          paths: [
+            {
+              name: '@/shared/ui/dialog',
+              message:
+                'Use Modal from @/shared/ui/modal: a dialog on desktop, a bottom sheet on phones.',
+            },
+            {
+              name: '@/shared/ui/dropdown-menu',
+              message:
+                'Use ActionMenu from @/shared/ui/action-menu: a dropdown on desktop, an action sheet on phones.',
+            },
+          ],
+        },
+      ],
+    },
+  },
 )

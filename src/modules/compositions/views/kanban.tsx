@@ -8,12 +8,12 @@ import { Avatar, AvatarFallback } from '@/shared/ui/avatar'
 import { Badge } from '@/shared/ui/badge'
 import { Button } from '@/shared/ui/button'
 import {
-  DropdownMenu,
-  DropdownMenuContent,
-  DropdownMenuItem,
-  DropdownMenuLabel,
-  DropdownMenuTrigger,
-} from '@/shared/ui/dropdown-menu'
+  ActionMenu,
+  ActionMenuContent,
+  ActionMenuItem,
+  ActionMenuLabel,
+  ActionMenuTrigger,
+} from '@/shared/ui/action-menu'
 import { ns } from '../messages'
 
 const stages = ['backlog', 'doing', 'review', 'done'] as const
@@ -188,8 +188,8 @@ export default function Kanban() {
                       <p className="min-w-0 flex-1 text-sm leading-snug font-medium">
                         {card.title}
                       </p>
-                      <DropdownMenu>
-                        <DropdownMenuTrigger asChild>
+                      <ActionMenu>
+                        <ActionMenuTrigger asChild>
                           <Button
                             variant="ghost"
                             size="icon"
@@ -198,21 +198,21 @@ export default function Kanban() {
                           >
                             <MoreHorizontal />
                           </Button>
-                        </DropdownMenuTrigger>
-                        <DropdownMenuContent align="end">
-                          <DropdownMenuLabel>{t('moveCard')}</DropdownMenuLabel>
+                        </ActionMenuTrigger>
+                        <ActionMenuContent align="end">
+                          <ActionMenuLabel>{t('moveCard')}</ActionMenuLabel>
                           {stages
                             .filter((target) => target !== card.stage)
                             .map((target) => (
-                              <DropdownMenuItem
+                              <ActionMenuItem
                                 key={target}
                                 onClick={() => move(card.ref, target)}
                               >
                                 {t(stageLabel[target])}
-                              </DropdownMenuItem>
+                              </ActionMenuItem>
                             ))}
-                        </DropdownMenuContent>
-                      </DropdownMenu>
+                        </ActionMenuContent>
+                      </ActionMenu>
                     </div>
                     <div className="flex items-center gap-2 ps-5.5">
                       <Badge
