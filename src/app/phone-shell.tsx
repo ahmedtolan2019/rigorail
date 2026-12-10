@@ -34,6 +34,7 @@ import {
   SheetTitle,
 } from '@/shared/ui/sheet-surface'
 import { appConfig } from './config'
+import { DemoRoleSwitch } from './demo-role'
 import {
   isActive,
   navigation,
@@ -190,13 +191,10 @@ function MoreSheet({
   onSearch: () => void
 }) {
   const { t, i18n } = useTranslation()
-  const { session, mode, signOut } = useServices()
+  const { session, signOut, demo } = useServices()
   const { resolvedTheme, setTheme } = useTheme()
   const [signingOut, setSigningOut] = useState(false)
-  const workspace =
-    mode === 'demo'
-      ? t(session.workspace.id === 'north' ? 'north' : 'south')
-      : session.workspace.name
+  const workspace = session.workspace.name
   const other = i18n.language === 'ar' ? 'en' : 'ar'
   return (
     <SheetRoot open={open} onOpenChange={onOpenChange}>
@@ -228,6 +226,11 @@ function MoreSheet({
               className="size-4 text-muted-foreground rtl:rotate-180"
             />
           </Link>
+          {demo && (
+            <div className="overflow-hidden rounded-2xl border bg-card">
+              <DemoRoleSwitch variant="row" rowClassName={rowClass} />
+            </div>
+          )}
           {entries.length > 0 && (
             <ul className="divide-y overflow-hidden rounded-2xl border bg-card">
               {entries.map((entry) => {

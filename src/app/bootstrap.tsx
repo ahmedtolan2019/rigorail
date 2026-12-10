@@ -122,6 +122,7 @@ function SessionScope({
               requestsEnabled: runtime.demo.requestsEnabled,
               setRequestsEnabled: (value) => switchDemo('flag', String(value)),
               persona: runtime.demo.persona,
+              personas: runtime.demo.personas,
               workspace: runtime.demo.workspace,
               setPersona: (value) => switchDemo('persona', value),
               setWorkspace: (value) => switchDemo('workspace', value),

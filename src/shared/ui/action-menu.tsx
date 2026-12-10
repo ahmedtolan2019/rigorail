@@ -144,7 +144,7 @@ function ActionMenuContent({
   const heading = title ?? t('actions')
   return (
     <SheetContent aria-describedby={undefined}>
-      <SheetHeader className={cn('pb-1', !title && 'sr-only')}>
+      <SheetHeader className={cn('px-5 pb-1', !title && 'sr-only')}>
         <SheetTitle className="text-sm font-medium text-muted-foreground">
           {heading}
         </SheetTitle>

@@ -42,6 +42,15 @@ const kits = [
   ['Failure, not found and route errors', 'src/shared/ui/route-feedback.tsx'],
   ['State illustrations', 'src/shared/ui/illustration.tsx'],
   ['Confirm consequential actions', 'src/shared/ui/confirm-action.tsx'],
+  ['Leave guard for unsaved work', 'src/shared/ui/unsaved-changes.tsx'],
+  ['Dialog on desktop, bottom sheet on phones', 'src/shared/ui/modal.tsx'],
+  ['Menu on desktop, action sheet on phones', 'src/shared/ui/action-menu.tsx'],
+  [
+    'Popover on desktop, titled sheet on phones',
+    'src/shared/ui/responsive-popover.tsx',
+  ],
+  ['Phone bottom sheet parts', 'src/shared/ui/sheet-surface.tsx'],
+  ['Save bar above the tab bar and keyboard', 'src/shared/ui/form-actions.tsx'],
   ['Date range with presets', 'src/shared/ui/date-range-picker.tsx'],
   ['Single date field', 'src/shared/ui/date-picker.tsx'],
   ['Picker with server search', 'src/shared/ui/remote-combobox.tsx'],
@@ -88,6 +97,12 @@ const items = readdirSync('src/shared/ui')
         'scroll-fade.tsx',
         'grid-editor.tsx',
         'confirm-action.tsx',
+        'unsaved-changes.tsx',
+        'modal.tsx',
+        'action-menu.tsx',
+        'responsive-popover.tsx',
+        'sheet-surface.tsx',
+        'form-actions.tsx',
       ].includes(name),
   )
   .sort()

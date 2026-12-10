@@ -11,23 +11,6 @@
     "docs": "https://ui.shadcn.com/docs/components/radix/accordion"
   },
   {
-    "name": "action-menu",
-    "path": "src/shared/ui/action-menu.tsx",
-    "exports": [
-      "ActionMenu",
-      "ActionMenuCheckboxItem",
-      "ActionMenuContent",
-      "ActionMenuGroup",
-      "ActionMenuItem",
-      "ActionMenuLabel",
-      "ActionMenuRadioGroup",
-      "ActionMenuRadioItem",
-      "ActionMenuSeparator",
-      "ActionMenuTrigger"
-    ],
-    "docs": "https://ui.shadcn.com/docs/components/radix/action-menu"
-  },
-  {
     "name": "alert-dialog",
     "path": "src/shared/ui/alert-dialog.tsx",
     "exports": [
@@ -357,12 +340,6 @@
     "docs": "https://ui.shadcn.com/docs/components/radix/field"
   },
   {
-    "name": "form-actions",
-    "path": "src/shared/ui/form-actions.tsx",
-    "exports": [],
-    "docs": "https://ui.shadcn.com/docs/components/radix/form-actions"
-  },
-  {
     "name": "form",
     "path": "src/shared/ui/form.tsx",
     "exports": [
@@ -517,23 +494,6 @@
     "docs": "https://ui.shadcn.com/docs/components/radix/message"
   },
   {
-    "name": "modal",
-    "path": "src/shared/ui/modal.tsx",
-    "exports": [
-      "Modal",
-      "ModalBody",
-      "ModalClose",
-      "ModalContent",
-      "ModalDescription",
-      "ModalFooter",
-      "ModalHeader",
-      "ModalTitle",
-      "ModalTrigger",
-      "useModalIsSheet"
-    ],
-    "docs": "https://ui.shadcn.com/docs/components/radix/modal"
-  },
-  {
     "name": "native-select",
     "path": "src/shared/ui/native-select.tsx",
     "exports": [
@@ -615,17 +575,6 @@
     "docs": "https://ui.shadcn.com/docs/components/radix/resizable"
   },
   {
-    "name": "responsive-popover",
-    "path": "src/shared/ui/responsive-popover.tsx",
-    "exports": [
-      "ResponsivePopover",
-      "ResponsivePopoverContent",
-      "ResponsivePopoverTrigger",
-      "useInSheet"
-    ],
-    "docs": "https://ui.shadcn.com/docs/components/radix/responsive-popover"
-  },
-  {
     "name": "scroll-area",
     "path": "src/shared/ui/scroll-area.tsx",
     "exports": [
@@ -658,22 +607,6 @@
       "Separator"
     ],
     "docs": "https://ui.shadcn.com/docs/components/radix/separator"
-  },
-  {
-    "name": "sheet-surface",
-    "path": "src/shared/ui/sheet-surface.tsx",
-    "exports": [
-      "SheetRoot",
-      "SheetTrigger",
-      "SheetClose",
-      "SheetContent",
-      "SheetHeader",
-      "SheetTitle",
-      "SheetDescription",
-      "SheetBody",
-      "SheetFooter"
-    ],
-    "docs": "https://ui.shadcn.com/docs/components/radix/sheet-surface"
   },
   {
     "name": "sheet",

@@ -124,7 +124,9 @@ Dates use `DatePicker` and ranges `DateRangePicker`; never native selects or
 `ScrollFade` instead of wrapping. Toolbar controls share the default 36px height. `/design-system` documents tokens, variants and patterns
 and `/compositions` shows complete screens. Start with those references; adapt,
 combine or create patterns when the feature needs different behavior.
-Compositions contains the 20 original local screens, each loaded individually
+Both reference modules stay reachable by URL but appear in navigation only on
+`npm run dev:reference` (`VITE_REFERENCE_SCREENS=true`), so client demos never list
+them. Compositions contains the 20 original local screens, each loaded individually
 through explicit literal imports. `views.ts` owns the route enum/navigation and
 `page.tsx` the lazy map. `example-utils.ts` provides module-local translation and
 sample-download helpers; it is not a cross-domain API. See
@@ -167,7 +169,7 @@ and `FormActions` sit on it, `<main>` reserves it and `scroll-padding` keeps
 focused fields clear of it. `DataTable mobileCard` renders cards on phones with
 select-all, a sort sheet and window virtualization past 100 cards. Coarse
 pointers get 44px targets and 16px inputs (no iOS zoom). The demo build is an
-installable PWA (`public/manifest.webmanifest`, no service worker).
+installable PWA (a manifest generated from `appConfig`, no service worker).
 
 User-facing records show business references (`REQ-1042`), names or titles, never
 internal IDs. Tab titles come from `PageHeader` (or `useDocumentTitle` for custom
@@ -263,6 +265,10 @@ motion respects reduced motion.
 - Dates: use `date`/`dateTime`/`relativeDate` from `shared/lib/format`; they follow
   the workspace IANA time zone (`session.workspace.timeZone`), never raw `Date`
   string methods.
+  Calendar days (due dates, shifts) are `YYYY-MM-DD` strings: `calendarDay`,
+  `addDays` and `daysBetween` from `shared/lib/day`.
+- URL search text: `searchText` from `shared/lib/search` for every `q` param, so
+  `?q=1042` stays a search instead of being parsed as a number and dropped.
 - Translations: Arabic may add `_zero/_two/_few/_many` forms to keys with an English
   `_one`, or use count-neutral phrasing.
 - Observability: `reportError` for failures, `track` for product events (no

@@ -16,6 +16,7 @@ import {
   type Session,
 } from '@/shared/auth/model'
 import type { Transport } from '@/shared/api/client'
+import type { DemoPersona } from '@/shared/api/services-model'
 import type { Attachment, PutFile } from '@/shared/uploads/model'
 import type { RealtimeEvent, RealtimeSource } from '@/shared/realtime/events'
 import { createDemoIdentity, DEMO_MFA_CODE, DEMO_PASSWORD } from './identity'
@@ -259,8 +260,33 @@ function ownerFacets(counted: Map<string, number>, filter: RequestFilter) {
     ownerTotal: counts.length,
   }
 }
-/** Who the demo can be: the presenter and the header role switch read this list. */
-export const demoPersonas = ['manager', 'editor', 'viewer'] as const
+/** Who the demo can be seen as: the header role switch and presenter cycles use it. */
+export const demoPersonas = [
+  {
+    id: 'manager',
+    name: { en: 'Manager', ar: 'مدير' },
+    hint: {
+      en: 'Approves and manages every request',
+      ar: 'يعتمد الطلبات ويديرها كلها',
+    },
+  },
+  {
+    id: 'editor',
+    name: { en: 'Editor', ar: 'محرر' },
+    hint: {
+      en: 'Creates requests, edits own drafts',
+      ar: 'ينشئ الطلبات ويعدل مسوداته',
+    },
+  },
+  {
+    id: 'viewer',
+    name: { en: 'Viewer', ar: 'مشاهد' },
+    hint: {
+      en: 'Reads requests and reports',
+      ar: 'يطلع على الطلبات والتقارير',
+    },
+  },
+] as const satisfies readonly DemoPersona[]
 
 export interface DemoTransportOptions {
   /** Seeded requests per workspace; larger sizes exercise handler performance. */
@@ -990,7 +1016,7 @@ export function createDemoTransport(
     /** The personas the demo can switch to, in the order the role switch lists them. */
     personas: demoPersonas,
     setPersona(value: string) {
-      persona = (demoPersonas as readonly string[]).includes(value)
+      persona = demoPersonas.some((item) => item.id === value)
         ? value
         : 'viewer'
     },

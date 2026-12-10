@@ -25,6 +25,7 @@ Use Node from `.nvmrc` and npm with the committed `package-lock.json`.
 ```sh
 npm ci
 npm run dev                 # localhost:5173
+npm run dev:reference       # also lists /design-system and /compositions in navigation
 npm run context -- requests # owning module contract, source map and checks
 npm run context -- compositions master-detail # one pattern source and guidance
 npm run api:types           # regenerate API types after editing contracts/openapi.yaml

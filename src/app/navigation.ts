@@ -7,9 +7,19 @@ import type {
 } from '@/shared/routing/module'
 import { modules } from './modules'
 
+/**
+ * Builder reference screens: kept in the source and reachable by URL, but listed in
+ * navigation only on the reference dev server (`npm run dev:reference`), so a
+ * client demo never shows them. Removing one of these modules needs no edit here.
+ */
+const referenceModules = ['design-system', 'compositions']
+export const referenceScreens =
+  import.meta.env.VITE_REFERENCE_SCREENS === 'true'
+
 // A module contributes one entry, or several when it owns sub-modules.
 export const navigation: NavigationEntry[] = modules.flatMap((module) =>
-  module.navigation === undefined
+  module.navigation === undefined ||
+  (!referenceScreens && referenceModules.includes(module.id))
     ? []
     : Array.isArray(module.navigation)
       ? [...module.navigation]

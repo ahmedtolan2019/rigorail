@@ -146,11 +146,37 @@ test('preserves filters on detail return and protects unsaved edits', async ({
   ).toBeVisible()
 })
 
+test('a shared link searching for a number keeps the search', async ({
+  page,
+}) => {
+  await page.goto('/requests?q=1239')
+  await expect(
+    page.getByRole('searchbox', { name: 'Search requests' }),
+  ).toHaveValue('1239')
+  await expect(page).toHaveURL(/q=/)
+})
+
+test('the header role switch shows the demo through another persona', async ({
+  page,
+  isMobile,
+}) => {
+  test.skip(isMobile, 'Phones switch roles from the More sheet.')
+  await page.goto('/requests')
+  const role = page.getByRole('button', { name: 'Viewing as Manager' })
+  await role.click()
+  await page.getByRole('menuitemradio', { name: /Viewer/ }).click()
+  await expect(
+    page.getByRole('button', { name: 'Viewing as Viewer' }),
+  ).toBeVisible()
+  await expect(page.getByRole('heading', { name: 'Requests' })).toBeVisible()
+  await expect(page.getByRole('button', { name: 'New request' })).toBeDisabled()
+})
+
 test('enforces persona, quotas, subscription and flags across navigation', async ({
   page,
 }) => {
   await page.goto('/access')
-  await choose(page, 'Demo persona', 'Viewer · read only')
+  await choose(page, 'Demo persona', 'Viewer')
   await navigate(page, 'Requests')
   await expect(page.getByRole('button', { name: 'New request' })).toBeDisabled()
   await navigate(page, 'Access')

@@ -39,7 +39,7 @@ function initials(name: string) {
 /** Account menu: profile, settings shortcuts and sign-out. */
 export function UserMenu({ compact = false }: { compact?: boolean }) {
   const { t } = useTranslation()
-  const { session, mode, signOut } = useServices()
+  const { session, signOut } = useServices()
   const [signingOut, setSigningOut] = useState(false)
   const avatar = (
     <Avatar className="size-8 rounded-lg">
@@ -48,10 +48,7 @@ export function UserMenu({ compact = false }: { compact?: boolean }) {
       </AvatarFallback>
     </Avatar>
   )
-  const workspace =
-    mode === 'demo'
-      ? t(session.workspace.id === 'north' ? 'north' : 'south')
-      : session.workspace.name
+  const workspace = session.workspace.name
   const content = (
     <ActionMenuContent align="end" className="w-60" sideOffset={8}>
       <ActionMenuLabel className="flex items-center gap-2 font-normal">

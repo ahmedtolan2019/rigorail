@@ -28,6 +28,7 @@
   "type": "module",
   "scripts": {
     "dev": "vite",
+    "dev:reference": "vite --mode reference",
     "build": "tsc -b && vite build",
     "lint": "eslint . --max-warnings 0",
     "preview": "vite preview",

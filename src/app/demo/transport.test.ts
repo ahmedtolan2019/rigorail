@@ -369,5 +369,9 @@ test('registered demo domains answer first, persist through the given storage an
   reloaded.reset()
   reloaded.setPersona('manager')
   expect((await again.request('/orders', counter)).count).toBe(0)
-  expect(reloaded.personas).toEqual(['manager', 'editor', 'viewer'])
+  expect(reloaded.personas.map((item) => item.id)).toEqual([
+    'manager',
+    'editor',
+    'viewer',
+  ])
 })

@@ -7,6 +7,13 @@ import type {
   PermissionDefinition,
   Session,
 } from '../auth/model'
+/** Someone the demo can be seen as; labels are inline like presenter notes. */
+export interface DemoPersona {
+  id: string
+  name: { en: string; ar: string }
+  /** What this person can do, in a few words. */
+  hint: { en: string; ar: string }
+}
 export interface Services {
   api: ApiClient
   session: Session
@@ -27,6 +34,8 @@ export interface Services {
     requestsEnabled: boolean
     setRequestsEnabled: (value: boolean) => void
     persona: string
+    /** Everyone the header role switch offers, from the demo backend. */
+    personas: readonly DemoPersona[]
     setPersona: (value: string) => void
     workspace: string
     setWorkspace: (value: string) => void

@@ -6,7 +6,6 @@ Import individual files. Use the shadcn CLI to add or update registry components
 | Component | Source | Exports |
 | --- | --- | --- |
 | [accordion](https://ui.shadcn.com/docs/components/radix/accordion) | [source](../src/shared/ui/accordion.tsx) | Accordion, AccordionItem, AccordionTrigger, AccordionContent |
-| [action-menu](https://ui.shadcn.com/docs/components/radix/action-menu) | [source](../src/shared/ui/action-menu.tsx) | ActionMenu, ActionMenuCheckboxItem, ActionMenuContent, ActionMenuGroup, ActionMenuItem, ActionMenuLabel, ActionMenuRadioGroup, ActionMenuRadioItem, ActionMenuSeparator, ActionMenuTrigger |
 | [alert-dialog](https://ui.shadcn.com/docs/components/radix/alert-dialog) | [source](../src/shared/ui/alert-dialog.tsx) | AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogMedia, AlertDialogOverlay, AlertDialogPortal, AlertDialogTitle, AlertDialogTrigger |
 | [alert](https://ui.shadcn.com/docs/components/radix/alert) | [source](../src/shared/ui/alert.tsx) | Alert, AlertTitle, AlertDescription |
 | [aspect-ratio](https://ui.shadcn.com/docs/components/radix/aspect-ratio) | [source](../src/shared/ui/aspect-ratio.tsx) | AspectRatio |
@@ -32,7 +31,6 @@ Import individual files. Use the shadcn CLI to add or update registry components
 | [dropdown-menu](https://ui.shadcn.com/docs/components/radix/dropdown-menu) | [source](../src/shared/ui/dropdown-menu.tsx) | DropdownMenu, DropdownMenuPortal, DropdownMenuTrigger, DropdownMenuContent, DropdownMenuGroup, DropdownMenuLabel, DropdownMenuItem, DropdownMenuCheckboxItem, DropdownMenuRadioGroup, DropdownMenuRadioItem, DropdownMenuSeparator, DropdownMenuShortcut, DropdownMenuSub, DropdownMenuSubTrigger, DropdownMenuSubContent |
 | [empty](https://ui.shadcn.com/docs/components/radix/empty) | [source](../src/shared/ui/empty.tsx) | Empty, EmptyHeader, EmptyTitle, EmptyDescription, EmptyContent, EmptyMedia |
 | [field](https://ui.shadcn.com/docs/components/radix/field) | [source](../src/shared/ui/field.tsx) | Field, FieldLabel, FieldDescription, FieldError, FieldGroup, FieldLegend, FieldSeparator, FieldSet, FieldContent, FieldTitle |
-| [form-actions](https://ui.shadcn.com/docs/components/radix/form-actions) | [source](../src/shared/ui/form-actions.tsx) |  |
 | [form](https://ui.shadcn.com/docs/components/radix/form) | [source](../src/shared/ui/form.tsx) | useFormField, Form, FormItem, FormLabel, FormControl, FormDescription, FormMessage, FormField |
 | [hover-card](https://ui.shadcn.com/docs/components/radix/hover-card) | [source](../src/shared/ui/hover-card.tsx) | HoverCard, HoverCardTrigger, HoverCardContent |
 | [input-group](https://ui.shadcn.com/docs/components/radix/input-group) | [source](../src/shared/ui/input-group.tsx) | InputGroup, InputGroupAddon, InputGroupButton, InputGroupText, InputGroupInput, InputGroupTextarea |
@@ -45,7 +43,6 @@ Import individual files. Use the shadcn CLI to add or update registry components
 | [menubar](https://ui.shadcn.com/docs/components/radix/menubar) | [source](../src/shared/ui/menubar.tsx) | Menubar, MenubarPortal, MenubarMenu, MenubarTrigger, MenubarContent, MenubarGroup, MenubarSeparator, MenubarLabel, MenubarItem, MenubarShortcut, MenubarCheckboxItem, MenubarRadioGroup, MenubarRadioItem, MenubarSub, MenubarSubTrigger, MenubarSubContent |
 | [message-scroller](https://ui.shadcn.com/docs/components/radix/message-scroller) | [source](../src/shared/ui/message-scroller.tsx) | MessageScrollerProvider, MessageScroller, MessageScrollerViewport, MessageScrollerContent, MessageScrollerItem, MessageScrollerButton, useMessageScroller, useMessageScrollerScrollable, useMessageScrollerVisibility |
 | [message](https://ui.shadcn.com/docs/components/radix/message) | [source](../src/shared/ui/message.tsx) | MessageGroup, Message, MessageAvatar, MessageContent, MessageFooter, MessageHeader |
-| [modal](https://ui.shadcn.com/docs/components/radix/modal) | [source](../src/shared/ui/modal.tsx) | Modal, ModalBody, ModalClose, ModalContent, ModalDescription, ModalFooter, ModalHeader, ModalTitle, ModalTrigger, useModalIsSheet |
 | [native-select](https://ui.shadcn.com/docs/components/radix/native-select) | [source](../src/shared/ui/native-select.tsx) | NativeSelect, NativeSelectOptGroup, NativeSelectOption |
 | [navigation-menu](https://ui.shadcn.com/docs/components/radix/navigation-menu) | [source](../src/shared/ui/navigation-menu.tsx) | NavigationMenu, NavigationMenuList, NavigationMenuItem, NavigationMenuContent, NavigationMenuTrigger, NavigationMenuLink, NavigationMenuIndicator, NavigationMenuViewport, navigationMenuTriggerStyle |
 | [pagination](https://ui.shadcn.com/docs/components/radix/pagination) | [source](../src/shared/ui/pagination.tsx) | Pagination, PaginationContent, PaginationLink, PaginationItem, PaginationPrevious, PaginationNext, PaginationEllipsis |
@@ -53,11 +50,9 @@ Import individual files. Use the shadcn CLI to add or update registry components
 | [progress](https://ui.shadcn.com/docs/components/radix/progress) | [source](../src/shared/ui/progress.tsx) | Progress |
 | [radio-group](https://ui.shadcn.com/docs/components/radix/radio-group) | [source](../src/shared/ui/radio-group.tsx) | RadioGroup, RadioGroupItem |
 | [resizable](https://ui.shadcn.com/docs/components/radix/resizable) | [source](../src/shared/ui/resizable.tsx) | ResizableHandle, ResizablePanel, ResizablePanelGroup |
-| [responsive-popover](https://ui.shadcn.com/docs/components/radix/responsive-popover) | [source](../src/shared/ui/responsive-popover.tsx) | ResponsivePopover, ResponsivePopoverContent, ResponsivePopoverTrigger, useInSheet |
 | [scroll-area](https://ui.shadcn.com/docs/components/radix/scroll-area) | [source](../src/shared/ui/scroll-area.tsx) | ScrollArea, ScrollBar |
 | [select](https://ui.shadcn.com/docs/components/radix/select) | [source](../src/shared/ui/select.tsx) | Select, SelectContent, SelectGroup, SelectItem, SelectLabel, SelectScrollDownButton, SelectScrollUpButton, SelectSeparator, SelectTrigger, SelectValue |
 | [separator](https://ui.shadcn.com/docs/components/radix/separator) | [source](../src/shared/ui/separator.tsx) | Separator |
-| [sheet-surface](https://ui.shadcn.com/docs/components/radix/sheet-surface) | [source](../src/shared/ui/sheet-surface.tsx) | SheetRoot, SheetTrigger, SheetClose, SheetContent, SheetHeader, SheetTitle, SheetDescription, SheetBody, SheetFooter |
 | [sheet](https://ui.shadcn.com/docs/components/radix/sheet) | [source](../src/shared/ui/sheet.tsx) | Sheet, SheetTrigger, SheetClose, SheetContent, SheetHeader, SheetFooter, SheetTitle, SheetDescription |
 | [sidebar](https://ui.shadcn.com/docs/components/radix/sidebar) | [source](../src/shared/ui/sidebar.tsx) | Sidebar, SidebarContent, SidebarFooter, SidebarGroup, SidebarGroupAction, SidebarGroupContent, SidebarGroupLabel, SidebarHeader, SidebarInput, SidebarInset, SidebarMenu, SidebarMenuAction, SidebarMenuBadge, SidebarMenuButton, SidebarMenuItem, SidebarMenuSkeleton, SidebarMenuSub, SidebarMenuSubButton, SidebarMenuSubItem, SidebarProvider, SidebarRail, SidebarSeparator, SidebarTrigger, useSidebar |
 | [skeleton](https://ui.shadcn.com/docs/components/radix/skeleton) | [source](../src/shared/ui/skeleton.tsx) | Skeleton |
@@ -71,7 +66,6 @@ Import individual files. Use the shadcn CLI to add or update registry components
 | [toggle-group](https://ui.shadcn.com/docs/components/radix/toggle-group) | [source](../src/shared/ui/toggle-group.tsx) | ToggleGroup, ToggleGroupItem |
 | [toggle](https://ui.shadcn.com/docs/components/radix/toggle) | [source](../src/shared/ui/toggle.tsx) | Toggle, toggleVariants |
 | [tooltip](https://ui.shadcn.com/docs/components/radix/tooltip) | [source](../src/shared/ui/tooltip.tsx) | Tooltip, TooltipTrigger, TooltipContent, TooltipProvider |
-| [unsaved-changes](https://ui.shadcn.com/docs/components/radix/unsaved-changes) | [source](../src/shared/ui/unsaved-changes.tsx) |  |
 
 ## Application kits
 
@@ -85,6 +79,12 @@ shows where each fits.
 | Failure, not found and route errors | [source](../src/shared/ui/route-feedback.tsx) | Failure, RouteError, NotFound |
 | State illustrations | [source](../src/shared/ui/illustration.tsx) | illustrationNames, Illustration |
 | Confirm consequential actions | [source](../src/shared/ui/confirm-action.tsx) | ConfirmAction |
+| Leave guard for unsaved work | [source](../src/shared/ui/unsaved-changes.tsx) | UnsavedChangesGuard |
+| Dialog on desktop, bottom sheet on phones | [source](../src/shared/ui/modal.tsx) | Modal, ModalBody, ModalClose, ModalContent, ModalDescription, ModalFooter, ModalHeader, ModalTitle, ModalTrigger, useModalIsSheet |
+| Menu on desktop, action sheet on phones | [source](../src/shared/ui/action-menu.tsx) | ActionMenu, ActionMenuCheckboxItem, ActionMenuContent, ActionMenuGroup, ActionMenuItem, ActionMenuLabel, ActionMenuRadioGroup, ActionMenuRadioItem, ActionMenuSeparator, ActionMenuTrigger |
+| Popover on desktop, titled sheet on phones | [source](../src/shared/ui/responsive-popover.tsx) | ResponsivePopover, ResponsivePopoverContent, ResponsivePopoverTrigger, useInSheet |
+| Phone bottom sheet parts | [source](../src/shared/ui/sheet-surface.tsx) | ignoreMarkedOutside, isSheetOpen, SheetRoot, SheetTrigger, SheetClose, SheetContent, SheetHeader, SheetTitle, SheetDescription, SheetBody, SheetFooter |
+| Save bar above the tab bar and keyboard | [source](../src/shared/ui/form-actions.tsx) | FormActions |
 | Date range with presets | [source](../src/shared/ui/date-range-picker.tsx) | fromIsoDate, presetRanges, toIsoDate, standardPresets, DateRangePicker |
 | Single date field | [source](../src/shared/ui/date-picker.tsx) | DatePicker |
 | Picker with server search | [source](../src/shared/ui/remote-combobox.tsx) | RemoteCombobox |

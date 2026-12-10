@@ -8,7 +8,6 @@ import { useTheme } from '@/shared/theme/theme-context'
 import type { NavigationEntry } from '@/shared/routing/module'
 import { cn } from '@/shared/lib/utils'
 import { Button } from '@/shared/ui/button'
-import { Badge } from '@/shared/ui/badge'
 import { Kbd } from '@/shared/ui/kbd'
 import { Illustration } from '@/shared/ui/illustration'
 import { Separator } from '@/shared/ui/separator'
@@ -52,6 +51,7 @@ import {
 import { PhoneBar, PhoneTabBar } from './phone-shell'
 import { RouteProgress } from './route-progress'
 import { UserMenu } from './user-menu'
+import { DemoRoleSwitch } from './demo-role'
 
 // cmdk and the dialog stay out of the entry bundle; prefetched when the app is idle.
 const loadCommandMenu = () => import('./command-menu')
@@ -169,8 +169,7 @@ function Brand({
   compact?: boolean
   onNavigate?: () => void
 }) {
-  const { t } = useTranslation()
-  const { session, mode } = useServices()
+  const { session } = useServices()
   return (
     <Link
       {...navigation[0]!.link}
@@ -182,9 +181,7 @@ function Brand({
         <span className="grid min-w-0 leading-tight group-data-[collapsible=icon]:hidden">
           <span className="truncate font-semibold">{appConfig.name}</span>
           <span className="truncate text-xs text-muted-foreground">
-            {mode === 'demo'
-              ? t(session.workspace.id === 'north' ? 'north' : 'south')
-              : session.workspace.name}
+            {session.workspace.name}
           </span>
         </span>
       )}
@@ -372,9 +369,7 @@ function AppHeader({
             <Breadcrumb className="min-w-0">
               <BreadcrumbList className="flex-nowrap">
                 <BreadcrumbItem className="hidden truncate sm:inline-flex">
-                  {mode === 'demo'
-                    ? t(session.workspace.id === 'north' ? 'north' : 'south')
-                    : session.workspace.name}
+                  {session.workspace.name}
                 </BreadcrumbItem>
                 {section && (
                   <>
@@ -414,9 +409,9 @@ function AppHeader({
           />
         </Button>
         {mode === 'demo' && (
-          <Badge variant="secondary" className="hidden md:inline-flex">
-            {t('demo')}
-          </Badge>
+          <div className="hidden md:block">
+            <DemoRoleSwitch />
+          </div>
         )}
         <Button
           variant="ghost"
