@@ -1,4 +1,6 @@
-import { useCapability } from '@/shared/capabilities/hooks'
+import { useServices } from '@/shared/api/services'
+import { useCapabilities, useCapability } from '@/shared/capabilities/hooks'
+import { evaluateCapability } from '@/shared/capabilities/model'
 import type {
   NavigationEntry,
   NavigationSection,
@@ -35,4 +37,37 @@ export function isActive(entry: NavigationEntry, pathname: string) {
 export function useVisible(entry: NavigationEntry) {
   const access = useCapability(entry.requires ?? {})
   return !entry.requires || access.status === 'allowed'
+}
+
+/** `useVisible` for a list: the entries this person can use, in order. */
+export function useVisibleEntries(entries: readonly NavigationEntry[]) {
+  const { access } = useServices()
+  const allowed = useCapabilities((value) =>
+    entries.map(
+      (entry) =>
+        !entry.requires ||
+        evaluateCapability(value, entry.requires).status === 'allowed',
+    ),
+  ).data
+  return entries.filter(
+    (entry, index) =>
+      allowed?.[index] === true &&
+      (!entry.requires?.action ||
+        access.decide(entry.requires.action).status === 'allowed'),
+  )
+}
+
+/**
+ * A navigation destination (a tab on phones): its screen shows a title and no back
+ * control. Every deeper route (detail, form) is pushed on top of one.
+ */
+export function isRootScreen(pathname: string) {
+  const path = pathname.replace(/\/+$/, '') || '/'
+  return path === '/' || navigation.some((entry) => entry.link.to === path)
+}
+
+/** Where Back goes without in-app history: the route one level up. */
+export function parentPath(pathname: string) {
+  const parts = pathname.replace(/\/+$/, '').split('/').filter(Boolean)
+  return `/${parts.slice(0, -1).join('/')}`
 }

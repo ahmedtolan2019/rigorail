@@ -60,6 +60,7 @@ import {
   FieldGroup,
 } from '@/shared/ui/field'
 import { Failure } from '@/shared/ui/route-feedback'
+import { FormActions } from '@/shared/ui/form-actions'
 import { DetailSkeleton, PageHeader, backLinkClass } from '@/shared/ui/page'
 import { permissions } from '../permissions'
 import { detailOptions, requestKeys, saveRequest } from '../queries'
@@ -377,12 +378,9 @@ function FormContent({ record }: { record?: RequestRecord }) {
         {limit.isError && (
           <Failure error={limit.error} retry={() => void limit.refetch()} />
         )}
-        <div className="sticky bottom-0 z-10 -mx-(--page-space) flex flex-wrap items-center justify-between gap-3 border-t bg-background/95 px-(--page-space) py-3 sm:bottom-4 sm:mx-0 sm:rounded-xl sm:border sm:px-4 sm:shadow-lg">
-          <span
-            role="status"
-            className="flex items-center gap-2 text-sm text-muted-foreground"
-          >
-            {dirty && (
+        <FormActions
+          status={
+            dirty && (
               <>
                 <span
                   aria-hidden="true"
@@ -390,24 +388,23 @@ function FormContent({ record }: { record?: RequestRecord }) {
                 />
                 {t('unsavedLabel')}
               </>
-            )}
-          </span>
-          <div className="flex items-center gap-2">
-            <Button variant="ghost" asChild>
-              <Link to="/requests" search={search}>
-                {t('cancel')}
-              </Link>
-            </Button>
-            <Button
-              type="submit"
-              data-guide="requests.save"
-              disabled={!editable || mutation.isPending || !limit.isSuccess}
-            >
-              {mutation.isPending && <Spinner data-icon="inline-start" />}
-              {t(mutation.isPending ? 'saving' : 'save')}
-            </Button>
-          </div>
-        </div>
+            )
+          }
+        >
+          <Button variant="ghost" asChild>
+            <Link to="/requests" search={search}>
+              {t('cancel')}
+            </Link>
+          </Button>
+          <Button
+            type="submit"
+            data-guide="requests.save"
+            disabled={!editable || mutation.isPending || !limit.isSuccess}
+          >
+            {mutation.isPending && <Spinner data-icon="inline-start" />}
+            {t(mutation.isPending ? 'saving' : 'save')}
+          </Button>
+        </FormActions>
       </form>
       <AlertDialog
         open={blocker.status === 'blocked'}

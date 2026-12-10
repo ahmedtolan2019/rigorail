@@ -132,6 +132,27 @@ button and a single-line chip strip; toolbars never wrap), `DataTableSearch`
 Exports use `shared/export` (formatted XLSX and RFC 4180 CSV, loaded on demand);
 large or slow exports belong in a backend job.
 
+Phones (below `md`, 768px) get native patterns from shared primitives, so modules
+never branch on screen size for overlays. `Modal` is a dialog on wide screens
+and a bottom sheet on phones; `ActionMenu` is a dropdown or an action sheet;
+`ResponsivePopover` backs the pickers and filters (a popover or a titled sheet);
+`ConfirmAction` becomes a sheet with full-width buttons. All sheets are vaul
+(`shared/ui/sheet-surface.tsx`): drag to dismiss, safe-area padding. ESLint bans
+`@/shared/ui/dialog` and `@/shared/ui/dropdown-menu` in modules (except the
+design-system catalog). The shell (`app/phone-shell.tsx`) shows a bottom tab bar
+(up to four main sections plus More with account, system sections, search,
+language and theme), or the sidebar sheet with `appConfig.defaults.mobileNav:
+'sheet'`. Pushed screens get a stack header: back (history, else the parent
+path), the screen title and one trailing action from `useScreen` /
+`PageHeader screenTitle/screenAction`. Route changes slide on phones through
+view-transition types and are announced politely. Fixed bottom bars stack on
+`--bottom-inset` (tab bar plus the presenter dock): sticky pagination, selection
+and `FormActions` sit on it, `<main>` reserves it and `scroll-padding` keeps
+focused fields clear of it. `DataTable mobileCard` renders cards on phones with
+select-all, a sort sheet and window virtualization past 100 cards. Coarse
+pointers get 44px targets and 16px inputs (no iOS zoom). The demo build is an
+installable PWA (`public/manifest.webmanifest`, no service worker).
+
 User-facing records show business references (`REQ-1042`), names or titles, never
 internal IDs. Tab titles come from `PageHeader` (or `useDocumentTitle` for custom
 headers); they write `document.title` in an effect without re-rendering.

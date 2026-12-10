@@ -7,11 +7,19 @@ import {
   ArrowLeft,
   Check,
   CheckCheck,
+  MoreHorizontal,
   Pencil,
   Printer,
   Send,
 } from 'lucide-react'
 import { useServices } from '@/shared/api/services'
+import { useScreen } from '@/shared/routing/screen'
+import {
+  ActionMenu,
+  ActionMenuContent,
+  ActionMenuItem,
+  ActionMenuTrigger,
+} from '@/shared/ui/action-menu'
 import { useDocumentTitle } from '@/shared/hooks/use-document-title'
 import { AccessBoundary } from '@/shared/auth/access'
 import { ApiError } from '@/shared/api/client'
@@ -87,6 +95,45 @@ function Detail() {
     },
   })
   const [printing, setPrinting] = useState(false)
+  const canEdit =
+    query.data?.status === 'draft' &&
+    services.access.decide(permissions.edit, query.data).status === 'allowed'
+  // Phone stack header: the reference as title, secondary actions in one menu.
+  useScreen({
+    title: query.data?.reference,
+    action: query.data && (
+      <ActionMenu>
+        <ActionMenuTrigger asChild>
+          <Button
+            variant="ghost"
+            size="icon"
+            className="-me-2 size-10 text-primary"
+            aria-label={t('actions')}
+          >
+            <MoreHorizontal className="size-5" />
+          </Button>
+        </ActionMenuTrigger>
+        <ActionMenuContent align="end" title={query.data.reference}>
+          {canEdit && (
+            <ActionMenuItem asChild>
+              <Link
+                to="/requests/$requestId/edit"
+                params={{ requestId }}
+                search={search}
+              >
+                <Pencil />
+                {t('edit')}
+              </Link>
+            </ActionMenuItem>
+          )}
+          <ActionMenuItem onSelect={() => setPrinting(true)}>
+            <Printer />
+            {t('common:print')}
+          </ActionMenuItem>
+        </ActionMenuContent>
+      </ActionMenu>
+    ),
+  })
   if (query.isPending) return <DetailSkeleton />
   if (query.isError)
     return (
@@ -141,17 +188,22 @@ function Detail() {
           </p>
         </div>
         <div
-          className="flex shrink-0 flex-wrap items-center gap-2"
+          className="flex shrink-0 flex-wrap items-center gap-2 empty:hidden max-md:has-[[data-guide]]:w-full"
           aria-label={t('actions')}
           role="group"
           data-print="hide"
         >
-          <Button variant="ghost" onClick={() => setPrinting(true)}>
+          {/* Phones: Print and Edit live in the header's menu. */}
+          <Button
+            variant="ghost"
+            className="max-md:hidden"
+            onClick={() => setPrinting(true)}
+          >
             <Printer data-icon="inline-start" />
             {t('common:print')}
           </Button>
-          {item.status === 'draft' && can(permissions.edit) && (
-            <Button asChild variant="outline">
+          {canEdit && (
+            <Button asChild variant="outline" className="max-md:hidden">
               <Link
                 to="/requests/$requestId/edit"
                 params={{ requestId }}
@@ -183,6 +235,7 @@ function Detail() {
             >
               <Button
                 data-guide="requests.next-action"
+                className="max-md:h-11 max-md:w-full"
                 disabled={mutation.isPending || !next.allowed}
                 onClick={
                   next.action === 'approve'
@@ -250,7 +303,7 @@ function Detail() {
           </PrintDocument>
         </PrintPreview>
       )}
-      <div className="grid gap-6 lg:grid-cols-3 print:grid-cols-[minmax(0,1fr)_16rem]">
+      <div className="grid grid-cols-1 gap-6 lg:grid-cols-3 print:grid-cols-[minmax(0,1fr)_16rem]">
         <div className="flex flex-col gap-6 lg:col-span-2 print:col-span-1">
           <Card>
             <CardHeader>
@@ -280,7 +333,11 @@ function Detail() {
             </CardContent>
           </Card>
         </div>
-        <Card className="h-fit" data-guide="requests.summary">
+        {/* Phones lead with the amount; wide screens keep it in the side column. */}
+        <Card
+          className="h-fit max-lg:order-first"
+          data-guide="requests.summary"
+        >
           <CardHeader>
             <CardTitle>{t('summary')}</CardTitle>
           </CardHeader>
@@ -323,7 +380,7 @@ function Workflow({ status }: { status: RequestRecord['status'] }) {
   const { t } = useTranslation(ns)
   const current = requestStatuses.indexOf(status)
   return (
-    <ol className="flex items-center gap-2">
+    <ol className="flex flex-col gap-3 sm:flex-row sm:items-center sm:gap-2">
       {requestStatuses.map((step, index) => {
         const done = index < current || status === 'approved'
         const active = index === current
@@ -331,7 +388,7 @@ function Workflow({ status }: { status: RequestRecord['status'] }) {
           <li
             key={step}
             aria-current={active ? 'step' : undefined}
-            className="flex flex-1 items-center gap-2 last:flex-none"
+            className="flex items-center gap-2 sm:flex-1 sm:last:flex-none"
           >
             <span
               className={cn(
@@ -357,7 +414,7 @@ function Workflow({ status }: { status: RequestRecord['status'] }) {
               <span
                 aria-hidden="true"
                 className={cn(
-                  'mx-1 h-px flex-1',
+                  'mx-1 hidden h-px flex-1 sm:block',
                   index < current ? 'bg-primary' : 'bg-border',
                 )}
               />

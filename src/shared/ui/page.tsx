@@ -1,6 +1,7 @@
 import type { ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useDocumentTitle } from '@/shared/hooks/use-document-title'
+import { useScreen } from '@/shared/routing/screen'
 import { Skeleton } from './skeleton'
 
 // Application page primitives shared by modules. Registry components stay in their own files.
@@ -9,17 +10,34 @@ export function PageHeader({
   description,
   titleDir,
   actions,
+  screenTitle,
+  screenAction,
 }: {
   title: ReactNode
   description?: ReactNode
   titleDir?: 'auto'
   actions?: ReactNode
+  /** Phone stack header title when it differs from `title` (for example a reference). */
+  screenTitle?: string
+  /** One icon button for the phone stack header's end (pushed screens only). */
+  screenAction?: ReactNode
 }) {
   useDocumentTitle(typeof title === 'string' ? title : undefined)
+  useScreen({
+    title: screenTitle ?? (typeof title === 'string' ? title : undefined),
+    action: screenAction,
+  })
   return (
-    <div className="mb-6 flex flex-col items-start gap-4 sm:flex-row sm:items-end sm:justify-between sm:gap-6">
+    <div className="mb-6 flex flex-col items-start gap-4 sm:flex-row sm:items-end sm:justify-between sm:gap-6 group-data-[stack=push]/main:max-md:mb-4">
       <div className="min-w-0">
-        <h1 dir={titleDir}>{title}</h1>
+        {/* On a pushed phone screen the stack header shows the title; the heading
+            stays for screen readers and the document outline. */}
+        <h1
+          dir={titleDir}
+          className="group-data-[stack=push]/main:max-md:sr-only"
+        >
+          {title}
+        </h1>
         {description && (
           <p className="mt-1.5 max-w-2xl text-[0.9375rem] text-muted-foreground">
             {description}
@@ -87,7 +105,7 @@ export function DetailSkeleton() {
       aria-label={t('loading')}
       className="animate-in fade-in-0 duration-300"
     >
-      <Skeleton className="mb-5 h-4 w-32" />
+      <Skeleton className="mb-5 h-4 w-32 max-md:hidden" />
       <div className="mb-6 flex flex-col gap-2.5">
         <Skeleton className="h-8 w-72 max-w-full" />
         <Skeleton className="h-4 w-56" />
@@ -103,6 +121,7 @@ export function DetailSkeleton() {
   )
 }
 
+/** In-page back link for tablet and desktop; phones use the stack header's back. */
 export const backLinkClass =
-  'mb-5 inline-flex items-center gap-1.5 rounded-sm text-sm font-medium text-muted-foreground transition-colors hover:text-foreground print:hidden'
+  'mb-5 inline-flex max-md:hidden items-center gap-1.5 rounded-sm text-sm font-medium text-muted-foreground transition-colors hover:text-foreground print:hidden'
 export const mutedTextClass = 'text-sm text-muted-foreground'

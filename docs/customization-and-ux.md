@@ -5,6 +5,10 @@
 Edit `src/app/config.ts` for app ID, name, two-decimal currency and initial visual
 preferences. The app ID namespaces theme, locale and preference persistence.
 Edit `index.html` metadata and `package.json` when creating a new project.
+The installable web app uses `public/manifest.webmanifest` and the icons beside
+it (`icon-192.png`, `icon-512.png`, `apple-touch-icon.png`); keep its name and
+`theme_color` in step with `config.ts` and the `--primary` token
+(`src/app/config.test.ts` checks this).
 
 `src/index.css` owns semantic colors, density tokens, light/dark brand presets and
 the Tailwind/shadcn token mapping. Add a brand at the tokens and validated
@@ -24,7 +28,10 @@ consumers before removal. Account is also wired into bootstrap and the user menu
 
 The lazy shell (`src/app/shell.tsx`) is the shadcn Sidebar: collapsible icon rail, mobile
 sheet, sticky header with breadcrumb, a ⌘K command palette (lazy, prefetched when
-idle), language and theme toggles and an account menu. Modules add entries through
+idle), language and theme toggles and an account menu. On phones it becomes a
+bottom tab bar (the first four main sections plus More) and a stack header with
+back; set `defaults.mobileNav: 'sheet'` in `config.ts` to keep the sidebar sheet
+instead. Modules add entries through
 `ModuleDefinition.navigation` (`section: 'main' | 'system'`); empty sections hide.
 Fonts are self-hosted variable Inter and Noto Sans Arabic in one stack (`index.css`).
 The 24 illustrations in `src/shared/assets/illustrations` are neutral transparent

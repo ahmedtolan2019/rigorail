@@ -23,7 +23,12 @@ const headerGap = (page: Page) =>
 
 test('a long list keeps its column names and pagination in view while the page scrolls', async ({
   page,
+  isMobile,
 }) => {
+  test.skip(
+    isMobile,
+    'Phones show cards; mobile.spec.ts pins their pagination.',
+  )
   await page.goto('/requests?size=50')
   await expect(
     page.getByRole('heading', { name: 'Requests', exact: true }),
@@ -38,7 +43,9 @@ test('a long list keeps its column names and pagination in view while the page s
 
 test('the table header and pagination preferences are on the Appearance page and in the view menu', async ({
   page,
+  isMobile,
 }) => {
+  test.skip(isMobile, 'Phones show cards, without column or header settings.')
   await page.goto('/appearance')
   const headers = page.getByRole('radiogroup', { name: 'Table headers' })
   await expect(headers.getByRole('radio', { name: 'Pinned' })).toHaveAttribute(

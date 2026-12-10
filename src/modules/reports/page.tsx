@@ -248,9 +248,9 @@ function Dashboard() {
             checked={search.compare}
             onCheckedChange={(compare) => update({ compare })}
           />
-          <Label htmlFor="compare" className="truncate font-normal">
+          <Label htmlFor="compare" className="min-w-0 font-normal">
             <span className="sr-only md:not-sr-only">{t('compare')}</span>
-            <span className="md:hidden">{t('previous')}</span>
+            <span className="truncate md:hidden">{t('previous')}</span>
           </Label>
         </div>
         {search.compare && (

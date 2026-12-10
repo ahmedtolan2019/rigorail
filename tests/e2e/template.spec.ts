@@ -1,21 +1,76 @@
 import { expect, test, type Page } from '@playwright/test'
 
-/** Follows a main navigation link, opening the mobile sidebar sheet when needed. */
+/**
+ * Follows a main navigation link. Phones use the tab bar, then its More sheet for
+ * the remaining sections (or the sidebar sheet when the tab bar is turned off).
+ */
 async function navigate(page: Page, name: string | RegExp) {
   const shell = page.locator('[data-shell]')
   await shell.waitFor()
   const mobile = (page.viewportSize()?.width ?? 1280) < 768
-  if (mobile && (await shell.getAttribute('data-shell')) === 'sidebar') {
+  const exact = typeof name === 'string'
+  const tabBar = page.locator('[data-slot="tab-bar"]')
+  if (mobile && (await tabBar.isVisible())) {
     // Let a previous sheet finish its exit animation, as a user would.
+    await expect(page.locator('[data-vaul-drawer]')).toHaveCount(0)
+    // includeHidden: a closing Select can leave the shell aria-hidden for a moment.
+    const tab = tabBar.getByRole('link', { name, exact, includeHidden: true })
+    const brand = page
+      .locator('[data-slot="app-header"]')
+      .getByRole('link', { name, exact, includeHidden: true })
+      .filter({ visible: true })
+    if (await tab.count()) return tab.first().click()
+    // Tab roots show the brand at the top (the title replaces it once scrolled).
+    await page.evaluate(() => window.scrollTo(0, 0))
+    const branded = await brand
+      .first()
+      .waitFor({ timeout: 1000 })
+      .then(
+        () => true,
+        () => false,
+      )
+    if (branded) return brand.first().click()
+    await tabBar.getByRole('button', { name: /^(More|المزيد)$/ }).click()
+    return page
+      .getByRole('dialog')
+      .getByRole('link', { name, exact })
+      .first()
+      .click()
+  }
+  if (mobile && (await shell.getAttribute('data-shell')) === 'sidebar') {
     await expect(page.locator('[data-mobile="true"]')).toHaveCount(0)
     await page.locator('[data-sidebar="trigger"]').click()
   }
   await page
     .locator('[data-sidebar="sidebar"], nav')
-    .getByRole('link', { name, exact: typeof name === 'string' })
+    .getByRole('link', { name, exact })
     .first()
     .click()
 }
+/**
+ * Uses a header control. Phones keep these in the tab bar's More sheet; a setting
+ * leaves the sheet open, so it is closed again for the next step to see the page.
+ */
+async function headerControl(page: Page, name: string, phoneName: RegExp) {
+  const tabBar = page.locator('[data-slot="tab-bar"]')
+  if (!(await tabBar.isVisible()))
+    return page.getByRole('button', { name, exact: true }).click()
+  await tabBar.getByRole('button', { name: /^(More|المزيد)$/ }).click()
+  const sheet = page.getByRole('dialog', { name: /^(More|المزيد)$/ })
+  const control = sheet.getByRole('button', { name: phoneName })
+  const opensDialog = (await control.getAttribute('aria-haspopup')) === 'dialog'
+  await control.click()
+  if (!opensDialog) await page.keyboard.press('Escape')
+  await expect(sheet).toBeHidden()
+}
+
+/** Returns from a record to its list: the header link, or the phone back control. */
+async function backToList(page: Page, name: string) {
+  const back = page.locator('[data-guide="shell.back"]')
+  if (await back.isVisible()) return back.click()
+  await page.getByRole('link', { name }).click()
+}
+
 /** Picks an option in a Radix Select identified by its label. */
 async function choose(page: Page, label: string, option: string | RegExp) {
   await page.getByLabel(label, { exact: true }).click()
@@ -72,7 +127,7 @@ test('preserves filters on detail return and protects unsaved edits', async ({
     .getByRole('link', { name: /Office equipment/ })
     .first()
     .click()
-  await page.getByRole('link', { name: 'Back to requests' }).click()
+  await backToList(page, 'Back to requests')
   await expect(
     page.getByRole('searchbox', { name: 'Search requests' }),
   ).toHaveValue('Office')
@@ -144,7 +199,7 @@ test('Arabic RTL, Arabic amount entry, appearance and catalog work without page 
     path: testInfo.outputPath('english.png'),
     fullPage: true,
   })
-  await page.getByRole('button', { name: 'العربية', exact: true }).click()
+  await headerControl(page, 'العربية', /^Language\s*العربية$/)
   await expect(page.locator('html')).toHaveAttribute('dir', 'rtl')
   await expect(
     page.getByRole('heading', { name: 'الطلبات', exact: true }),
@@ -211,7 +266,7 @@ test('blocked storage does not break startup or preferences', async ({
   await page.goto('/appearance')
   await page.getByRole('radio', { name: 'Dark' }).click()
   await expect(page.locator('html')).toHaveClass(/dark/)
-  await page.getByRole('button', { name: 'العربية', exact: true }).click()
+  await headerControl(page, 'العربية', /^Language\s*العربية$/)
   await expect(page.locator('html')).toHaveAttribute('dir', 'rtl')
 })
 
@@ -300,16 +355,30 @@ test('table filters, sorting, page size and cross-page bulk approval', async ({
   await page.getByRole('checkbox', { name: /Equipment/ }).click()
   await page.getByRole('button', { name: 'Done' }).click()
   await expect(page).toHaveURL(/category=/)
-  const rows = page.locator('[data-slot="data-table"] tbody tr')
+  // Phones show the same rows as cards, with sorting and page size in sheets.
+  const phone = (page.viewportSize()?.width ?? 1280) < 768
+  const rows = page.locator(
+    phone ? '[data-layout="cards"] li' : '[data-slot="data-table"] tbody tr',
+  )
   await expect(rows.first()).toContainText('Equipment')
-  // The title column is pinned by default, so its name ends with ", pinned".
-  await page.getByRole('button', { name: /^Request\s*(, pinned)?$/ }).click()
-  await page.getByRole('menuitem', { name: 'Sort ascending' }).click()
+  if (phone) {
+    await page.getByRole('button', { name: 'Sort', exact: true }).click()
+    await page.getByRole('menuitemradio', { name: 'Request' }).click()
+  } else {
+    // The title column is pinned by default, so its name ends with ", pinned".
+    await page.getByRole('button', { name: /^Request\s*(, pinned)?$/ }).click()
+    await page.getByRole('menuitem', { name: 'Sort ascending' }).click()
+  }
   await expect(page).toHaveURL(/sort=title/)
   await page.getByRole('button', { name: 'Clear all' }).click()
   await expect(page).not.toHaveURL(/category=/)
-  await page.getByLabel('Rows per page').click()
-  await page.getByRole('option', { name: '20' }).click()
+  if (phone) {
+    await page.getByRole('button', { name: /1–10 of/ }).click()
+    await page.getByRole('menuitemradio', { name: '20' }).click()
+  } else {
+    await page.getByLabel('Rows per page').click()
+    await page.getByRole('option', { name: '20' }).click()
+  }
   await expect(rows).toHaveCount(20)
   await page.getByRole('tab', { name: /Pending/ }).click()
   await expect(page).toHaveURL(/status=/)
@@ -380,7 +449,7 @@ test('design system grid and command palette', async ({ page }) => {
   ).toBeVisible()
   // Phones have no shortcut; the header search button opens the same palette.
   if ((page.viewportSize()?.width ?? 1280) < 768)
-    await page.getByRole('button', { name: 'Search or jump to…' }).click()
+    await headerControl(page, 'Search or jump to…', /^Search or jump to/)
   else await page.keyboard.press('ControlOrMeta+k')
   await page.getByPlaceholder('Type a page or action…').fill('Reports')
   await page.getByRole('option', { name: 'Reports', exact: true }).click()

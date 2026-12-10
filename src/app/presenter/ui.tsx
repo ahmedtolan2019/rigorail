@@ -1,4 +1,5 @@
-import { useEffect } from 'react'
+import { useEffect, useState } from 'react'
+import { createPortal } from 'react-dom'
 import { useTranslation } from 'react-i18next'
 import { openChannel, type ChannelMessage, type Command } from './channel'
 import { useMatchedRoutes } from './hooks'
@@ -15,16 +16,42 @@ const commands: Record<Command, () => void> = {
   stop,
 }
 
-/** Lazy presenter UI: the panel, the cycle overlay and notes window sync. */
+/**
+ * Lazy presenter UI: the panel, the cycle overlay and notes window sync, in one
+ * root on <body>. `data-outside-ignore` keeps presenter clicks from dismissing the
+ * app's sheets and dialogs.
+ */
 export default function PresenterUi() {
   useNotesSync()
   useClickerKeys()
-  return (
-    <>
+  const [root, setRoot] = useState<HTMLDivElement | null>(null)
+  useStayAnnounced(root)
+  return createPortal(
+    <div ref={setRoot} data-presenter-root="" data-outside-ignore="">
       <Panel />
       <Overlay />
-    </>
+    </div>,
+    document.body,
   )
+}
+
+/**
+ * A modal app dialog hides every other <body> child from assistive technology
+ * (aria-hidden). The presenter controls and their step announcements must stay
+ * reachable while a cycle drives such a dialog, so the root opts back out.
+ */
+function useStayAnnounced(root: HTMLElement | null) {
+  useEffect(() => {
+    if (!root) return
+    const reveal = () => {
+      if (root.hasAttribute('aria-hidden')) root.removeAttribute('aria-hidden')
+      if (root.hasAttribute('inert')) root.removeAttribute('inert')
+    }
+    reveal()
+    const observer = new MutationObserver(reveal)
+    observer.observe(root, { attributeFilter: ['aria-hidden', 'inert'] })
+    return () => observer.disconnect()
+  }, [root])
 }
 
 /** The app window is the source of truth; it answers the notes window's hello. */

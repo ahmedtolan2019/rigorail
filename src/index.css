@@ -76,8 +76,16 @@
 }
 
 :root {
-  /* The app header's height: pinned table headers stick right under it. */
-  --app-header-height: 3.5rem;
+  /* The app header's height: pinned table headers stick right under it. On phones
+     it grows by the notch (viewport-fit=cover in index.html). */
+  --app-header-height: calc(3.5rem + env(safe-area-inset-top));
+  /* Fixed bars at the bottom of the screen: the phone tab bar and the presenter
+     controls while a cycle plays. Sticky bottom bars (pagination, form actions,
+     selection) sit on --bottom-inset and the page reserves it, so nothing fixed
+     ever covers content. */
+  --bottom-nav-height: 0px;
+  --presenter-bar-height: 0px;
+  --bottom-inset: calc(var(--bottom-nav-height) + var(--presenter-bar-height));
   /* Text colors keep >= 4.5:1 on their own 10-12% tints over every light surface
      (badges, avatars, deltas); tests/e2e/accessibility.spec.ts guards it. */
   --radius: 0.625rem;
@@ -233,6 +241,15 @@
     --page-space: 1rem;
   }
 }
+@media (width < 48rem) {
+  :root[data-mobile-nav='tabs']:not([data-keyboard]) {
+    --bottom-nav-height: calc(3.75rem + env(safe-area-inset-bottom));
+  }
+  /* A phone app does not rubber-band the whole page or pull to refresh. */
+  html {
+    overscroll-behavior: none;
+  }
+}
 @media (width >= 96rem) {
   :root:not([data-density='compact']) {
     --page-space: 2rem;
@@ -247,6 +264,9 @@
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
     text-rendering: optimizeLegibility;
+    /* Focus and scrollIntoView keep targets clear of the sticky header and the
+       fixed bottom bars. */
+    scroll-padding-block: var(--app-header-height) var(--bottom-inset);
   }
   body {
     @apply bg-background font-sans text-foreground;
@@ -301,6 +321,108 @@
       transition-duration: 0.01ms !important;
       scroll-behavior: auto !important;
     }
+  }
+}
+
+/* Touch screens: every control is at least 44px, the minimum a finger hits
+   reliably (WCAG 2.5.8 and platform guidelines). Small visual controls such as
+   checkboxes keep their look and get a larger invisible hit area. Unlayered, so it
+   wins over size utilities without !important. */
+@media (pointer: coarse) {
+  [data-slot='button'],
+  [data-slot='select-trigger'],
+  [data-slot='combobox-trigger'],
+  [data-slot='input'],
+  [data-slot='input-group'] {
+    min-height: 2.75rem;
+  }
+  [data-slot='button']:where([class*='size-']) {
+    min-width: 2.75rem;
+  }
+  :is([data-slot='checkbox'], [data-slot='switch'], [role='radio']) {
+    position: relative;
+  }
+  :is([data-slot='checkbox'], [data-slot='switch'], [role='radio'])::after {
+    content: '';
+    position: absolute;
+    inset: -0.75rem;
+  }
+  /* iOS zooms into fields with text under 16px. */
+  input,
+  select,
+  textarea {
+    font-size: max(1rem, 1em);
+  }
+}
+
+/* Phone screen transitions (router view transitions; docs/architecture.md):
+   a pushed screen slides in from the inline end and Back slides it out, mirrored
+   in right-to-left layouts. Header and tab bar stay still. */
+@media (width < 48rem) and (prefers-reduced-motion: no-preference) {
+  [data-slot='app-header'] {
+    view-transition-name: app-header;
+  }
+  [data-slot='tab-bar'] {
+    view-transition-name: tab-bar;
+  }
+  #main-content {
+    view-transition-name: screen;
+  }
+  ::view-transition-group(tab-bar),
+  ::view-transition-old(tab-bar),
+  ::view-transition-new(tab-bar) {
+    animation: none;
+  }
+  html:active-view-transition-type(forward, back)::view-transition-old(screen),
+  html:active-view-transition-type(forward, back)::view-transition-new(screen) {
+    animation-duration: 260ms;
+    animation-timing-function: cubic-bezier(0.2, 0.8, 0.2, 1);
+    animation-fill-mode: both;
+  }
+  html:active-view-transition-type(forward)::view-transition-new(screen) {
+    animation-name: screen-in-from-end;
+  }
+  html:active-view-transition-type(forward)::view-transition-old(screen) {
+    animation-name: screen-out-to-start;
+  }
+  html:active-view-transition-type(back)::view-transition-new(screen) {
+    animation-name: screen-in-from-start;
+  }
+  html:active-view-transition-type(back)::view-transition-old(screen) {
+    animation-name: screen-out-to-end;
+  }
+  html:active-view-transition-type(fade)::view-transition-old(screen),
+  html:active-view-transition-type(fade)::view-transition-new(screen) {
+    animation-duration: 160ms;
+  }
+}
+/* "End" is the reading direction's end: right in English, left in Arabic. */
+:root {
+  --screen-shift: 1;
+}
+:root[dir='rtl'] {
+  --screen-shift: -1;
+}
+@keyframes screen-in-from-end {
+  from {
+    transform: translateX(calc(var(--screen-shift) * 100%));
+  }
+}
+@keyframes screen-out-to-start {
+  to {
+    transform: translateX(calc(var(--screen-shift) * -30%));
+    opacity: 0.6;
+  }
+}
+@keyframes screen-in-from-start {
+  from {
+    transform: translateX(calc(var(--screen-shift) * -30%));
+    opacity: 0.6;
+  }
+}
+@keyframes screen-out-to-end {
+  to {
+    transform: translateX(calc(var(--screen-shift) * 100%));
   }
 }
 

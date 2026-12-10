@@ -30,6 +30,15 @@ someone is typing. Back only re-shows an earlier explanation: steps change real 
 data and cannot be undone, and the caption says so. While a cycle runs, simulated
 activity by other users (the "teammate approves" interval) is paused.
 
+The controls sit in a dock above the bottom bars and reserve their height
+(`--presenter-bar-height`), so pinned pagination, selection and save bars move
+above them instead of being covered. The caption is plain positioned content, not
+a popover layer: Escape and outside clicks keep working for the app's dialogs, and
+presenter clicks never dismiss them (`data-outside-ignore`). Step announcements
+stay audible while a modal app dialog is open. On phones the panel is a bottom
+sheet, the caption docks above the controls and the less used controls (take
+over, restart, stop, panel) sit behind a More toggle.
+
 When a step cannot find its control within 5 seconds, or its result does not appear
 within 10, the player pauses and offers Retry, Skip and Take over. It never hangs.
 

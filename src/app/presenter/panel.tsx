@@ -1,6 +1,7 @@
 import { useRouter } from '@tanstack/react-router'
 import { useTranslation } from 'react-i18next'
 import {
+  ChevronDown,
   CircleCheck,
   CircleX,
   ExternalLink,
@@ -27,28 +28,43 @@ import { check, setAuto, start, stop } from './player'
 import { setActive, usePresenter, type PresenterTab } from './store'
 import { MapView, NoteView } from './views'
 
+/** Opens the collapsed panel; it sits in the overlay's bottom dock. */
+export function PanelPill({ className }: { className?: string }) {
+  const { t } = useTranslation(ns)
+  return (
+    <Button
+      data-presenter-pill=""
+      className={cn(
+        'pointer-events-auto h-10 shrink-0 rounded-full px-4 shadow-lg',
+        className,
+      )}
+      onClick={() => usePresenter.setState({ panelOpen: true })}
+      aria-label={t('open')}
+      title={t('open')}
+    >
+      <Presentation data-icon="inline-start" />
+      {t('presenter')}
+    </Button>
+  )
+}
+
 /** Fixed at the inline end; overlays the app instead of resizing the shell. */
 export function Panel() {
   const { t } = useTranslation(ns)
   const open = usePresenter((state) => state.panelOpen)
   const tab = usePresenter((state) => state.tab)
-  if (!open)
-    return (
-      <Button
-        data-presenter-pill=""
-        className="fixed end-4 bottom-4 z-40 h-10 rounded-full px-4 shadow-lg print:hidden"
-        onClick={() => usePresenter.setState({ panelOpen: true })}
-        aria-label={t('open')}
-      >
-        <Presentation data-icon="inline-start" />
-        {t('presenter')}
-      </Button>
-    )
+  if (!open) return null
   return (
     <aside
       aria-label={t('presenter')}
       data-presenter-panel=""
-      className="fixed top-[calc(var(--app-header-height)+0.5rem)] end-2 bottom-2 z-40 flex w-[min(360px,calc(100vw-1rem))] animate-in flex-col overflow-hidden rounded-xl border bg-popover text-popover-foreground shadow-2xl duration-200 fade-in-0 slide-in-from-end-4 motion-reduce:animate-none print:hidden"
+      className={cn(
+        'fixed z-40 flex animate-in flex-col overflow-hidden border bg-popover text-popover-foreground shadow-2xl duration-200 fade-in-0 motion-reduce:animate-none print:hidden',
+        // Wide screens: a side panel at the inline end, over the app.
+        'md:top-[calc(var(--app-header-height)+0.5rem)] md:end-2 md:bottom-2 md:w-[min(360px,calc(100vw-1rem))] md:rounded-xl md:slide-in-from-end-4',
+        // Phones: a non-modal bottom sheet over the tab bar; the app stays usable above it.
+        'max-md:inset-x-0 max-md:bottom-0 max-md:h-[min(70dvh,34rem)] max-md:rounded-t-2xl max-md:border-x-0 max-md:border-b-0 max-md:pb-[env(safe-area-inset-bottom)] max-md:slide-in-from-bottom-8',
+      )}
     >
       <header className="flex h-14 shrink-0 items-center gap-2 border-b ps-4 pe-2">
         <span
@@ -81,7 +97,8 @@ export function Panel() {
           title={t('collapse')}
           onClick={() => usePresenter.setState({ panelOpen: false })}
         >
-          <PanelRightClose className="rtl:rotate-180" />
+          <PanelRightClose className="rtl:rotate-180 max-md:hidden" />
+          <ChevronDown className="md:hidden" />
         </Button>
         <Button
           variant="ghost"

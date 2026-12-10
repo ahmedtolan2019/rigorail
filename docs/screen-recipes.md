@@ -84,7 +84,11 @@ Copy from the [Requests list](../src/modules/requests/pages/list.tsx) and
 7. **Selection and bulk actions**: `useServerSelection` supports "select all N
    matching" across pages; bulk actions use `ConfirmAction` with chips of the
    affected references and report partial failures.
-8. **Extras when useful**: `useShortcut({ keys: '/', ... })` to focus search and
+8. **Phones**: pass `mobileCard` to `DataTable` (a `Link` to the detail with title,
+   amount, reference, owner, date, category and status); it brings select-all and
+   a sort sheet. Status tabs go in a `ScrollFade`; hide `DataTableViewOptions`
+   below `md`.
+9. **Extras when useful**: `useShortcut({ keys: '/', ... })` to focus search and
    `n` to create;
    export through the backend endpoint with the same filters; `refreshOn` topics
    so the list updates live.
@@ -111,6 +115,9 @@ Copy from the [Request detail](../src/modules/requests/pages/detail.tsx).
    tabs with counts.
 6. **Print**: a Print action plus `print:` grid utilities so the record prints on
    one clean page (see the print browser test).
+7. **Phones**: `useScreen({ title: reference, action })` puts the reference in the
+   stack header and secondary actions (edit, print) in one `ActionMenu`; the next
+   workflow step stays a full-width button; summary values come first.
 
 ## Create and edit form
 
@@ -134,8 +141,10 @@ Copy from the [Request form](../src/modules/requests/pages/form.tsx).
    detail with `ignoreBlocker: true`.
 6. **Leave guard**: `useBlocker` with `withResolver` shows an `AlertDialog` while the
    form is dirty or saving; `enableBeforeUnload` covers closing the tab.
-7. **Long forms**: sections in cards with a sticky save bar; multi-step flows use
-   `wizard` (validate per step, review before submit).
+7. **Save bar**: end the `<form>` with `FormActions` (status at the start, Cancel
+   and the primary action at the end). It sticks above the tab bar, and above the
+   on-screen keyboard while a field has focus. Multi-step flows use `wizard`
+   (validate per step, review before submit).
 
 ## Dashboard or report
 
@@ -172,6 +181,7 @@ Copy from [Account](../src/modules/account/pages/account.tsx) or
 | Unit (Vitest)        | Schemas, search parsing, pure helpers, permission decisions                          | [requests form test](../src/modules/requests/pages/form.test.tsx) |
 | Browser (Playwright) | The real user flow: filter, open, act, confirm, see the result; failure and recovery | [template spec](../tests/e2e/template.spec.ts)                    |
 | Accessibility (axe)  | Add the route to [accessibility spec](../tests/e2e/accessibility.spec.ts)            | Product screens are audited in light and dark                     |
+| Phone (Playwright)   | 375px overflow, sheets, back, save bar with focus                                    | [mobile spec](../tests/e2e/mobile.spec.ts)                        |
 
 Name module-owned browser specs `<module>*.spec.ts` so `module:remove` finds them.
 Run `npm run check:fast` while editing and `npm run check` before finishing.
@@ -184,5 +194,7 @@ Run `npm run check:fast` while editing and `npm run check` before finishing.
 - [ ] Loading, empty, no-match, error, denied and partial states exist.
 - [ ] Business references and names only; no internal ids on screen.
 - [ ] Every locale, RTL, dark mode, 375/1000/1280px reviewed in screenshots.
+- [ ] Phones: overlays use `Modal`/`ActionMenu`/`ResponsivePopover`, lists have
+      `mobileCard`, forms end with `FormActions`, details set `useScreen`.
 - [ ] Keyboard path for every action; axe audit passes.
 - [ ] Browser test for the main flow; `npm run check` passes.

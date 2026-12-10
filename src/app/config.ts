@@ -29,5 +29,10 @@ export const appConfig = {
     shell: 'sidebar' as const,
     tableHeader: 'pinned' as const,
     tablePagination: 'pinned' as const,
+    /**
+     * Phone navigation below `md`: a bottom tab bar (business sections as tabs,
+     * the rest in "More") or the sidebar as a sheet behind a menu button.
+     */
+    mobileNav: 'tabs' as 'tabs' | 'sheet',
   },
 }

@@ -1,25 +1,35 @@
-import { useEffect, useMemo, useState, type KeyboardEvent } from 'react'
-import { createPortal } from 'react-dom'
+import {
+  useEffect,
+  useLayoutEffect,
+  useRef,
+  useState,
+  type KeyboardEvent,
+  type ReactNode,
+} from 'react'
 import { useTranslation } from 'react-i18next'
 import {
   Check,
+  ChevronDown,
   ChevronLeft,
   ChevronRight,
+  Ellipsis,
   Hand,
   History,
   Pause,
   Play,
+  Presentation,
   RotateCcw,
   SkipForward,
   Square,
   TriangleAlert,
 } from 'lucide-react'
+import { useIsMobile } from '@/shared/hooks/use-mobile'
 import { cn } from '@/shared/lib/utils'
 import { Button } from '@/shared/ui/button'
-import { Popover, PopoverAnchor, PopoverContent } from '@/shared/ui/popover'
 import { Separator } from '@/shared/ui/separator'
 import { Spinner } from '@/shared/ui/spinner'
 import { cycleById, useLocalize } from './content'
+import { PanelPill } from './panel'
 import { ns } from './i18n'
 import {
   back,
@@ -34,11 +44,13 @@ import {
 } from './player'
 import { usePresenter, type Run } from './store'
 
-// The cycle overlay: a spotlight around the step's control, a caption anchored to
-// it and the player controls. It is portalled to <body> so the app's inert and
-// hidden states during a persona switch never trap it, and it works while an app
-// dialog is open (Radix disables pointer events outside the dialog, so every
-// interactive piece opts back in with pointer-events-auto).
+// The cycle overlay: a spotlight around the step's control, a caption next to it
+// and the player controls docked at the bottom. It lives in the presenter's own
+// <body> root (ui.tsx) so the app's inert and hidden states during a persona
+// switch never trap it, and it works while an app dialog is open (Radix disables
+// pointer events outside the dialog, so every interactive piece opts back in with
+// pointer-events-auto). Nothing here is a Radix layer: Escape and outside clicks
+// stay with the app's own dialogs and sheets.
 
 const PAD = 6
 
@@ -85,33 +97,200 @@ function useRect(element: Element | null) {
   return rect
 }
 
+/**
+ * The cycle overlay plus the bottom dock: the player controls during a cycle and
+ * the pill that reopens the collapsed panel.
+ */
 export function Overlay() {
   const run = usePresenter((state) => state.run)
-  if (!run) return null
-  return createPortal(<CycleOverlay run={run} />, document.body)
+  const panelOpen = usePresenter((state) => state.panelOpen)
+  const phone = useIsMobile()
+  const pill = !panelOpen && !(phone && run) && (
+    <PanelPill
+      // Wide screens: at the inline end, clear of the centered controls.
+      className={run ? 'md:absolute md:end-2' : 'ms-auto'}
+    />
+  )
+  if (run) return <CycleOverlay run={run} pill={pill} />
+  if (!pill) return null
+  return <Dock>{pill}</Dock>
 }
 
-function CycleOverlay({ run }: { run: Run }) {
+/**
+ * Reserves the dock's height as --presenter-bar-height, so the page, pinned
+ * pagination, selection and save bars all sit above the presenter controls.
+ */
+function useReservedDock() {
+  const ref = useRef<HTMLDivElement>(null)
+  useLayoutEffect(() => {
+    const node = ref.current
+    if (!node) return
+    const root = document.documentElement
+    const reserve = () =>
+      // The dock floats 0.75rem above the bottom bars; keep the same gap above it.
+      root.style.setProperty(
+        '--presenter-bar-height',
+        `calc(${node.offsetHeight}px + 1.5rem)`,
+      )
+    reserve()
+    // Next frame: changing layout inside the observer callback loops it.
+    let frame = 0
+    const observer = new ResizeObserver(() => {
+      cancelAnimationFrame(frame)
+      frame = requestAnimationFrame(reserve)
+    })
+    observer.observe(node)
+    return () => {
+      cancelAnimationFrame(frame)
+      observer.disconnect()
+      root.style.removeProperty('--presenter-bar-height')
+    }
+  }, [])
+  return ref
+}
+
+/** Fixed above the bottom bars; its bottom row centers the controls. */
+function Dock({ above, children }: { above?: ReactNode; children: ReactNode }) {
+  const dock = useReservedDock()
+  return (
+    <div
+      ref={dock}
+      data-presenter-dock=""
+      className="pointer-events-none fixed inset-x-0 bottom-[calc(var(--bottom-nav-height)+0.75rem)] z-[70] flex flex-col items-center gap-2 px-2 print:hidden"
+    >
+      {above}
+      <div className="relative flex w-full items-center justify-center gap-2">
+        {children}
+      </div>
+    </div>
+  )
+}
+
+function CycleOverlay({ run, pill }: { run: Run; pill: ReactNode }) {
   const target = usePresenter((state) => state.target)
   const rect = useRect(target)
+  const phone = useIsMobile()
+  const text = useLocalize()
   const cycle = cycleById(run.cycleId)
   if (!cycle) return null
   const showStep = run.status !== 'takeover'
+  const caption = showStep && <Caption run={run} total={cycle.steps.length} />
   return (
     <>
       {showStep && rect && (
         <Spotlight rect={rect} dim={run.status !== 'acting'} />
       )}
       <Ripple />
-      {showStep && (
-        <Caption
-          run={run}
-          target={rect ? target : null}
-          total={cycle.steps.length}
-        />
+      {caption && !phone && (
+        <FloatingCaption rect={rect} label={text(cycle.title)}>
+          {caption}
+        </FloatingCaption>
       )}
-      <Toolbar run={run} total={cycle.steps.length} />
+      <Dock
+        above={
+          caption &&
+          phone && (
+            // Phones: the caption docks above the controls instead of covering
+            // the small screen next to the spotlight.
+            <section
+              data-presenter-caption=""
+              aria-label={text(cycle.title)}
+              className="pointer-events-auto max-h-[40dvh] w-full max-w-[26rem] animate-in overflow-y-auto overscroll-contain rounded-2xl border bg-popover text-popover-foreground shadow-xl duration-200 fade-in-0 motion-reduce:animate-none"
+            >
+              {caption}
+            </section>
+          )
+        }
+      >
+        <Toolbar run={run} total={cycle.steps.length} compact={phone} />
+        {pill}
+      </Dock>
     </>
+  )
+}
+
+/**
+ * Places the caption under the step's control (above it when there is no room,
+ * above the dock when the step points at nothing), clamped to the viewport. Plain
+ * positioning, not a popover layer, so it never takes Escape from app dialogs.
+ */
+function FloatingCaption({
+  rect,
+  label,
+  children,
+}: {
+  rect: DOMRect | null
+  label: string
+  children: ReactNode
+}) {
+  const ref = useRef<HTMLElement>(null)
+  const [position, setPosition] = useState<{ top: number; left: number }>()
+  useLayoutEffect(() => {
+    const node = ref.current
+    if (!node) return
+    const dock = document.querySelector('[data-presenter-dock]')
+    const place = () => {
+      const margin = 16
+      const gap = PAD + 12
+      const width = node.offsetWidth
+      const height = node.offsetHeight
+      const viewport = document.documentElement.clientWidth
+      const floor =
+        (dock?.getBoundingClientRect().top ?? window.innerHeight) - 8
+      let top = floor - height
+      let center = viewport / 2
+      if (rect) {
+        center = rect.left + rect.width / 2
+        if (rect.bottom + gap + height <= floor) top = rect.bottom + gap
+        else if (rect.top - gap - height >= margin)
+          top = rect.top - gap - height
+        // A control taller than the screen: rest under the app header, clear
+        // of the pinned bars at the bottom.
+        else
+          top =
+            (document
+              .querySelector('[data-slot=app-header]')
+              ?.getBoundingClientRect().bottom ?? 0) + margin
+      }
+      const left = Math.min(
+        Math.max(margin, center - width / 2),
+        viewport - margin - width,
+      )
+      setPosition((previous) =>
+        previous?.top === top && previous.left === left
+          ? previous
+          : { top, left },
+      )
+    }
+    place()
+    let frame = 0
+    const schedule = () => {
+      cancelAnimationFrame(frame)
+      frame = requestAnimationFrame(place)
+    }
+    const observer = new ResizeObserver(schedule)
+    observer.observe(node)
+    if (dock) observer.observe(dock)
+    window.addEventListener('resize', place)
+    return () => {
+      cancelAnimationFrame(frame)
+      observer.disconnect()
+      window.removeEventListener('resize', place)
+    }
+  }, [rect])
+  return (
+    <section
+      ref={ref}
+      data-presenter-caption=""
+      aria-label={label}
+      className={cn(
+        'pointer-events-auto fixed z-[65] w-[min(26rem,calc(100vw-2rem))] animate-in rounded-md border bg-popover text-popover-foreground shadow-xl duration-150 fade-in-0 zoom-in-95 motion-reduce:animate-none print:hidden',
+        !position && 'invisible',
+      )}
+      style={position}
+    >
+      {children}
+    </section>
   )
 }
 
@@ -160,116 +339,81 @@ function Ripple() {
   )
 }
 
-function Caption({
-  run,
-  target,
-  total,
-}: {
-  run: Run
-  target: Element | null
-  total: number
-}) {
+/** The step's explanation and, when a step fails, the recovery actions. */
+function Caption({ run, total }: { run: Run; total: number }) {
   const { t } = useTranslation(ns)
   const text = useLocalize()
   const cycle = cycleById(run.cycleId)!
   const step = cycle.steps[run.viewIndex]!
-  // A virtual anchor: the live target, or a point above the controls when the
-  // step has nothing to point at. Radix handles collisions and RTL.
-  const anchor = useMemo(
-    () => ({
-      current: {
-        getBoundingClientRect: () =>
-          target
-            ? target.getBoundingClientRect()
-            : new DOMRect(window.innerWidth / 2, window.innerHeight - 96, 0, 0),
-      },
-    }),
-    [target],
-  )
   const reviewing = run.viewIndex < run.index
   const busy = run.status === 'preparing' || run.status === 'acting'
   return (
-    <Popover open>
-      <PopoverAnchor virtualRef={anchor} />
-      <PopoverContent
-        data-presenter-caption=""
-        aria-label={text(cycle.title)}
-        side={target ? 'bottom' : 'top'}
-        sideOffset={target ? PAD + 12 : 8}
-        collisionPadding={16}
-        updatePositionStrategy="always"
-        className="pointer-events-auto z-[65] w-[min(26rem,calc(100vw-2rem))] gap-0 p-0 shadow-xl"
-        onOpenAutoFocus={(event) => event.preventDefault()}
-        onCloseAutoFocus={(event) => event.preventDefault()}
-        onInteractOutside={(event) => event.preventDefault()}
-        onFocusOutside={(event) => event.preventDefault()}
-      >
-        <div className="grid gap-2 p-4">
-          <p className="flex items-center gap-2 text-xs font-medium text-primary">
-            {busy && <Spinner className="size-3" />}
-            {t('stepOf', { step: run.viewIndex + 1, total })}
+    <>
+      <div className="grid gap-2 p-4">
+        <p className="flex items-center gap-2 text-xs font-medium text-primary">
+          {busy && <Spinner className="size-3" />}
+          {t('stepOf', { step: run.viewIndex + 1, total })}
+        </p>
+        <p dir="auto" className="text-base leading-snug font-semibold">
+          {text(step.caption)}
+        </p>
+        {step.why && (
+          <p
+            dir="auto"
+            className="text-sm leading-relaxed text-muted-foreground"
+          >
+            {text(step.why)}
           </p>
-          <p dir="auto" className="text-base leading-snug font-semibold">
-            {text(step.caption)}
-          </p>
-          {step.why && (
-            <p
-              dir="auto"
-              className="text-sm leading-relaxed text-muted-foreground"
-            >
-              {text(step.why)}
-            </p>
-          )}
-          {reviewing && (
-            <p className="mt-1 flex items-start gap-1.5 text-xs text-muted-foreground">
-              <History aria-hidden="true" className="mt-px size-3.5 shrink-0" />
-              {t('reviewing')}
-            </p>
-          )}
-          {run.status === 'done' && !reviewing && (
-            <p className="mt-1 text-xs text-muted-foreground">
-              {t('done')} {t('restartHint')}
-            </p>
-          )}
-        </div>
-        {run.status === 'failed' && !reviewing && (
-          <div className="grid gap-3 border-t bg-destructive/5 p-4">
-            <p className="flex items-start gap-2 text-sm text-destructive">
-              <TriangleAlert
-                aria-hidden="true"
-                className="mt-0.5 size-4 shrink-0"
-              />
-              {t('notFound')}
-            </p>
-            {run.failure && (
-              <p
-                dir="ltr"
-                className="font-mono text-[11px] break-words text-muted-foreground"
-              >
-                {run.failure.message}
-              </p>
-            )}
-            <div className="flex flex-wrap gap-2">
-              <Button size="sm" onClick={retry}>
-                <RotateCcw data-icon="inline-start" />
-                {t('retry')}
-              </Button>
-              <Button size="sm" variant="outline" onClick={skip}>
-                <SkipForward
-                  data-icon="inline-start"
-                  className="rtl:rotate-180"
-                />
-                {t('skip')}
-              </Button>
-              <Button size="sm" variant="ghost" onClick={takeOver}>
-                <Hand data-icon="inline-start" />
-                {t('takeOver')}
-              </Button>
-            </div>
-          </div>
         )}
-      </PopoverContent>
-    </Popover>
+        {reviewing && (
+          <p className="mt-1 flex items-start gap-1.5 text-xs text-muted-foreground">
+            <History aria-hidden="true" className="mt-px size-3.5 shrink-0" />
+            {t('reviewing')}
+          </p>
+        )}
+        {run.status === 'done' && !reviewing && (
+          <p className="mt-1 text-xs text-muted-foreground">
+            {t('done')} {t('restartHint')}
+          </p>
+        )}
+      </div>
+      {run.status === 'failed' && !reviewing && (
+        <div className="grid gap-3 border-t bg-destructive/5 p-4">
+          <p className="flex items-start gap-2 text-sm text-destructive">
+            <TriangleAlert
+              aria-hidden="true"
+              className="mt-0.5 size-4 shrink-0"
+            />
+            {t('notFound')}
+          </p>
+          {run.failure && (
+            <p
+              dir="ltr"
+              className="font-mono text-[11px] break-words text-muted-foreground"
+            >
+              {run.failure.message}
+            </p>
+          )}
+          <div className="flex flex-wrap gap-2">
+            <Button size="sm" onClick={retry}>
+              <RotateCcw data-icon="inline-start" />
+              {t('retry')}
+            </Button>
+            <Button size="sm" variant="outline" onClick={skip}>
+              <SkipForward
+                data-icon="inline-start"
+                className="rtl:rotate-180"
+              />
+              {t('skip')}
+            </Button>
+            <Button size="sm" variant="ghost" onClick={takeOver}>
+              <Hand data-icon="inline-start" />
+              {t('takeOver')}
+            </Button>
+          </div>
+        </div>
+      )}
+    </>
   )
 }
 
@@ -295,8 +439,20 @@ function onToolbarKeyDown(event: KeyboardEvent<HTMLDivElement>) {
   buttons[nextIndex]?.focus()
 }
 
-function Toolbar({ run, total }: { run: Run; total: number }) {
+function Toolbar({
+  run,
+  total,
+  compact,
+}: {
+  run: Run
+  total: number
+  /** Phones: the main controls, with the rest one tap away. */
+  compact: boolean
+}) {
   const { t } = useTranslation(ns)
+  const [expanded, setExpanded] = useState(false)
+  const panelOpen = usePresenter((state) => state.panelOpen)
+  const extra = !compact || expanded
   const text = useLocalize()
   const cycle = cycleById(run.cycleId)!
   const step = cycle.steps[run.viewIndex]!
@@ -313,7 +469,10 @@ function Toolbar({ run, total }: { run: Run; total: number }) {
       aria-orientation="horizontal"
       data-presenter-toolbar=""
       onKeyDown={onToolbarKeyDown}
-      className="pointer-events-auto fixed inset-x-0 bottom-4 z-[70] mx-auto flex w-fit max-w-[calc(100vw-1rem)] items-center gap-1 rounded-full border bg-popover/95 p-1.5 text-popover-foreground shadow-xl backdrop-blur print:hidden"
+      className={cn(
+        'pointer-events-auto flex w-fit max-w-full items-center gap-1 rounded-full border bg-popover/95 p-1.5 text-popover-foreground shadow-xl backdrop-blur',
+        compact && expanded && 'flex-wrap justify-center rounded-3xl',
+      )}
     >
       <p aria-live="polite" className="sr-only">
         {run.status === 'takeover' ? t('takenOver') : announcement}
@@ -384,40 +543,72 @@ function Toolbar({ run, total }: { run: Run; total: number }) {
           >
             {held ? <Play className="rtl:rotate-180" /> : <Pause />}
           </Button>
-          <Button
-            size="sm"
-            variant="ghost"
-            className="rounded-full"
-            onClick={takeOver}
-            aria-label={t('takeOver')}
-            title={t('takeOver')}
-          >
-            <Hand data-icon="inline-start" />
-            <span className="sr-only md:not-sr-only">{t('takeOver')}</span>
-          </Button>
+          {extra && (
+            <Button
+              size="sm"
+              variant="ghost"
+              className="rounded-full"
+              onClick={takeOver}
+              aria-label={t('takeOver')}
+              title={t('takeOver')}
+            >
+              <Hand data-icon="inline-start" />
+              <span className="sr-only md:not-sr-only">{t('takeOver')}</span>
+            </Button>
+          )}
         </>
       )}
-      <Separator orientation="vertical" className="mx-0.5 h-5!" />
-      <Button
-        size="icon"
-        variant="ghost"
-        className="size-8 rounded-full"
-        aria-label={t('restart')}
-        title={`${t('restart')}. ${t('restartHint')}`}
-        onClick={() => void restart()}
-      >
-        <RotateCcw />
-      </Button>
-      <Button
-        size="icon"
-        variant="ghost"
-        className="size-8 rounded-full"
-        aria-label={t('stop')}
-        title={t('stop')}
-        onClick={stop}
-      >
-        <Square />
-      </Button>
+      {compact && (
+        <Button
+          size="icon"
+          variant="ghost"
+          className="size-8 rounded-full"
+          aria-label={t('moreControls')}
+          aria-expanded={expanded}
+          onClick={() => setExpanded((open) => !open)}
+        >
+          {expanded ? <ChevronDown /> : <Ellipsis />}
+        </Button>
+      )}
+      {extra && (
+        <div className="flex items-center gap-1 max-md:basis-full max-md:justify-center max-md:border-t max-md:pt-1.5 md:contents">
+          {!compact && (
+            <Separator orientation="vertical" className="mx-0.5 h-5!" />
+          )}
+          <Button
+            size="icon"
+            variant="ghost"
+            className="size-8 rounded-full"
+            aria-label={t('restart')}
+            title={`${t('restart')}. ${t('restartHint')}`}
+            onClick={() => void restart()}
+          >
+            <RotateCcw />
+          </Button>
+          <Button
+            size="icon"
+            variant="ghost"
+            className="size-8 rounded-full"
+            aria-label={t('stop')}
+            title={t('stop')}
+            onClick={stop}
+          >
+            <Square />
+          </Button>
+          {compact && !panelOpen && (
+            <Button
+              size="icon"
+              variant="ghost"
+              className="size-8 rounded-full"
+              aria-label={t('open')}
+              title={t('open')}
+              onClick={() => usePresenter.setState({ panelOpen: true })}
+            >
+              <Presentation />
+            </Button>
+          )}
+        </div>
+      )}
     </div>
   )
 }

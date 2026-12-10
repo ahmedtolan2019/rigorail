@@ -102,7 +102,7 @@ export function DataTableSelectionBar({
     <div
       role="region"
       aria-label={t('bulkActions')}
-      className="sticky bottom-4 z-30 mx-auto mt-4 flex w-fit max-w-full animate-in flex-wrap items-center gap-2 rounded-xl border bg-popover p-2 ps-4 text-sm shadow-lg duration-200 fade-in-0 slide-in-from-bottom-4"
+      className="sticky bottom-[calc(var(--bottom-inset)+1rem)] z-30 mx-auto mt-4 flex w-fit max-w-full animate-in max-md:w-full flex-wrap items-center gap-2 rounded-xl border bg-popover p-2 ps-4 text-sm shadow-lg duration-200 fade-in-0 slide-in-from-bottom-4"
     >
       <span className="font-medium tabular-nums" aria-live="polite">
         {allMatching
@@ -119,12 +119,16 @@ export function DataTableSelectionBar({
           {t('selectAllMatching', { count: total })}
         </Button>
       )}
-      <span className="mx-1 h-5 w-px bg-border" aria-hidden="true" />
+      {/* A divider on wide screens; on phones the actions start a second row. */}
+      <span
+        className="mx-1 h-5 w-px bg-border max-md:mx-0 max-md:h-0 max-md:basis-full"
+        aria-hidden="true"
+      />
       {children}
       <Button
         variant="ghost"
         size="icon"
-        className="size-8"
+        className="size-8 max-md:ms-auto"
         aria-label={t('clearSelection')}
         onClick={onClear}
       >

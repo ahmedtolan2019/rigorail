@@ -1,4 +1,4 @@
-import { lazy, Suspense, useEffect, useState } from 'react'
+import { lazy, Suspense, useEffect, useRef, useState } from 'react'
 import { Link, Outlet, useRouterState } from '@tanstack/react-router'
 import { useTranslation } from 'react-i18next'
 import { Languages, Moon, Search, Sun, WifiOff } from 'lucide-react'
@@ -44,10 +44,12 @@ import { isApple, useShortcut } from '@/shared/shortcuts/registry'
 import { ShortcutsDialog } from '@/shared/shortcuts/shortcuts-dialog'
 import {
   isActive,
+  isRootScreen,
   navigation,
   navigationSections,
   useVisible,
 } from './navigation'
+import { PhoneBar, PhoneTabBar } from './phone-shell'
 import { RouteProgress } from './route-progress'
 import { UserMenu } from './user-menu'
 
@@ -89,6 +91,14 @@ export function Shell() {
   useEffect(() => {
     document.querySelector<HTMLElement>('#main-content')?.focus()
   }, [pathname])
+  // Reserves the phone tab bar's height (--bottom-nav-height in index.css).
+  useEffect(() => {
+    const root = document.documentElement
+    root.dataset.mobileNav = appConfig.defaults.mobileNav
+    return () => {
+      delete root.dataset.mobileNav
+    }
+  }, [])
   const [helpOpen, setHelpOpen] = useState(false)
   const general = i18n.t('shortcutGeneral')
   useShortcut(
@@ -103,14 +113,17 @@ export function Shell() {
     () => setHelpOpen(true),
   )
   const dir = i18n.dir()
+  const openSearch = () => {
+    setCommandLoaded(true)
+    setCommandOpen(true)
+  }
+  const tabs = appConfig.defaults.mobileNav === 'tabs'
   const content = (
     <Content
       pathname={pathname}
-      onSearch={() => {
-        setCommandLoaded(true)
-        setCommandOpen(true)
-      }}
+      onSearch={openSearch}
       sidebar={preferences.shell === 'sidebar'}
+      tabs={tabs}
     />
   )
   return (
@@ -136,6 +149,8 @@ export function Shell() {
         </Suspense>
       )}
       <ShortcutsDialog open={helpOpen} onOpenChange={setHelpOpen} />
+      {tabs && <PhoneTabBar pathname={pathname} onSearch={openSearch} />}
+      <RouteAnnouncer pathname={pathname} />
       {PresenterHost && (
         <Suspense fallback={null}>
           <PresenterHost />
@@ -253,10 +268,12 @@ function NavigationItem({
 function Content({
   pathname,
   sidebar,
+  tabs,
   onSearch,
 }: {
   pathname: string
   sidebar: boolean
+  tabs: boolean
   onSearch: () => void
 }) {
   const { t } = useTranslation()
@@ -275,11 +292,18 @@ function Content({
       className="flex min-h-svh w-full min-w-0 flex-1 flex-col bg-background"
       data-shell={sidebar ? 'sidebar' : 'topbar'}
     >
-      <AppHeader pathname={pathname} sidebar={sidebar} onSearch={onSearch} />
+      <AppHeader
+        pathname={pathname}
+        sidebar={sidebar}
+        tabs={tabs}
+        onSearch={onSearch}
+      />
       <main
         id="main-content"
         tabIndex={-1}
-        className="mx-auto w-full max-w-[1440px] flex-1 p-(--page-space) outline-none print:max-w-none print:p-0"
+        // Phones: a tab root or a screen pushed on top of one (stack header).
+        data-stack={isRootScreen(pathname) ? 'root' : 'push'}
+        className="group/main mx-auto w-full max-w-[1440px] flex-1 p-(--page-space) pb-[calc(var(--page-space)+var(--bottom-inset))] outline-none print:max-w-none print:p-0"
       >
         {/* Identifies printed pages; screens never show it. */}
         <p className="mb-4 hidden border-b pb-2 text-xs text-muted-foreground print:block">
@@ -302,49 +326,69 @@ function Content({
 function AppHeader({
   pathname,
   sidebar,
+  tabs,
   onSearch,
 }: {
   pathname: string
   sidebar: boolean
+  tabs: boolean
   onSearch: () => void
 }) {
   const { t, i18n } = useTranslation()
   const { session, mode } = useServices()
   const { resolvedTheme, setTheme } = useTheme()
   const section = navigation.find((entry) => isActive(entry, pathname))
+  const root = isRootScreen(pathname)
+  // With tabs, phones show only the stack header; in sheet mode the sidebar
+  // trigger opens navigation and the header keeps its actions.
+  const desktopOnly = tabs ? 'max-md:hidden' : undefined
   return (
     <header
       data-slot="app-header"
-      className="sticky top-0 z-20 flex h-(--app-header-height) print:hidden shrink-0 items-center gap-2 border-b bg-background/95 px-(--page-space)"
+      className="sticky top-0 z-20 flex h-(--app-header-height) shrink-0 items-center gap-2 border-b bg-background/95 px-(--page-space) pt-[env(safe-area-inset-top)] backdrop-blur-md supports-[backdrop-filter]:bg-background/85 print:hidden"
     >
-      {sidebar ? (
-        <>
-          <SidebarTrigger className="-ms-1.5" />
-          <Separator orientation="vertical" className="me-1 h-5!" />
-          <Breadcrumb className="min-w-0">
-            <BreadcrumbList className="flex-nowrap">
-              <BreadcrumbItem className="hidden truncate sm:inline-flex">
-                {mode === 'demo'
-                  ? t(session.workspace.id === 'north' ? 'north' : 'south')
-                  : session.workspace.name}
-              </BreadcrumbItem>
-              {section && (
-                <>
-                  <BreadcrumbSeparator className="hidden sm:block" />
-                  <BreadcrumbItem>
-                    <BreadcrumbPage className="truncate font-medium">
-                      {t(section.labelKey)}
-                    </BreadcrumbPage>
-                  </BreadcrumbItem>
-                </>
-              )}
-            </BreadcrumbList>
-          </Breadcrumb>
-        </>
-      ) : (
-        <TopNavigation pathname={pathname} />
-      )}
-      <div className="ms-auto flex items-center gap-1.5">
+      <div className="flex min-w-0 flex-1 items-center md:hidden">
+        <PhoneBar
+          pathname={pathname}
+          root={root}
+          fallbackTitle={section ? t(section.labelKey) : undefined}
+          start={
+            !tabs && root && sidebar ? (
+              <SidebarTrigger className="-ms-1.5" />
+            ) : undefined
+          }
+        />
+      </div>
+      <div className="contents max-md:hidden">
+        {sidebar ? (
+          <>
+            <SidebarTrigger className="-ms-1.5" />
+            <Separator orientation="vertical" className="me-1 h-5!" />
+            <Breadcrumb className="min-w-0">
+              <BreadcrumbList className="flex-nowrap">
+                <BreadcrumbItem className="hidden truncate sm:inline-flex">
+                  {mode === 'demo'
+                    ? t(session.workspace.id === 'north' ? 'north' : 'south')
+                    : session.workspace.name}
+                </BreadcrumbItem>
+                {section && (
+                  <>
+                    <BreadcrumbSeparator className="hidden sm:block" />
+                    <BreadcrumbItem>
+                      <BreadcrumbPage className="truncate font-medium">
+                        {t(section.labelKey)}
+                      </BreadcrumbPage>
+                    </BreadcrumbItem>
+                  </>
+                )}
+              </BreadcrumbList>
+            </Breadcrumb>
+          </>
+        ) : (
+          <TopNavigation pathname={pathname} />
+        )}
+      </div>
+      <div className={cn('ms-auto flex items-center gap-1.5', desktopOnly)}>
         <Button
           variant="outline"
           size="sm"
@@ -449,5 +493,39 @@ function TopNavigationLink({
       <Icon aria-hidden="true" className="size-4" />
       <span className="sr-only md:not-sr-only">{t(entry.labelKey)}</span>
     </Link>
+  )
+}
+
+/**
+ * Announces each new page to screen readers once its title is set (the page owns
+ * the title, so this follows `document.title` rather than guessing from the URL).
+ */
+function RouteAnnouncer({ pathname }: { pathname: string }) {
+  const { t } = useTranslation()
+  const [message, setMessage] = useState('')
+  const first = useRef(true)
+  useEffect(() => {
+    if (first.current) {
+      first.current = false
+      return
+    }
+    const announce = () =>
+      setMessage(
+        t('pageLoaded', { title: document.title.split(' · ')[0] ?? '' }),
+      )
+    // Pages set their title in an effect, usually after lazy code loads.
+    const node = document.querySelector('title')
+    const observer = new MutationObserver(announce)
+    if (node) observer.observe(node, { childList: true })
+    const timer = setTimeout(announce, 600)
+    return () => {
+      observer.disconnect()
+      clearTimeout(timer)
+    }
+  }, [pathname, t])
+  return (
+    <p aria-live="polite" aria-atomic="true" className="sr-only">
+      {message}
+    </p>
   )
 }

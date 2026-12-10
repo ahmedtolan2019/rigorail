@@ -37,8 +37,31 @@ export const router = createRouter({
   // Back/forward returns to the previous scroll position, as in a classic site.
   scrollRestoration: true,
   defaultPendingComponent: PageSkeleton,
+  // Phones slide pushed screens in and out (index.css); tablets, desktops and
+  // reduced motion keep instant changes. Search-only changes never animate.
+  defaultViewTransition: { types: screenTransition },
   defaultErrorComponent: RouteError,
 })
+const depth = (pathname: string) => pathname.split('/').filter(Boolean).length
+function screenTransition({
+  fromLocation,
+  toLocation,
+  pathChanged,
+}: {
+  fromLocation?: { pathname: string }
+  toLocation: { pathname: string }
+  pathChanged: boolean
+}) {
+  if (!fromLocation || !pathChanged) return false
+  if (
+    !window.matchMedia('(max-width: 767.98px)').matches ||
+    window.matchMedia('(prefers-reduced-motion: reduce)').matches
+  )
+    return false
+  const from = depth(fromLocation.pathname)
+  const to = depth(toLocation.pathname)
+  return [to > from ? 'forward' : to < from ? 'back' : 'fade']
+}
 declare module '@tanstack/react-router' {
   interface Register {
     router: typeof router
