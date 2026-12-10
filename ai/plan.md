@@ -34,7 +34,8 @@ product: define its first domain, agree the API, then build with the tools below
 
 ## Client demos and presenter mode
 
-Branch `feat/presenter-mode`: upgrade phases 0-8 done (Run A: 0-5, Run B: 6-8).
+Branch `feat/presenter-mode`: upgrade phases 0-11 done (Run A: 0-5, Run B: 6-8,
+Run C: 9-11).
 
 - Presenter mode in demo builds (`docs/presenter.md`): `Alt+Shift+P` or
   `?presenter=1`; panel with screen notes, cycles and a map; cycle player with
@@ -60,15 +61,29 @@ Branch `feat/presenter-mode`: upgrade phases 0-8 done (Run A: 0-5, Run B: 6-8).
   (`node scripts/architecture.mjs --portable`); `shared/i18n/{core,web}.ts`;
   `modules/*/rules.ts` holds business decisions; `docs/porting-to-expo.md`.
 
+- Demo backend (phase 9): `src/app/demo/kit/` (persisted store over an injected
+  `KeyValueStore`, seeded random, pinnable clock, API-contract responses) and
+  `src/app/demo/registry.ts`; `module:create` scaffolds `app/demo/<id>/handlers.ts`.
+  The demo backend is portable and may import module `schema.ts`. Module `.ts`
+  files must be classified (portable name or `// Web-only:`).
+- Promotions (phase 10): `UnsavedChangesGuard`; back closes the open sheet on
+  phones; `useOpenKey`, `searchText` (fixes `?q=1042`), `shared/lib/day`; header
+  role switch from `demoPersonas`; the shell shows the real workspace name; app
+  name only in `appConfig` (Vite fills `index.html` and the manifest); reference
+  screens listed only on `npm run dev:reference`.
+- UX defaults (phase 11): Arabic base text 15px; `check:perf` judges the median
+  of five samples.
+
 API-mode bundle growth from phases 1-4 is under 1 KiB JS (189.60 -> 189.69 KiB
-gzip entry). Gaps: `UnsavedChangesGuard`, the tokens export and sheets closing on
-browser back are not built; the notes window is desktop only. Next: phases 9-11
-of the upgrade brief (demo backend kit, promotions, UX defaults).
+gzip entry). Gaps: the tokens export is not built; the notes window is desktop
+only; back pressed twice while the leave question is open leaves the screen
+(TanStack blockers resolve one pop at a time). Next: phase 12 (Run D).
 
 ## Verified
 
-On 2026-12-11: `npm run check`, the full Chromium desktop and mobile browser suite
-(`npm run test:e2e`) and `npm run check:perf`. WebKit passed the core flows
+On 2026-12-11, after Run C: `npm run check`, the full Chromium desktop and mobile
+browser suite (`npm run test:e2e`, 355 passed) and `npm run check:perf` (medians of
+five samples). WebKit passed the core flows
 locally earlier. Firefox could not launch on the macOS development machine
 (Playwright profile error), so it is verified only in CI on Linux.
 
