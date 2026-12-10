@@ -30,6 +30,18 @@ binding: screens, seed data, notes and captions use the same terms.
   form; if they say "batch" instead of "lot", so does the UI.
 - Seed demo data in the client's language and currency, with realistic names,
   amounts and dates. Never show internal ids; show business references.
+- Serve the client's data from the demo backend, not from fixtures in pages.
+  `npm run module:create` adds `src/app/demo/<module>/handlers.ts` and its line in
+  `src/app/demo/registry.ts`; grow it with the endpoints you agree in
+  `contracts/openapi.yaml`. The kit in `src/app/demo/kit/` gives each domain:
+  `persisted` (data kept in the browser between visits under a versioned key;
+  raise the version when the seed changes), `seededRandom` and `pick` for stable
+  seeds, `createClock` (seed anchored to the current hour, pinned in tests), and
+  `json`, `fail`, `readBody` that follow the API error contract. Check
+  permissions with `allowed(action, record)` and call `notify` so open screens
+  refresh. Keep it plain TypeScript (no `window`, `localStorage` or React): the
+  backend is portable and the audit enforces it. Leave `transport.ts` as the
+  reference; do not grow it with a new domain.
 - A feature is not done until its screen has a presenter note with the right tier
   (`check:presenter` enforces it). Hero screens belong to a cycle.
 

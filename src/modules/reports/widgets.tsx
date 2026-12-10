@@ -39,7 +39,7 @@ import { Progress } from '@/shared/ui/progress'
 import { ToggleGroup, ToggleGroupItem } from '@/shared/ui/toggle-group'
 import { ns } from './messages'
 import type { RequestReport } from './schema'
-import { change } from './range'
+import { change } from './domain/range'
 
 // Series draw in briefly; reduced motion (and print) shows them at once.
 const animate =

@@ -8,6 +8,10 @@ import {
   requestReportSchema,
 } from '@/modules/reports/public'
 import { createDemoTransport } from './transport'
+import { createClock } from './kit/clock'
+import type { DemoDomainFactory } from './kit/domain'
+import { fail, json } from './kit/http'
+import { memoryStore, persisted } from './kit/storage'
 
 const list = z.object({
   items: z.array(requestSchema),
@@ -304,4 +308,66 @@ test('the list handler answers within 100 ms at 5,000 records', async () => {
       expect(page.total).toBeGreaterThan(0)
     }
   expect(slowest).toBeLessThanOrEqual(100)
+})
+
+test('registered demo domains answer first, persist through the given storage and reset with the demo', async () => {
+  const local = memoryStore()
+  const counter = z.object({ count: z.number(), actor: z.string() })
+  const orders: DemoDomainFactory = ({ storage, key, clock, notify }) => {
+    const store = persisted({
+      storage,
+      key: key('orders', 1),
+      seed: () => ({ count: 0, at: clock.seededAt }),
+    })
+    let data = store.load()
+    return {
+      handle(request, url, actor, allowed) {
+        if (url.pathname !== '/orders') return undefined
+        if (!allowed('requests.create')) return fail(403, 'forbidden', 'No.')
+        if (request.method === 'POST') {
+          data.count++
+          store.save(data)
+          notify({ topic: 'orders', ids: [] })
+        }
+        return json({ count: data.count, actor: actor.user.id })
+      },
+      reset() {
+        data = store.reset()
+      },
+    }
+  }
+  const options = {
+    storage: { local },
+    appId: 'shop',
+    clock: createClock({ pinned: Date.UTC(2026, 0, 5) }),
+    domains: [orders],
+    latencyMs: 0,
+  }
+  const demo = createDemoTransport(requestPermissions, options)
+  const api = new ApiClient('https://demo.local', demo.transport)
+  const heard: string[] = []
+  const stop = demo.events((event) => heard.push(event.topic))
+  await api.request('/orders', counter, { method: 'POST' })
+  expect(await api.request('/orders', counter)).toEqual({
+    count: 1,
+    actor: 'sam',
+  })
+  expect(heard).toEqual(['orders'])
+  stop()
+  expect(local.getItem('shop:demo:orders:v1')).toContain('"count":1')
+  // A reload reads the saved data; unknown paths still reach the reference handlers.
+  const reloaded = createDemoTransport(requestPermissions, options)
+  const again = new ApiClient('https://demo.local', reloaded.transport)
+  expect((await again.request('/orders', counter)).count).toBe(1)
+  await expect(again.request('/nothing', z.unknown())).rejects.toMatchObject({
+    status: 404,
+  })
+  reloaded.setPersona('viewer')
+  await expect(again.request('/orders', counter)).rejects.toMatchObject({
+    status: 403,
+  })
+  reloaded.reset()
+  reloaded.setPersona('manager')
+  expect((await again.request('/orders', counter)).count).toBe(0)
+  expect(reloaded.personas).toEqual(['manager', 'editor', 'viewer'])
 })

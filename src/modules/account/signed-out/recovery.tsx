@@ -12,12 +12,12 @@ import { Field, FieldError, FieldGroup, FieldLabel } from '@/shared/ui/field'
 import { Input } from '@/shared/ui/input'
 import { Spinner } from '@/shared/ui/spinner'
 import { toast } from 'sonner'
-import { requestPasswordReset, resetPassword } from '../api'
+import { requestPasswordReset, resetPassword } from '../queries'
 import { PasswordInput, PasswordRules } from '../components/password-input'
 import { ns } from '../messages'
 import { authPaths, forgotInput, resetInput, type ResetInput } from '../schema'
 import { AuthHeader, AuthLink, AuthMessage } from './shared'
-import { authErrorMessage, type Go } from './navigation'
+import { authErrorMessage, type Go } from '../domain/auth-navigation'
 
 function BackToSignIn({ go }: { go: Go }) {
   const { t } = useTranslation(ns)

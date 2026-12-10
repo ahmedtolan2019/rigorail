@@ -40,7 +40,7 @@ import { BreakdownTable } from './breakdown'
 import { ns } from './messages'
 import { permissions } from './permissions'
 import { reportOptions } from './queries'
-import { resolveReportQuery } from './range'
+import { resolveReportQuery } from './domain/range'
 import { exportReport } from './report-export'
 import { reportPresets, type ReportSearch } from './schema'
 import {

@@ -4,8 +4,8 @@ import { fileURLToPath } from 'node:url'
 import * as prettier from 'prettier'
 
 // Scaffolds a domain module the template's way: contract, public API, permissions,
-// eager and lazy strings, schema, queries, a lazy list page, presenter notes and a
-// browser smoke test.
+// eager and lazy strings, schema, queries, a lazy list page, presenter notes, a
+// demo backend (src/app/demo/<id>/handlers.ts) and a browser smoke test.
 // The result passes every check; replace the placeholder schema and endpoint next.
 
 const camel = (id) => id.replace(/-([a-z])/g, (_, c) => c.toUpperCase())
@@ -230,6 +230,76 @@ function Content() {
   }
 }
 
+/**
+ * The module's part of the demo backend: answers its placeholder endpoint from data
+ * kept in the browser, so screens work in demo builds before the real API exists.
+ */
+export function demoHandlers(id) {
+  const name = camel(id),
+    Name = pascal(id),
+    label = title(id),
+    prefix = id
+      .replace(/[^a-z]/g, '')
+      .slice(0, 3)
+      .toUpperCase()
+  return `import { z } from 'zod'
+import { ${name}Schema, type ${Name}Record } from '@/modules/${id}/schema'
+import type { DemoDomainFactory } from '../kit/domain'
+import { fail, forbidden, json } from '../kit/http'
+import { persisted } from '../kit/storage'
+
+// Demo backend for ${label.toLowerCase()}: answers the agreed endpoints from data kept
+// in this browser, standing in for the real API (docs/demo-playbook.md). Raise the
+// key version whenever the seed or the record shape changes.
+export const createHandlers: DemoDomainFactory = ({ storage, key }) => {
+  const seed = (): ${Name}Record[] =>
+    Array.from({ length: 12 }, (_, index) => ({
+      id: \`${id}-\${index + 1}\`,
+      reference: \`${prefix}-\${1001 + index}\`,
+      name: \`${label} \${index + 1}\`,
+    }))
+  const store = persisted({
+    storage,
+    key: key('${id}', 1),
+    seed,
+    schema: z.array(${name}Schema),
+  })
+  let records = store.load()
+  return {
+    handle(request, url, _actor, allowed) {
+      if (url.pathname !== '/${id}') return undefined
+      if (!allowed('${id}.read')) return forbidden()
+      if (request.method !== 'GET')
+        return fail(405, 'method', 'Method not allowed.')
+      return json({ items: records, total: records.length })
+    },
+    reset() {
+      records = store.reset()
+    },
+  }
+}
+`
+}
+
+/** Adds a module's demo backend to src/app/demo/registry.ts source text. */
+export function registerDemoHandlers(source, id) {
+  const name = `${camel(id)}Handlers`
+  const anchor = "import type { DemoDomainFactory } from './kit/domain'\n"
+  const list = /(export const demoDomains: readonly DemoDomainFactory\[\] = \[)/
+  if (
+    !source.includes(anchor) ||
+    !list.test(source) ||
+    source.includes(`'./${id}/handlers'`)
+  )
+    return null
+  return source
+    .replace(
+      anchor,
+      `${anchor}import { createHandlers as ${name} } from './${id}/handlers'\n`,
+    )
+    .replace(list, `$1\n  ${name},`)
+}
+
 export function registerModule(source, id) {
   const name = camel(id)
   const anchor =
@@ -308,6 +378,15 @@ async function main() {
     process.exitCode = 1
     return
   }
+  const demoRegistry = 'src/app/demo/registry.ts'
+  const demo = registerDemoHandlers(readFileSync(demoRegistry, 'utf8'), id)
+  if (!demo) {
+    console.error(
+      `Could not register ${id} in ${demoRegistry}; edit it by hand.`,
+    )
+    process.exitCode = 1
+    return
+  }
   for (const [file, content] of Object.entries(moduleFiles(id))) {
     const target = path.join(dir, file)
     mkdirSync(path.dirname(target), { recursive: true })
@@ -315,6 +394,9 @@ async function main() {
   }
   await write(registry, registered)
   await write(presenterRegistry, presenter)
+  mkdirSync(`src/app/demo/${id}`, { recursive: true })
+  await write(`src/app/demo/${id}/handlers.ts`, demoHandlers(id))
+  await write(demoRegistry, demo)
   await write(
     `tests/e2e/${id}.spec.ts`,
     `import { expect, test } from '@playwright/test'
@@ -326,7 +408,7 @@ test('${id} opens from navigation', async ({ page }) => {
 `,
   )
   console.log(
-    `Created src/modules/${id}, registered it (modules and presenter notes) and added tests/e2e/${id}.spec.ts.\n` +
+    `Created src/modules/${id}, registered it (modules, presenter notes and the demo backend in src/app/demo/${id}/handlers.ts) and added tests/e2e/${id}.spec.ts.\n` +
       'Next: agree the API, update schema.ts/contract.md and contracts/openapi.yaml,\n' +
       'then follow docs/screen-recipes.md for the list, detail and form screens.\n' +
       'Run npm run check:fast while editing.',

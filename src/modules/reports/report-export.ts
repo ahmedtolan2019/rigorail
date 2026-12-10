@@ -1,10 +1,15 @@
+// Web-only: builds XLSX and CSV downloads with the web export kit; a native app shares files instead.
 import type { TFunction } from 'i18next'
 import { exportCsv } from '@/shared/export/csv'
 import type { ExportKind } from '@/shared/export/export-menu'
 import type { ExportDocument, ExportSheet } from '@/shared/export/model'
 import { exportXlsx } from '@/shared/export/xlsx'
-import { change } from './range'
-import { breakdownRows, type Breakdown, type TableRow } from './report-data'
+import { change } from './domain/range'
+import {
+  breakdownRows,
+  type Breakdown,
+  type TableRow,
+} from './domain/report-data'
 import type { RequestReport } from './schema'
 
 const major = (minor: number) => minor / 100

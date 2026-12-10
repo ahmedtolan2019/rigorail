@@ -8,10 +8,11 @@ import {
   toMinorUnits,
   type RequestFilter,
   type RequestRecord,
-} from '@/modules/requests/public'
+} from '@/modules/requests/schema'
 import {
   createGrantAdapter,
   type PermissionDefinition,
+  type Resource,
   type Session,
 } from '@/shared/auth/model'
 import type { Transport } from '@/shared/api/client'
@@ -19,6 +20,12 @@ import type { Attachment, PutFile } from '@/shared/uploads/model'
 import type { RealtimeEvent, RealtimeSource } from '@/shared/realtime/events'
 import { createDemoIdentity, DEMO_MFA_CODE, DEMO_PASSWORD } from './identity'
 import { createDemoViews } from './views'
+import { demoDomains } from './registry'
+import { createClock, type DemoClock } from './kit/clock'
+import type { DemoDomainFactory } from './kit/domain'
+import { delay } from './kit/http'
+import { seededRandom } from './kit/random'
+import { demoKey, memoryStore, type KeyValueStore } from './kit/storage'
 
 const catalogTitles: Record<(typeof requestCategories)[number], string[]> = {
   equipment: [
@@ -100,20 +107,12 @@ const people = [
 /** Top facet values returned with the list; the rest are found with owner search. */
 const OWNER_FACETS = 8
 const DAY = 86_400_000
-/** Seeded data is anchored to the current hour so relative dates stay natural. */
-export const DEMO_NOW = Math.floor(Date.now() / 3_600_000) * 3_600_000
-
-/** Deterministic pseudo-random sequence (mulberry32). */
-function random(seed: number) {
-  return () => {
-    seed = (seed + 0x6d2b79f5) | 0
-    let value = Math.imul(seed ^ (seed >>> 15), 1 | seed)
-    value = (value + Math.imul(value ^ (value >>> 7), 61 | value)) ^ value
-    return ((value ^ (value >>> 14)) >>> 0) / 4294967296
-  }
-}
-function seedRecords(workspaceId: string, count: number): RequestRecord[] {
-  const next = random(workspaceId === 'north' ? 7 : 13)
+function seedRecords(
+  workspaceId: string,
+  count: number,
+  seededAt: number,
+): RequestRecord[] {
+  const next = seededRandom(workspaceId === 'north' ? 7 : 13)
   const pick = <T>(items: readonly T[]) =>
     items[Math.floor(next() * items.length)]!
   return Array.from({ length: count }, (_, index) => {
@@ -135,14 +134,14 @@ function seedRecords(workspaceId: string, count: number): RequestRecord[] {
     const age = index < 2 ? index : Math.floor(next() * 360)
     const created =
       index < 2
-        ? DEMO_NOW - (index + 1) * 3_600_000
-        : DEMO_NOW - age * DAY - Math.floor(next() * DAY)
+        ? seededAt - (index + 1) * 3_600_000
+        : seededAt - age * DAY - Math.floor(next() * DAY)
     // Reference records are always the most recently updated.
     const updated =
       index < 2
-        ? DEMO_NOW - index * 60_000
+        ? seededAt - index * 60_000
         : Math.min(
-            DEMO_NOW - 10 * 60_000,
+            seededAt - 10 * 60_000,
             created + Math.floor(next() * 14) * DAY,
           )
     const status =
@@ -260,32 +259,67 @@ function ownerFacets(counted: Map<string, number>, filter: RequestFilter) {
     ownerTotal: counts.length,
   }
 }
+/** Who the demo can be: the presenter and the header role switch read this list. */
+export const demoPersonas = ['manager', 'editor', 'viewer'] as const
+
+export interface DemoTransportOptions {
+  /** Seeded requests per workspace; larger sizes exercise handler performance. */
+  sizes?: { north: number; south: number }
+  /** Simulated network latency per request. */
+  latencyMs?: number
+  /**
+   * Where the demo keeps data between visits: `local` outlives the tab, `session`
+   * (sign-out) lasts for the tab. Memory when omitted, so tests start clean.
+   */
+  storage?: { local?: KeyValueStore; session?: KeyValueStore }
+  /** Prefix of every storage key (`appConfig.id`), so two demos never collide. */
+  appId?: string
+  /** Simulated activity by other users; turned off under browser automation. */
+  simulateActivity?: boolean
+  /** Pinned in tests so seeds and timestamps are identical on every run. */
+  clock?: DemoClock
+  /** Product domains asked before the reference handlers (default: `registry.ts`). */
+  domains?: readonly DemoDomainFactory[]
+}
+
 export function createDemoTransport(
   catalog: readonly PermissionDefinition[],
   {
     sizes = { north: 240, south: 180 },
     latencyMs = 140,
-  }: {
-    /** Seeded requests per workspace; larger sizes exercise handler performance. */
-    sizes?: { north: number; south: number }
-    /** Simulated network latency per request. */
-    latencyMs?: number
-  } = {},
+    storage = {},
+    appId = 'demo',
+    simulateActivity = true,
+    clock = createClock(),
+    domains: factories = demoDomains,
+  }: DemoTransportOptions = {},
 ) {
-  let persona = 'manager',
+  let persona: string = 'manager',
     workspace = 'north',
     plan = 'pro',
     requestsEnabled = true
   const seed = () => [
-    ...seedRecords('north', sizes.north),
-    ...seedRecords('south', sizes.south),
+    ...seedRecords('north', sizes.north, clock.seededAt),
+    ...seedRecords('south', sizes.south, clock.seededAt),
   ]
   const records: RequestRecord[] = seed()
-  const identity = createDemoIdentity()
+  const local = storage.local ?? memoryStore()
+  const identity = createDemoIdentity(storage.session)
   const uploads = new Map<string, Attachment>()
   // Live updates: a teammate occasionally approves a pending request in this
   // workspace, as another user would. Off under automation so tests stay stable.
   const listeners = new Set<(event: RealtimeEvent) => void>()
+  const notify = (event: RealtimeEvent) => {
+    for (const listener of listeners) listener(event)
+  }
+  const domains = factories.map((create) =>
+    create({
+      storage: local,
+      key: (name, version) => demoKey(appId, name, version),
+      clock,
+      notify,
+    }),
+  )
   let teammate: ReturnType<typeof setInterval> | undefined
   // The presenter pauses the simulated teammate while a guided cycle runs.
   let simulation = true
@@ -297,13 +331,12 @@ export function createDemoTransport(
     if (!pending) return
     pending.status = 'approved'
     pending.version++
-    pending.updatedAt = new Date().toISOString()
-    for (const notify of listeners)
-      notify({ topic: 'requests', ids: [pending.id] })
+    pending.updatedAt = new Date(clock.now()).toISOString()
+    notify({ topic: 'requests', ids: [pending.id] })
   }
   const events: RealtimeSource = (listener) => {
     listeners.add(listener)
-    if (!teammate && !navigator.webdriver)
+    if (!teammate && simulateActivity)
       teammate = setInterval(approveAsTeammate, 45_000)
     return () => {
       listeners.delete(listener)
@@ -347,21 +380,7 @@ export function createDemoTransport(
     }
   }
   const transport: Transport = async (request) => {
-    await new Promise<void>((resolve, reject) => {
-      if (request.signal.aborted) {
-        reject(request.signal.reason)
-        return
-      }
-      const abort = () => {
-        clearTimeout(timer)
-        reject(request.signal.reason)
-      }
-      const timer = setTimeout(() => {
-        request.signal.removeEventListener('abort', abort)
-        resolve()
-      }, latencyMs)
-      request.signal.addEventListener('abort', abort, { once: true })
-    })
+    await delay(latencyMs, request.signal)
     request.signal.throwIfAborted()
     const url = new URL(request.url),
       path = url.pathname
@@ -376,7 +395,7 @@ export function createDemoTransport(
     const viewResponse = await savedViews.handle(request, url, actor)
     if (viewResponse) return viewResponse
     const access = createGrantAdapter(actor, catalog)
-    const allowed = (action: string, resource?: RequestRecord) =>
+    const allowed = (action: string, resource?: Resource) =>
       access.decide(action, resource).status === 'allowed'
     const denied = () =>
       response(
@@ -387,12 +406,17 @@ export function createDemoTransport(
         403,
       )
     if (path === '/session') return response(actor)
+    // Product domains first (registry.ts); the reference handlers below stay as they are.
+    for (const domain of domains) {
+      const answer = await domain.handle(request, url, actor, allowed)
+      if (answer) return answer
+    }
     const requestLimit = actor.workspace.id === 'north' ? 500000 : 250000
     // Rolling 30-day creation quota; the starter plan is deliberately at its limit.
     const used = records.filter(
       (item) =>
         item.workspaceId === actor.workspace.id &&
-        Date.parse(item.createdAt) > DEMO_NOW - 30 * DAY,
+        Date.parse(item.createdAt) > clock.seededAt - 30 * DAY,
     ).length
     const quotaLimit = plan === 'pro' ? null : Math.min(used, 10)
     if (path === '/capabilities')
@@ -730,7 +754,7 @@ export function createDemoTransport(
         else {
           item.status = action === 'approve' ? 'approved' : 'pending'
           item.version++
-          item.updatedAt = new Date().toISOString()
+          item.updatedAt = new Date(clock.now()).toISOString()
           succeeded.push(id)
         }
       }
@@ -772,8 +796,8 @@ export function createDemoTransport(
         ownerName: actor.user.name,
         workspaceId: actor.workspace.id,
         version: 1,
-        createdAt: new Date().toISOString(),
-        updatedAt: new Date().toISOString(),
+        createdAt: new Date(clock.now()).toISOString(),
+        updatedAt: new Date(clock.now()).toISOString(),
         attachments: [],
       })
       records.unshift(item)
@@ -827,7 +851,7 @@ export function createDemoTransport(
         )
       } else
         return response({ message: 'Method not allowed.', code: 'method' }, 405)
-      item.updatedAt = new Date().toISOString()
+      item.updatedAt = new Date(clock.now()).toISOString()
       return response(item)
     }
     const match = path.match(/^\/requests\/([^/]+)(?:\/(submit|approve))?$/)
@@ -899,7 +923,7 @@ export function createDemoTransport(
       else
         return response({ message: 'Method not allowed.', code: 'method' }, 405)
       item.version++
-      item.updatedAt = new Date().toISOString()
+      item.updatedAt = new Date(clock.now()).toISOString()
       return response(item)
     }
     return response({ message: 'Endpoint not found.', code: 'not_found' }, 404)
@@ -949,6 +973,7 @@ export function createDemoTransport(
     /** Restores the seeded records, uploads and saved views; sign-in and persona stay. */
     reset() {
       records.splice(0, records.length, ...seed())
+      for (const domain of domains) domain.reset()
       uploads.clear()
       savedViews = createDemoViews()
     },
@@ -962,8 +987,10 @@ export function createDemoTransport(
     get workspace() {
       return workspace
     },
+    /** The personas the demo can switch to, in the order the role switch lists them. */
+    personas: demoPersonas,
     setPersona(value: string) {
-      persona = ['manager', 'editor', 'viewer'].includes(value)
+      persona = (demoPersonas as readonly string[]).includes(value)
         ? value
         : 'viewer'
     },

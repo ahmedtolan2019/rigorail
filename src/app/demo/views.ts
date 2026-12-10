@@ -1,4 +1,5 @@
 import type { Session } from '@/shared/auth/model'
+import { json } from './kit/http'
 
 interface View {
   id: string
@@ -7,7 +8,6 @@ interface View {
   name: string
   state: { search: Record<string, unknown>; columns?: unknown }
 }
-const json = (body: unknown, status = 200) => Response.json(body, { status })
 
 /** In-memory saved views (`/views`), scoped to the user and workspace. */
 export function createDemoViews() {

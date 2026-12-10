@@ -1,3 +1,4 @@
+// Web-only: builder reference gallery helpers; never part of a product or a native app.
 import { defineTranslations } from '@/shared/i18n/core'
 
 export function registerCopy(copy: Record<string, readonly [string, string]>) {

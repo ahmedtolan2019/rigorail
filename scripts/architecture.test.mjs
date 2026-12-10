@@ -386,3 +386,50 @@ test('portable names cannot be .tsx', () => {
   assert.equal(isPortable('shared/i18n/core.ts'), true)
   assert.equal(isPortable('modules/a/domain/totals.ts'), true)
 })
+test('the demo backend is portable and reads module schemas, never other module files', () => {
+  assert.equal(isPortable('app/demo/kit/storage.ts'), true)
+  assert.equal(isPortable('app/demo/transport.test.ts'), false)
+  assert.equal(isPortable('app/runtime.ts'), false)
+  assert.equal(
+    allowedImport('app/demo/orders/handlers.ts', 'modules/orders/schema.ts'),
+    true,
+  )
+  assert.equal(
+    allowedImport('app/demo/orders/handlers.ts', 'modules/orders/queries.ts'),
+    false,
+  )
+  // public.ts carries routes and icons, so the portable backend cannot use it.
+  assert.equal(
+    allowedImport('app/demo/orders/handlers.ts', 'modules/orders/public.ts'),
+    false,
+  )
+  assert.equal(
+    allowedImport('app/runtime.ts', 'modules/orders/schema.ts'),
+    false,
+  )
+  assert.equal(
+    portableIssues({
+      'src/app/demo/identity.ts':
+        "export const out = () => sessionStorage.getItem('x')",
+    }).length,
+    1,
+  )
+})
+test('a module .ts file must be classified as portable or web-only', () => {
+  assert.equal(
+    portableIssues({ 'src/modules/a/helpers.ts': 'export const a = 1' }).length,
+    1,
+  )
+  assert.deepEqual(
+    portableIssues({
+      'src/modules/a/helpers.ts':
+        '// Web-only: formats for the browser print view.\nexport const a = 1',
+      'src/modules/a/domain/totals.ts': 'export const total = 1',
+      'src/modules/a/routes.ts': 'export {}',
+      'src/modules/a/contract.check.ts': 'export {}',
+      'src/modules/a/view.tsx': 'export const a = 1',
+      'src/modules/a/helpers.test.ts': 'export {}',
+    }),
+    [],
+  )
+})

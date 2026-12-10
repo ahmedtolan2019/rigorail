@@ -1,4 +1,4 @@
-import type { RequestReport, ReportSearch } from './schema'
+import type { RequestReport, ReportSearch } from '../schema'
 
 export interface TableRow {
   key: string

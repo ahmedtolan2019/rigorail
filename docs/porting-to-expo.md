@@ -35,13 +35,20 @@ The portable paths:
 | `shared/uploads/model.ts`, `shared/realtime/events.ts`, `shared/data-table/saved-views-model.ts` | Upload contract, realtime events, saved views                    |
 | `shared/config/**`, `shared/lib/**`, `shared/presenter/**`                                       | Business configuration, formatting, date ranges, presenter model |
 | `shared/i18n/{core,common,formatter}.ts`                                                         | The i18next instance, shared strings, bidi formatter             |
+| `app/demo/**`                                                                                    | The offline demo backend: transport, domain handlers, demo kit   |
 
 Print the exact current list with `node scripts/architecture.mjs --portable`.
 Everything else is web-only: every `.tsx`, every `hooks.ts` (the React side of a
 shared folder, such as `shared/config/hooks.ts`), `modules/*/{routes,public}.ts`,
 `shared/ui/**`, `shared/data-table/**` (except the saved views model),
 `shared/hooks/**`, `shared/i18n/web.ts`, `shared/preferences/**`,
-`shared/theme/**`, `shared/routing/**`, `shared/shortcuts/**` and `app/**`.
+`shared/theme/**`, `shared/routing/**`, `shared/shortcuts/**` and `app/**`
+except the demo backend.
+
+Every other `.ts` file under `modules/` must say which side it is on: either a
+portable name above, a web-only role (`routes.ts`, `public.ts`, `*.check.ts`) or a
+first line `// Web-only: <reason>`. The audit fails on an unclassified file, so a
+new helper is never silently left out of the portable core.
 
 The rule for new code is the same on both platforms: pages render; rules and
 queries decide. A decision that lives in a `.tsx` page has to be rewritten for
@@ -61,9 +68,11 @@ native, so move it into `rules.ts` with a unit test.
   compact notation, `formatToParts`), `Intl.DateTimeFormat` with `timeZone` and
   `Intl.RelativeTimeFormat`. Check each on the target Hermes version with Arabic
   and English before relying on it; add a polyfill only for what fails.
-- **Demo data.** The demo transport answers `Request` objects with `Response`
-  objects (`Response.json`). Check that the native runtime provides both, or run
-  the native app against a real or mocked backend.
+- **Demo data.** The demo backend (`app/demo/**`) is portable: it answers
+  `Request` objects with `Response` objects (`Response.json`) and receives its
+  storage as a `KeyValueStore` (`app/demo/kit/storage.ts`). Give it a synchronous
+  cache over AsyncStorage or MMKV, check that the native runtime provides
+  `Request`, `Response` and `URL`, and the same offline demo runs on the phone.
 - **Uploads.** `Uploader` takes a web `File`. A native picker returns a URI;
   adapt it to a `Blob` in the native uploader and keep the same ticket contract.
 

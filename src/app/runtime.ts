@@ -10,7 +10,23 @@ export async function createRuntime() {
   // Keep this condition statically replaceable so API builds omit the demo module.
   if (import.meta.env.VITE_APP_MODE === 'demo') {
     const { createDemoTransport } = await import('./demo/transport')
-    const demo = createDemoTransport(permissionCatalog)
+    // Browser storage, when the page may use it (blocked in some private modes).
+    const storage = (get: () => Storage) => {
+      try {
+        return get()
+      } catch {
+        return undefined
+      }
+    }
+    const demo = createDemoTransport(permissionCatalog, {
+      storage: {
+        local: storage(() => localStorage),
+        session: storage(() => sessionStorage),
+      },
+      appId: appConfig.id,
+      // Simulated teammates stay quiet under browser automation.
+      simulateActivity: !navigator.webdriver,
+    })
     return {
       mode: 'demo' as const,
       aiEnabled: true,

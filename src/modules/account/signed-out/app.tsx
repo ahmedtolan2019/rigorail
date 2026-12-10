@@ -10,7 +10,7 @@ import { stripBase, withBase } from '@/shared/routing/base'
 import { authPaths, safeRedirect } from '../schema'
 import { ForgotPassword, ResetPassword } from './recovery'
 import { SignIn, type DemoHints } from './sign-in'
-import type { AuthPath, Go, Notice } from './navigation'
+import type { AuthPath, Go, Notice } from '../domain/auth-navigation'
 
 export interface SignedOutProps {
   api: ApiClient

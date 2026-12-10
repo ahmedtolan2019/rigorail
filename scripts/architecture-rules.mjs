@@ -6,8 +6,11 @@ const isTest = (file) =>
 // dynamic imports in the shell and bootstrap.
 // Portable core (docs/porting-to-expo.md): platform-agnostic TypeScript that a
 // native app copies unchanged. A file is portable by its path; everything else
-// (every .tsx, routes, shared UI, hooks, theme, routing, app/**) is web-only.
+// (every .tsx, routes, shared UI, hooks, theme, routing, the rest of app/**) is
+// web-only. The demo backend (app/demo/**) is portable so a native app can run the
+// same offline demo; it receives browser storage from app/runtime.ts.
 const portablePaths = [
+  /^app\/demo\/.+\.ts$/,
   /^modules\/[^/]+\/(schema|queries|permissions|permission-labels|i18n|messages|presenter|rules|paths)\.tsx?$/,
   /^modules\/[^/]+\/domain\/.+\.tsx?$/,
   /^shared\/api\/(client|contract|error-feedback|openapi\.gen|services-model)\.tsx?$/,
@@ -18,6 +21,26 @@ const portablePaths = [
 ]
 const isPortable = (file) =>
   !isTest(file) && portablePaths.some((pattern) => pattern.test(file))
+/** Module files that are web-only by their role: the route tree and the public contract. */
+const webOnlyModuleFile = /^modules\/[^/]+\/(routes|public)\.ts$|\.check\.ts$/
+/** First-line marker that declares any other module `.ts` file web-only on purpose. */
+const webOnlyMarker = /^\/\/ Web-only: \S/
+/**
+ * A module `.ts` file must say which side it is on, so a new helper is never
+ * silently left out of the portable core: a portable name (or `domain/**`), a
+ * web-only role (`routes.ts`, `public.ts`, `*.check.ts`) or the `// Web-only:` marker.
+ */
+const unclassifiedModuleFile = (file, source) =>
+  file.startsWith('modules/') &&
+  file.endsWith('.ts') &&
+  !file.endsWith('.d.ts') &&
+  !isTest(file) &&
+  !isPortable(file) &&
+  !webOnlyModuleFile.test(file) &&
+  !webOnlyMarker.test(source)
+const isDemoBackend = (file) => file.startsWith('app/demo/') && !isTest(file)
+/** A module's API contract (zod schemas), which the demo backend implements. */
+const isModuleSchema = (file) => /^modules\/[^/]+\/schema\.ts$/.test(file)
 /** Packages a portable file may import: each runs unchanged in React Native. */
 const portablePackages = new Set([
   'zod',
@@ -98,9 +121,18 @@ export function allowedImport(from, to, { dynamic = false } = {}) {
     from.startsWith('app/') &&
     to.startsWith('modules/') &&
     !isPublic(to) &&
-    !(isAppPresenter(from) && isModulePresenter(to))
+    !(isAppPresenter(from) && isModulePresenter(to)) &&
+    // The demo backend stands in for the API, so it reads the contract schemas
+    // directly; public.ts is web-only (routes, icons) and a portable file cannot use it.
+    !(isDemoBackend(from) && isModuleSchema(to))
   )
     return false
   return true
 }
-export { isTest, isPortable, allowedPortablePackage, browserGlobals }
+export {
+  isTest,
+  isPortable,
+  allowedPortablePackage,
+  browserGlobals,
+  unclassifiedModuleFile,
+}

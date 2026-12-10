@@ -3,6 +3,7 @@ import {
   allowedPortablePackage,
   browserGlobals,
   isPortable,
+  unclassifiedModuleFile,
   isTest,
 } from './architecture-rules.mjs'
 import ts from 'typescript'
@@ -90,14 +91,14 @@ export function auditArchitecture(root) {
   const files = walk(source)
   for (const file of files) {
     const name = rel(file),
-      tree = ts.createSourceFile(
-        file,
-        readFileSync(file, 'utf8'),
-        ts.ScriptTarget.Latest,
-        true,
-      ),
+      text = readFileSync(file, 'utf8'),
+      tree = ts.createSourceFile(file, text, ts.ScriptTarget.Latest, true),
       edges = [],
       portable = isPortable(name)
+    if (unclassifiedModuleFile(name, text))
+      issues.push(
+        `${name}: say whether a native app can copy this file. Plain logic gets a portable name (schema, queries, rules, ... or domain/**); web-only code starts with "// Web-only: <reason>" (docs/porting-to-expo.md)`,
+      )
     if (portable && name.endsWith('.tsx'))
       issues.push(
         `${name}: portable files are plain .ts; move rendering into a page or component`,

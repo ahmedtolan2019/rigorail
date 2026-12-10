@@ -33,6 +33,10 @@ and must exist. Production source cannot import helpers outside `src`; `main.tsx
 only composes app/shared code and the root `index.css`. TypeScript module resolution
 is cached during each audit to avoid repeatedly resolving the same dependencies.
 Only app composition imports and wires modules. Modules must not import app config.
+The demo backend (`app/demo/**`) is the one exception to public-only access: it
+stands in for the API, so it imports module `schema.ts` contracts directly; it is
+portable code and receives browser storage from `app/runtime.ts`. Domains add
+`app/demo/<domain>/handlers.ts` to `app/demo/registry.ts`.
 Presenter code is isolated: a module's `presenter.ts` imports only `shared/**` and
 only `app/presenter/**` imports it; `app/presenter/**` is reached only through the
 guarded dynamic imports in `app/shell.tsx` and `app/bootstrap.tsx`
@@ -74,7 +78,8 @@ only map those answers to UI ([requests rules](../src/modules/requests/rules.ts)
 These files, the schemas, permissions and dictionaries form the **portable core**:
 plain `.ts` with no React, DOM or web-only imports, enforced by
 `check:architecture`, so a native app copies it unchanged. Shared folders keep the
-same split: `model.ts` is portable, `hooks.ts` is the React side. See
+same split: `model.ts` is portable, `hooks.ts` is the React side. Any other module
+`.ts` file must start with `// Web-only: <reason>`, or the audit fails. See
 [porting-to-expo.md](porting-to-expo.md) for the full list and the native mapping.
 
 ## State ownership

@@ -1,5 +1,6 @@
 import { beforeEach, expect, test } from 'vitest'
 import { createDemoIdentity, DEMO_MFA_CODE, DEMO_PASSWORD } from './identity'
+import { memoryStore, type KeyValueStore } from './kit/storage'
 
 const call = (
   identity: ReturnType<typeof createDemoIdentity>,
@@ -15,13 +16,17 @@ const call = (
     path,
   )
 
-beforeEach(() => sessionStorage.clear())
+// The tab's session storage; a fresh one per test.
+let tab: KeyValueStore
+beforeEach(() => {
+  tab = memoryStore()
+})
 
 test('sign-out persists for the tab; sign-in and the second factor restore it', async () => {
-  const identity = createDemoIdentity()
+  const identity = createDemoIdentity(tab)
   expect(identity.signedIn).toBe(true)
   expect((await call(identity, '/auth/sign-out', 'POST'))!.status).toBe(204)
-  expect(createDemoIdentity().signedIn).toBe(false)
+  expect(createDemoIdentity(tab).signedIn).toBe(false)
   expect((await call(identity, '/account'))!.status).toBe(401)
   const wrong = await call(identity, '/auth/sign-in', 'POST', {
     email: 'sam@example.com',
@@ -45,7 +50,7 @@ test('sign-out persists for the tab; sign-in and the second factor restore it', 
 })
 
 test('repeated failures are rate limited and reset tokens can expire', async () => {
-  const identity = createDemoIdentity()
+  const identity = createDemoIdentity(tab)
   const attempt = () =>
     call(identity, '/auth/sign-in', 'POST', {
       email: 'sam@example.com',
@@ -62,7 +67,7 @@ test('repeated failures are rate limited and reset tokens can expire', async () 
 })
 
 test('account devices: the current session stays, others can be revoked', async () => {
-  const identity = createDemoIdentity()
+  const identity = createDemoIdentity(tab)
   const list = async () =>
     (
       (await (await call(identity, '/account/sessions'))!.json()) as {

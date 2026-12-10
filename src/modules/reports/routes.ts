@@ -7,7 +7,7 @@ import {
 import { rootRoute } from '@/shared/routing/root'
 // Queries and their schemas load with the route, not at startup.
 const queries = () => import('./queries')
-import { resolveReportQuery } from './range'
+import { resolveReportQuery } from './domain/range'
 import { defaultReportSearch, reportSearch, type ReportSearch } from './schema'
 
 export const reportRoutes = [

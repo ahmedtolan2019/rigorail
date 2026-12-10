@@ -49,7 +49,7 @@ import {
   revokeSession,
   sessionsOptions,
   updateProfile,
-} from '../api'
+} from '../queries'
 import { PasswordInput, PasswordRules } from '../components/password-input'
 import { ns } from '../messages'
 import {

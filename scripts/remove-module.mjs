@@ -59,6 +59,34 @@ export function unregisterPresenter(source, id) {
   return { source: next, name }
 }
 
+/**
+ * Removes a module's demo backend from src/app/demo/registry.ts source text.
+ * Returns null when the module has no registered demo backend.
+ */
+export function unregisterDemoHandlers(source, id) {
+  const pattern = new RegExp(
+    String.raw`import\s*\{\s*createHandlers\s+as\s+(\w+)\s*\}\s*from\s*'\./${id}/handlers'[ \t]*\n`,
+  )
+  const match = source.match(pattern)
+  if (!match) return null
+  const name = match[1]
+  let next = source.replace(pattern, '')
+  for (const entry of [
+    String.raw`\n[ \t]*${name},`,
+    String.raw`\b${name}\b,\s*`,
+    String.raw`,?\s*\b${name}\b`,
+  ]) {
+    const item = new RegExp(entry)
+    if (item.test(next)) {
+      next = next.replace(item, '')
+      break
+    }
+  }
+  // The last entry leaves an empty list behind; keep it in its formatted form.
+  next = next.replace(/= \[\s*\]/, '= []')
+  return { source: next, name }
+}
+
 /** Browser specs owned by a module by naming convention: `<id>*.spec.ts`. */
 export function ownedSpecs(files, id) {
   const stems = [id, id.replace(/s$/, '')]
@@ -102,6 +130,11 @@ function main() {
   let presenters = existsSync(presenterRegistry)
     ? readFileSync(presenterRegistry, 'utf8')
     : null
+  const demoRegistry = path.join(root, 'src/app/demo/registry.ts')
+  let demoDomains = existsSync(demoRegistry)
+    ? readFileSync(demoRegistry, 'utf8')
+    : null
+  const demoDir = path.join(root, 'src/app/demo')
   const specsDir = path.join(root, 'tests/e2e')
   const specs = existsSync(specsDir) ? readdirSync(specsDir) : []
   // Paths deleted below; a dry run must not list them as leftovers.
@@ -111,24 +144,32 @@ function main() {
     if (result) source = result.source
     const notes = presenters && unregisterPresenter(presenters, id)
     if (notes) presenters = notes.source
+    const backend = demoDomains && unregisterDemoHandlers(demoDomains, id)
+    if (backend) demoDomains = backend.source
+    const demoFolder = path.join(demoDir, id)
+    const hasDemo = existsSync(demoFolder)
     const owned = ownedSpecs(specs, id)
     removed.push(
       path.join(modulesDir, id) + path.sep,
+      ...(hasDemo ? [demoFolder + path.sep] : []),
       ...owned.map((spec) => path.join(specsDir, spec)),
     )
     console.log(
       `${dryRun ? 'Would remove' : 'Removing'} ${id}: src/modules/${id}/, ` +
         `registration (${result?.names.join(', ') ?? 'not registered'})` +
         (notes ? `, presenter notes (${notes.name})` : '') +
+        (hasDemo ? `, demo backend src/app/demo/${id}/` : '') +
         (owned.length ? `, tests/e2e/${owned.join(', tests/e2e/')}` : ''),
     )
     if (dryRun) continue
     rmSync(path.join(modulesDir, id), { recursive: true, force: true })
+    if (hasDemo) rmSync(demoFolder, { recursive: true, force: true })
     for (const spec of owned) rmSync(path.join(specsDir, spec), { force: true })
   }
   if (!dryRun) {
     writeFileSync(registry, source)
     if (presenters !== null) writeFileSync(presenterRegistry, presenters)
+    if (demoDomains !== null) writeFileSync(demoRegistry, demoDomains)
   }
 
   // Report what still mentions the removed modules; those edits need judgment.
@@ -147,6 +188,7 @@ function main() {
         !file.endsWith('remove-module.mjs') &&
         file !== registry &&
         file !== presenterRegistry &&
+        file !== demoRegistry &&
         !removed.some((gone) => file === gone || file.startsWith(gone)),
     )
   const leftovers = []

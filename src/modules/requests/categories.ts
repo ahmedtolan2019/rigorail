@@ -1,3 +1,4 @@
+// Web-only: lucide icons for the web; a native app maps categories to its own icons.
 import {
   AppWindow,
   Building2,
