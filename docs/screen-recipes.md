@@ -154,6 +154,10 @@ Copy from the [Request form](../src/modules/requests/pages/form.tsx).
    and the primary action at the end). It sticks above the tab bar, and above the
    on-screen keyboard while a field has focus. Multi-step flows use `wizard`
    (validate per step, review before submit).
+8. **Form in a dialog**: key it with `useOpenKey(open)` (`shared/hooks/use-open-key`)
+   so each opening starts fresh, or reset when it opens; never on close, which
+   empties the dialog while it fades out. `useLastDefined(record)` keeps the closing
+   dialog showing its record.
 
 ## Dashboard or report
 

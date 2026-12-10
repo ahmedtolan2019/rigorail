@@ -1,4 +1,5 @@
 import { z } from 'zod'
+import { searchText } from '@/shared/lib/search'
 import { attachmentSchema } from '@/shared/uploads/model'
 
 export const requestStatuses = ['draft', 'pending', 'approved'] as const
@@ -99,7 +100,7 @@ export const requestSorts = [
   'owner',
 ] as const
 export const requestFilter = z.object({
-  q: z.string().trim().max(120).catch(''),
+  q: searchText,
   status: z.array(requestStatus).max(3).catch([]),
   category: z.array(requestCategory).max(5).catch([]),
   owner: z.array(z.string().max(64)).max(20).catch([]),

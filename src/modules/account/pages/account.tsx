@@ -270,7 +270,6 @@ function ChangePassword() {
     onSuccess: () => {
       toast.success(t('passwordUpdated'))
       setOpen(false)
-      form.reset()
     },
     onError: (error) => {
       if (error instanceof ApiError && error.fields.current)
@@ -286,7 +285,8 @@ function ChangePassword() {
       open={open}
       onOpenChange={(next) => {
         setOpen(next)
-        if (!next) {
+        // Start clean on opening: clearing on close empties the dialog while it fades out.
+        if (next) {
           form.reset()
           change.reset()
         }

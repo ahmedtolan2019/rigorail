@@ -51,7 +51,9 @@ declare module '@tanstack/react-table' {
  * refetch indicator, clickable rows and optional row virtualization.
  *
  * Server pagination is the default. Use `virtualize` only for measured large
- * client-side datasets; it needs a bounded `height`.
+ * client-side datasets; it needs a bounded `height`. A table paginated in the
+ * browser (`getPaginationRowModel`) sets `autoResetPageIndex: false`, or every
+ * background refresh or live update sends the reader back to page one.
  */
 export function DataTable<TData>({
   table,
