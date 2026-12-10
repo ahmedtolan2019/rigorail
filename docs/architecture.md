@@ -14,11 +14,11 @@ and account-menu UI. Route definitions and permission metadata remain eager.
 Sign-in reloads the session in a fresh scope and returns to the requested path. `app/modules.ts` is the single
 place that enables modules; `app/shell.tsx` renders the navigation they contribute.
 
-| Layer | Owns | Allowed internal dependencies |
-| --- | --- | --- |
-| `src/app/` | Module composition, shell, identity, explicit demo transport, presenter (demo builds only) | Shared code and module `public.ts` files; `app/presenter/**` also module `presenter.ts` files |
-| `src/modules/<domain>/` | Routes, UI, strings, schemas, queries, permission vocabulary, presenter notes, tests | Own files, shared code, another module's `public.ts` |
-| `src/shared/` | UI, transport, session adapters, capabilities, config, locale, theme | Shared code only |
+| Layer                   | Owns                                                                                       | Allowed internal dependencies                                                                 |
+| ----------------------- | ------------------------------------------------------------------------------------------ | --------------------------------------------------------------------------------------------- |
+| `src/app/`              | Module composition, shell, identity, explicit demo transport, presenter (demo builds only) | Shared code and module `public.ts` files; `app/presenter/**` also module `presenter.ts` files |
+| `src/modules/<domain>/` | Routes, UI, strings, schemas, queries, permission vocabulary, presenter notes, tests       | Own files, shared code, another module's `public.ts`                                          |
+| `src/shared/`           | UI, transport, session adapters, capabilities, config, locale, theme                       | Shared code only                                                                              |
 
 `npm run check:architecture` resolves TypeScript imports and dynamic imports,
 checks boundaries and runtime cycles. It also rejects unknown source layers,
@@ -43,13 +43,13 @@ Read a module's `AGENTS.md` and `contract.md` before its implementation.
 
 A module owns everything it contributes and exposes it through `public.ts`:
 
-| Contribution | Module file | Composed by |
-| --- | --- | --- |
-| Route tree, attached to `shared/routing/root.ts` | `routes.ts` | `moduleRoutes` in `app/modules.ts` |
-| Navigation entry, permissions (`ModuleDefinition`) | `public.ts` | `modules` in `app/modules.ts` |
-| Eager strings (navigation) | `i18n.ts` | Self-registers via `public.ts` |
-| Permission labels | `permission-labels.ts` | `permissionLabels` on the module definition; the access screens load them |
-| Page strings, when large | `messages.ts` | Imported by the module's lazy pages |
+| Contribution                                       | Module file            | Composed by                                                               |
+| -------------------------------------------------- | ---------------------- | ------------------------------------------------------------------------- |
+| Route tree, attached to `shared/routing/root.ts`   | `routes.ts`            | `moduleRoutes` in `app/modules.ts`                                        |
+| Navigation entry, permissions (`ModuleDefinition`) | `public.ts`            | `modules` in `app/modules.ts`                                             |
+| Eager strings (navigation)                         | `i18n.ts`              | Self-registers via `public.ts`                                            |
+| Permission labels                                  | `permission-labels.ts` | `permissionLabels` on the module definition; the access screens load them |
+| Page strings, when large                           | `messages.ts`          | Imported by the module's lazy pages                                       |
 
 Pages read typed params and search through `getRouteApi('<route id>')`, never
 `strict: false` lookups. Search state shared by a workflow lives on a parent route;
@@ -69,14 +69,14 @@ its lines in `app/modules.ts` (plus any demo transport fixtures).
 
 ## State ownership
 
-| State | Owner |
-| --- | --- |
-| API records, business rules, entitlements, quotas | TanStack Query, runtime-validated responses |
-| Search, status, sorting, pagination | Validated TanStack Router search parameters |
-| Form values/errors/unsaved changes | React Hook Form, local to the workflow |
-| Brand/density/shell | Zustand selectors, optional browser persistence |
-| Theme and language | Theme provider and i18next, respectively |
-| Stream text and generation status | Local AI suggestion component |
+| State                                             | Owner                                           |
+| ------------------------------------------------- | ----------------------------------------------- |
+| API records, business rules, entitlements, quotas | TanStack Query, runtime-validated responses     |
+| Search, status, sorting, pagination               | Validated TanStack Router search parameters     |
+| Form values/errors/unsaved changes                | React Hook Form, local to the workflow          |
+| Brand/density/shell                               | Zustand selectors, optional browser persistence |
+| Theme and language                                | Theme provider and i18next, respectively        |
+| Stream text and generation status                 | Local AI suggestion component                   |
 
 Transient session refresh failures hide/inert the current workspace while retaining
 drafts for recovery. HTTP 403 clears it; HTTP 401 from any query or mutation

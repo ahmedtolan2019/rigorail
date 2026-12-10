@@ -36,6 +36,7 @@ below navigation, hidden in the icon rail and at short heights. See
 ## Composing screens from shadcn blocks
 
 `components.json` sends block composites to `src/shared/blocks/<block>/` for review.
+
 1. Preview with `npx shadcn@latest add <block> --dry-run` and read the files.
 2. Decline overwrites of `src/shared/ui/*`: those files carry RTL, locale and theme
    adaptations. Add missing primitives individually.

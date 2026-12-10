@@ -2,13 +2,13 @@
 
 The frontend consumes five distinct backend decisions:
 
-| Concept | Example | Implementation |
-| --- | --- | --- |
-| Permission | May this user approve this record? | `shared/auth/model.ts` adapter and domain permission catalog |
-| Feature flag | Is this module rolled out here? | `capabilities.flags` |
-| Entitlement | Does this workspace have this product feature? | `capabilities.entitlements` |
-| Quota | How many records may this workspace create? | `capabilities.quotas`, null limit means unlimited |
-| Business rule | Maximum request amount | `/configuration`, runtime schema and selector |
+| Concept       | Example                                        | Implementation                                               |
+| ------------- | ---------------------------------------------- | ------------------------------------------------------------ |
+| Permission    | May this user approve this record?             | `shared/auth/model.ts` adapter and domain permission catalog |
+| Feature flag  | Is this module rolled out here?                | `capabilities.flags`                                         |
+| Entitlement   | Does this workspace have this product feature? | `capabilities.entitlements`                                  |
+| Quota         | How many records may this workspace create?    | `capabilities.quotas`, null limit means unlimited            |
+| Business rule | Maximum request amount                         | `/configuration`, runtime schema and selector                |
 
 `subscription.plan/status` are display data. Do not scatter `plan === 'pro'` or
 role-name checks through pages. The backend resolves trial, grace-period, billing,

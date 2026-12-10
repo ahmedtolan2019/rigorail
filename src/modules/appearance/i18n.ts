@@ -25,11 +25,13 @@ export const ns = defineTranslations(
     densityHint: 'Compact fits more rows on screen.',
     shellHint: 'Where the main navigation lives.',
     tableHeader: 'Table headers',
-    tableHeaderHint: 'Pinned keeps column names in view while long lists scroll.',
+    tableHeaderHint:
+      'Pinned keeps column names in view while long lists scroll.',
     pinned: 'Pinned',
     scrollAway: 'Scroll away',
     tablePagination: 'Pagination',
-    tablePaginationHint: 'Pinned keeps the page controls at the bottom of the screen on long lists.',
+    tablePaginationHint:
+      'Pinned keeps the page controls at the bottom of the screen on long lists.',
   },
   {
     navigation: 'المظهر',
@@ -52,10 +54,12 @@ export const ns = defineTranslations(
     densityHint: 'العرض المضغوط يعرض صفوفًا أكثر.',
     shellHint: 'مكان قائمة التنقل الرئيسية.',
     tableHeader: 'عناوين الجداول',
-    tableHeaderHint: 'التثبيت يخلّي أسماء الأعمدة ظاهرة وأنت بتمرّر في القوائم الطويلة.',
+    tableHeaderHint:
+      'التثبيت يخلّي أسماء الأعمدة ظاهرة وأنت بتمرّر في القوائم الطويلة.',
     pinned: 'مثبّتة',
     scrollAway: 'تتحرك مع الصفحة',
     tablePagination: 'أزرار الصفحات',
-    tablePaginationHint: 'التثبيت يخلّي أزرار الصفحات ظاهرة أسفل الشاشة في القوائم الطويلة.',
+    tablePaginationHint:
+      'التثبيت يخلّي أزرار الصفحات ظاهرة أسفل الشاشة في القوائم الطويلة.',
   },
 )

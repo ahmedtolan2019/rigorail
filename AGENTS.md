@@ -105,27 +105,27 @@ Controls to reuse before writing new ones:
 
 ## Context map
 
-| Need | Read |
-| --- | --- |
-| Existing structure, React and styling rules | `docs/architecture.md` |
-| Product requirements and backend contract inputs | `ai/prd.md` |
-| Completed work, next steps, task handoff | `ai/plan.md` |
-| Enterprise extension guide and agent scaling | `docs/enterprise-architecture.md` |
-| Branding, layout customization, navigation and user feedback | `docs/customization-and-ux.md` |
-| Permission vocabulary, action checks and replaceable authorization | `docs/access-control.md` |
-| Tool setup and compatibility limits | `docs/agent-compatibility.md` |
-| Loading, failures and recovery patterns | `docs/error-handling.md` |
-| External API, session, AI and hosting contract | `docs/backend-contract.md` |
-| Build, caching, security headers and release checklist | `docs/deployment.md` |
-| Building and presenting a client demo | `docs/demo-playbook.md` |
-| Presenter notes, cycles and their checks | `docs/presenter.md` |
-| Installed component source and exports | `docs/component-catalog.md` |
-| UI patterns to copy (tokens, data tables, filters, exports, screens) | `/design-system`, `/compositions` routes and their module source |
-| Reusable artwork, ambient decoration and adding new illustrations | `/design-system?tab=illustrations`, `docs/illustrations.md` |
-| Composition inventory, find-by-need index and backend adaptation | `docs/pattern-coverage.md` |
-| Step-by-step list, detail, form, dashboard and settings screens | `docs/screen-recipes.md` |
-| Building a screen the template's way, quality bar, combining sections | `docs/composition-authoring.md` |
-| Task prompts and acceptance checklist | `ai/example-prompts.md` |
+| Need                                                                  | Read                                                             |
+| --------------------------------------------------------------------- | ---------------------------------------------------------------- |
+| Existing structure, React and styling rules                           | `docs/architecture.md`                                           |
+| Product requirements and backend contract inputs                      | `ai/prd.md`                                                      |
+| Completed work, next steps, task handoff                              | `ai/plan.md`                                                     |
+| Enterprise extension guide and agent scaling                          | `docs/enterprise-architecture.md`                                |
+| Branding, layout customization, navigation and user feedback          | `docs/customization-and-ux.md`                                   |
+| Permission vocabulary, action checks and replaceable authorization    | `docs/access-control.md`                                         |
+| Tool setup and compatibility limits                                   | `docs/agent-compatibility.md`                                    |
+| Loading, failures and recovery patterns                               | `docs/error-handling.md`                                         |
+| External API, session, AI and hosting contract                        | `docs/backend-contract.md`                                       |
+| Build, caching, security headers and release checklist                | `docs/deployment.md`                                             |
+| Building and presenting a client demo                                 | `docs/demo-playbook.md`                                          |
+| Presenter notes, cycles and their checks                              | `docs/presenter.md`                                              |
+| Installed component source and exports                                | `docs/component-catalog.md`                                      |
+| UI patterns to copy (tokens, data tables, filters, exports, screens)  | `/design-system`, `/compositions` routes and their module source |
+| Reusable artwork, ambient decoration and adding new illustrations     | `/design-system?tab=illustrations`, `docs/illustrations.md`      |
+| Composition inventory, find-by-need index and backend adaptation      | `docs/pattern-coverage.md`                                       |
+| Step-by-step list, detail, form, dashboard and settings screens       | `docs/screen-recipes.md`                                         |
+| Building a screen the template's way, quality bar, combining sections | `docs/composition-authoring.md`                                  |
+| Task prompts and acceptance checklist                                 | `ai/example-prompts.md`                                          |
 
 Do not load all skills or copy this map into every adapter. Source and runnable
 checks establish current behavior; update stale documentation when it disagrees.

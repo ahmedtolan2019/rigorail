@@ -6,13 +6,13 @@ them. Each recipe names the working reference to copy from; read it with
 [compose a screen](#compose-any-screen) and the
 [authoring guide](composition-authoring.md).
 
-| Screen | Reference implementation | Gallery variants |
-| --- | --- | --- |
-| [List](#list-screen) | [Requests list](../src/modules/requests/pages/list.tsx) | `inline-table`, `expandable-table`, `gallery`, `master-detail` |
-| [Detail](#detail-screen) | [Request detail](../src/modules/requests/pages/detail.tsx) | `record-tabs`, `customer-360`, `asset-detail`, `profile` |
-| [Create and edit form](#create-and-edit-form) | [Request form](../src/modules/requests/pages/form.tsx) | `wizard`, `conditional-form`, `inline-edit`, `line-items` |
-| [Dashboard or report](#dashboard-or-report) | [Reports](../src/modules/reports/page.tsx) | `dashboard`, `custom-dashboard`, `report-builder`, `pivot` |
-| [Settings](#settings-page) | [Account](../src/modules/account/pages/account.tsx), [Appearance](../src/modules/appearance/page.tsx) | `settings`, `notifications-center` |
+| Screen                                        | Reference implementation                                                                              | Gallery variants                                               |
+| --------------------------------------------- | ----------------------------------------------------------------------------------------------------- | -------------------------------------------------------------- |
+| [List](#list-screen)                          | [Requests list](../src/modules/requests/pages/list.tsx)                                               | `inline-table`, `expandable-table`, `gallery`, `master-detail` |
+| [Detail](#detail-screen)                      | [Request detail](../src/modules/requests/pages/detail.tsx)                                            | `record-tabs`, `customer-360`, `asset-detail`, `profile`       |
+| [Create and edit form](#create-and-edit-form) | [Request form](../src/modules/requests/pages/form.tsx)                                                | `wizard`, `conditional-form`, `inline-edit`, `line-items`      |
+| [Dashboard or report](#dashboard-or-report)   | [Reports](../src/modules/reports/page.tsx)                                                            | `dashboard`, `custom-dashboard`, `report-builder`, `pivot`     |
+| [Settings](#settings-page)                    | [Account](../src/modules/account/pages/account.tsx), [Appearance](../src/modules/appearance/page.tsx) | `settings`, `notifications-center`                             |
 
 ## Start a new domain
 
@@ -41,13 +41,13 @@ Work in this order; each step decides the next.
    `npm run context -- compositions <view>`, and the recipe below if one fits.
 3. **Assign state owners** before writing JSX:
 
-   | State | Owner | Example |
-   | --- | --- | --- |
+   | State                                                                       | Owner                                              | Example                                                        |
+   | --------------------------------------------------------------------------- | -------------------------------------------------- | -------------------------------------------------------------- |
    | Anything shareable or restorable: filters, sort, page, tab, selected record | URL search, validated by a Zod schema on the route | `requestSearch` in [schema](../src/modules/requests/schema.ts) |
-   | Server data | TanStack Query via `queries.ts` | `listOptions`, `detailOptions` |
-   | Unsaved input | React Hook Form in the form component | Request form |
-   | Transient UI: open dialog, hover, drag | `useState` in the smallest component | `ConfirmAction` |
-   | Per-user UI preferences: columns, layouts | `usePersistentState` (never business data) | Requests column pinning |
+   | Server data                                                                 | TanStack Query via `queries.ts`                    | `listOptions`, `detailOptions`                                 |
+   | Unsaved input                                                               | React Hook Form in the form component              | Request form                                                   |
+   | Transient UI: open dialog, hover, drag                                      | `useState` in the smallest component               | `ConfirmAction`                                                |
+   | Per-user UI preferences: columns, layouts                                   | `usePersistentState` (never business data)         | Requests column pinning                                        |
 
 4. **Split into sections** with explicit props and callbacks; the parent owns the
    state and passes values down. Sections never fetch the parent's data again.
@@ -167,11 +167,11 @@ Copy from [Account](../src/modules/account/pages/account.tsx) or
 
 ## Test every screen
 
-| Layer | What to cover | Example |
-| --- | --- | --- |
-| Unit (Vitest) | Schemas, search parsing, pure helpers, permission decisions | [requests form test](../src/modules/requests/pages/form.test.tsx) |
-| Browser (Playwright) | The real user flow: filter, open, act, confirm, see the result; failure and recovery | [template spec](../tests/e2e/template.spec.ts) |
-| Accessibility (axe) | Add the route to [accessibility spec](../tests/e2e/accessibility.spec.ts) | Product screens are audited in light and dark |
+| Layer                | What to cover                                                                        | Example                                                           |
+| -------------------- | ------------------------------------------------------------------------------------ | ----------------------------------------------------------------- |
+| Unit (Vitest)        | Schemas, search parsing, pure helpers, permission decisions                          | [requests form test](../src/modules/requests/pages/form.test.tsx) |
+| Browser (Playwright) | The real user flow: filter, open, act, confirm, see the result; failure and recovery | [template spec](../tests/e2e/template.spec.ts)                    |
+| Accessibility (axe)  | Add the route to [accessibility spec](../tests/e2e/accessibility.spec.ts)            | Product screens are audited in light and dark                     |
 
 Name module-owned browser specs `<module>*.spec.ts` so `module:remove` finds them.
 Run `npm run check:fast` while editing and `npm run check` before finishing.

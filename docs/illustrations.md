@@ -7,7 +7,7 @@ registry is [`Illustration`](../src/shared/ui/illustration.tsx); import it direc
 ```tsx
 import { Illustration } from '@/shared/ui/illustration'
 
-<Illustration name="documents" />
+;<Illustration name="documents" />
 ```
 
 These are decorative 400 × 400 transparent WebP files with neutral gray/slate
@@ -18,12 +18,12 @@ Existing assets are 7–11 KB; the 18 new assets are 10–23 KB each.
 
 ## Choose by purpose
 
-| Purpose | Available names |
-| --- | --- |
-| Data and recovery states | `empty`, `no-results`, `error`, `offline`, `not-found`, `access-denied` |
-| Starting and finishing | `workspace`, `welcome`, `success`, `growth` |
-| Files and knowledge | `upload`, `download`, `documents`, `archive` |
-| Enterprise workflows | `analytics`, `approvals`, `schedule`, `billing` |
+| Purpose                   | Available names                                                               |
+| ------------------------- | ----------------------------------------------------------------------------- |
+| Data and recovery states  | `empty`, `no-results`, `error`, `offline`, `not-found`, `access-denied`       |
+| Starting and finishing    | `workspace`, `welcome`, `success`, `growth`                                   |
+| Files and knowledge       | `upload`, `download`, `documents`, `archive`                                  |
+| Enterprise workflows      | `analytics`, `approvals`, `schedule`, `billing`                               |
 | People and administration | `team`, `security`, `integrations`, `support`, `maintenance`, `notifications` |
 
 ## Use in compositions

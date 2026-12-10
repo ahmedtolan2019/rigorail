@@ -22,8 +22,12 @@ export function DataTableViewOptions<TData>({
 }) {
   const { t } = useTranslation()
   const pinned = usePreferences((state) => state.value.tableHeader === 'pinned')
-  const pinnedPages = usePreferences((state) => state.value.tablePagination === 'pinned')
-  const hidden = table.getAllLeafColumns().filter((column) => column.getCanHide() && !column.getIsVisible()).length
+  const pinnedPages = usePreferences(
+    (state) => state.value.tablePagination === 'pinned',
+  )
+  const hidden = table
+    .getAllLeafColumns()
+    .filter((column) => column.getCanHide() && !column.getIsVisible()).length
   const setPreferences = usePreferences((state) => state.set)
   return (
     <DropdownMenu>
@@ -35,7 +39,10 @@ export function DataTableViewOptions<TData>({
           {hidden > 0 && (
             <span className="grid h-5 min-w-5 place-items-center rounded-full bg-primary px-1.5 text-[0.6875rem] font-semibold text-primary-foreground tabular-nums">
               {hidden}
-              <span className="sr-only"> {t('hiddenColumns', { count: hidden })}</span>
+              <span className="sr-only">
+                {' '}
+                {t('hiddenColumns', { count: hidden })}
+              </span>
             </span>
           )}
         </Button>
@@ -48,14 +55,18 @@ export function DataTableViewOptions<TData>({
         {/* A personal preference: every table follows it. */}
         <DropdownMenuCheckboxItem
           checked={pinned}
-          onCheckedChange={(value) => setPreferences({ tableHeader: value ? 'pinned' : 'scroll' })}
+          onCheckedChange={(value) =>
+            setPreferences({ tableHeader: value ? 'pinned' : 'scroll' })
+          }
           onSelect={(event) => event.preventDefault()}
         >
           {t('pinHeader')}
         </DropdownMenuCheckboxItem>
         <DropdownMenuCheckboxItem
           checked={pinnedPages}
-          onCheckedChange={(value) => setPreferences({ tablePagination: value ? 'pinned' : 'scroll' })}
+          onCheckedChange={(value) =>
+            setPreferences({ tablePagination: value ? 'pinned' : 'scroll' })
+          }
           onSelect={(event) => event.preventDefault()}
         >
           {t('pinPagination')}
@@ -82,19 +93,21 @@ export function DataTableViewOptions<TData>({
  * after the table has shown its header text (the names of columns without a label).
  */
 function ColumnItems<TData>({ table }: { table: Table<TData> }) {
-  return table
-    .getAllLeafColumns()
-    // Columns without a name (row actions, selection) are not worth a menu line.
-    .map((column) => ({ column, label: columnLabel(table, column) }))
-    .filter(({ column, label }) => column.getCanHide() && label !== '')
-    .map(({ column, label }) => (
-      <DropdownMenuCheckboxItem
-        key={column.id}
-        checked={column.getIsVisible()}
-        onCheckedChange={(value) => column.toggleVisibility(value)}
-        onSelect={(event) => event.preventDefault()}
-      >
-        {label}
-      </DropdownMenuCheckboxItem>
-    ))
+  return (
+    table
+      .getAllLeafColumns()
+      // Columns without a name (row actions, selection) are not worth a menu line.
+      .map((column) => ({ column, label: columnLabel(table, column) }))
+      .filter(({ column, label }) => column.getCanHide() && label !== '')
+      .map(({ column, label }) => (
+        <DropdownMenuCheckboxItem
+          key={column.id}
+          checked={column.getIsVisible()}
+          onCheckedChange={(value) => column.toggleVisibility(value)}
+          onSelect={(event) => event.preventDefault()}
+        >
+          {label}
+        </DropdownMenuCheckboxItem>
+      ))
+  )
 }

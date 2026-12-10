@@ -26,13 +26,13 @@ notice is reproduced here for those portions:
 `.agents/skills/` contains optional third-party guidance for coding agents, each
 under the MIT License as declared in its `SKILL.md`:
 
-| Skill | Source |
-| --- | --- |
-| frontend-design | [anthropics/skills](https://github.com/anthropics/skills) |
-| shadcn | [shadcn/ui](https://github.com/shadcn-ui/ui) |
-| tailwind-design-system | [wshobson/agents](https://github.com/wshobson/agents) |
+| Skill                       | Source                                                                  |
+| --------------------------- | ----------------------------------------------------------------------- |
+| frontend-design             | [anthropics/skills](https://github.com/anthropics/skills)               |
+| shadcn                      | [shadcn/ui](https://github.com/shadcn-ui/ui)                            |
+| tailwind-design-system      | [wshobson/agents](https://github.com/wshobson/agents)                   |
 | vercel-composition-patterns | [vercel-labs/agent-skills](https://github.com/vercel-labs/agent-skills) |
-| web-design-guidelines | [vercel-labs/agent-skills](https://github.com/vercel-labs/agent-skills) |
+| web-design-guidelines       | [vercel-labs/agent-skills](https://github.com/vercel-labs/agent-skills) |
 
 ## Dependencies
 

@@ -158,7 +158,9 @@ function ListContent() {
   })
   // A filter change updates the URL at once but keeps the previous rows until the
   // route loader settles; treat that window as loading so nothing acts on stale rows.
-  const navigating = useRouterState({ select: (state) => state.status === 'pending' })
+  const navigating = useRouterState({
+    select: (state) => state.status === 'pending',
+  })
   const stale = query.isPlaceholderData || navigating
   const items = useMemo(() => query.data?.items ?? [], [query.data])
   // References of rows seen on any page, so confirmations can name selected records.

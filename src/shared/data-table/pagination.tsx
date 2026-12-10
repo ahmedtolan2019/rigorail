@@ -44,7 +44,9 @@ export function DataTablePagination({
   onPageSizeChange?: (size: number) => void
 }) {
   const { t } = useTranslation()
-  const pinned = usePreferences((state) => state.value.tablePagination === 'pinned')
+  const pinned = usePreferences(
+    (state) => state.value.tablePagination === 'pinned',
+  )
   const bar = useStuck<HTMLDivElement>(pinned)
   const pages = Math.max(1, Math.ceil(total / pageSize))
   const from = total === 0 ? 0 : (page - 1) * pageSize + 1
@@ -140,7 +142,9 @@ function useStuck<T extends HTMLElement>(enabled: boolean) {
     const check = () => {
       frame = 0
       const box = table.getBoundingClientRect()
-      const runsPast = box.top < window.innerHeight && box.bottom > window.innerHeight - node.offsetHeight
+      const runsPast =
+        box.top < window.innerHeight &&
+        box.bottom > window.innerHeight - node.offsetHeight
       if (runsPast) node.dataset.pinned = ''
       else delete node.dataset.pinned
     }
@@ -148,7 +152,10 @@ function useStuck<T extends HTMLElement>(enabled: boolean) {
       if (!frame) frame = requestAnimationFrame(check)
     }
     check()
-    document.addEventListener('scroll', schedule, { capture: true, passive: true })
+    document.addEventListener('scroll', schedule, {
+      capture: true,
+      passive: true,
+    })
     window.addEventListener('resize', schedule)
     const observer = new ResizeObserver(schedule)
     observer.observe(table)
@@ -166,9 +173,19 @@ function useStuck<T extends HTMLElement>(enabled: boolean) {
 /** The data table this bar pages: the nearest one before it in the page. */
 function ownTable(node: HTMLElement) {
   let current: Element | null = node
-  for (let depth = 0; current && depth < 4; depth++, current = current.parentElement) {
-    for (let sibling = current.previousElementSibling; sibling; sibling = sibling.previousElementSibling) {
-      const table = sibling.matches('[data-slot=data-table]') ? sibling : sibling.querySelector('[data-slot=data-table]')
+  for (
+    let depth = 0;
+    current && depth < 4;
+    depth++, current = current.parentElement
+  ) {
+    for (
+      let sibling = current.previousElementSibling;
+      sibling;
+      sibling = sibling.previousElementSibling
+    ) {
+      const table = sibling.matches('[data-slot=data-table]')
+        ? sibling
+        : sibling.querySelector('[data-slot=data-table]')
       if (table) return table as HTMLElement
     }
   }

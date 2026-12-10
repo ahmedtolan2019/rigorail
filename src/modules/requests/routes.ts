@@ -32,7 +32,11 @@ const list = createRoute({
   loaderDeps: ({ search }) => search,
   loader: async ({ context: { queryClient, services }, deps }) =>
     queryClient.prefetchQuery(
-      (await queries()).listOptions(services.api, services.session.workspace.id, deps),
+      (await queries()).listOptions(
+        services.api,
+        services.session.workspace.id,
+        deps,
+      ),
     ),
   component: lazyRouteComponent(() => import('./pages/list')),
 })

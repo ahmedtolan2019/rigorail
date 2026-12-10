@@ -1,6 +1,10 @@
 import { useState } from 'react'
 import { getCurrency } from '@/shared/lib/format'
-import { PrintDocument, PrintSignatures, PrintTable } from '@/shared/print/print-document'
+import {
+  PrintDocument,
+  PrintSignatures,
+  PrintTable,
+} from '@/shared/print/print-document'
 import { PrintPreview } from '@/shared/print/print-preview'
 import { useTranslation } from 'react-i18next'
 import { toast } from 'sonner'
@@ -768,13 +772,27 @@ export default function RecordTabs() {
                 totalsLabel: t('rtTotalWithTax'),
                 columns: [
                   { header: t('rtItem'), value: (line) => line.item },
-                  { header: t('rtQuantity'), value: (line) => line.quantity, format: 'integer' },
-                  { header: t('rtUnitPrice'), value: (line) => line.price / 100, format: 'money' },
-                  { header: t('rtLineTotal'), value: (line) => (line.quantity * line.price) / 100, format: 'money' },
+                  {
+                    header: t('rtQuantity'),
+                    value: (line) => line.quantity,
+                    format: 'integer',
+                  },
+                  {
+                    header: t('rtUnitPrice'),
+                    value: (line) => line.price / 100,
+                    format: 'money',
+                  },
+                  {
+                    header: t('rtLineTotal'),
+                    value: (line) => (line.quantity * line.price) / 100,
+                    format: 'money',
+                  },
                 ],
               }}
             />
-            <PrintSignatures roles={[t('rtRequestedBy'), t('rtApprovedBy'), t('rtReceivedBy')]} />
+            <PrintSignatures
+              roles={[t('rtRequestedBy'), t('rtApprovedBy'), t('rtReceivedBy')]}
+            />
           </PrintDocument>
         </PrintPreview>
       )}

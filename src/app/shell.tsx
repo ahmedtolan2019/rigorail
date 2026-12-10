@@ -313,7 +313,10 @@ function AppHeader({
   const { resolvedTheme, setTheme } = useTheme()
   const section = navigation.find((entry) => isActive(entry, pathname))
   return (
-    <header data-slot="app-header" className="sticky top-0 z-20 flex h-(--app-header-height) print:hidden shrink-0 items-center gap-2 border-b bg-background/95 px-(--page-space)">
+    <header
+      data-slot="app-header"
+      className="sticky top-0 z-20 flex h-(--app-header-height) print:hidden shrink-0 items-center gap-2 border-b bg-background/95 px-(--page-space)"
+    >
       {sidebar ? (
         <>
           <SidebarTrigger className="-ms-1.5" />

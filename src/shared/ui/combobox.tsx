@@ -124,7 +124,9 @@ function Combobox(props: Props) {
                   React.createElement(chosen[0]!.icon, {
                     className: 'size-4 shrink-0 text-muted-foreground',
                   })}
-                <span className="truncate" title={chosen[0]!.label}>{chosen[0]!.label}</span>
+                <span className="truncate" title={chosen[0]!.label}>
+                  {chosen[0]!.label}
+                </span>
               </span>
             )}
           </span>

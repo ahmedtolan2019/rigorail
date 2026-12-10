@@ -2,18 +2,18 @@
 
 ## Use the shared patterns
 
-| Situation | Pattern |
-| --- | --- |
+| Situation                           | Pattern                                                                                                              |
+| ----------------------------------- | -------------------------------------------------------------------------------------------------------------------- |
 | Route chunk or initial data loading | `PageSkeleton`, `DetailSkeleton` or a shape-matched skeleton with a status label; route loaders prefetch to avoid it |
-| Background data refresh | Keep current data (`keepPreviousData`), dim it, set `aria-busy`; `DataTable` shows a thin progress bar |
-| Empty collection/search | `Empty` with an `Illustration` (`empty` or `no-results`) and a create/clear action |
-| Failed API request | `Failure` inline in panels and forms; `layout="page"` (illustrated by error kind) when it replaces page content |
-| Mutation in progress | Disable duplicate actions, retain draft, show saving status |
-| Invalid fields | RHF field errors, error summary and focus on first invalid field |
-| Conflict | Retain draft/base version; explicit reload before discarding |
-| Successful write | Toast (sonner, live region) and invalidate affected queries; bulk results report partial failures |
-| Unauthorized/unavailable capability | `AccessBoundary`: page skeleton while loading, illustrated denial with the reason |
-| Unexpected React render failure | Router error component; root `AppErrorBoundary` for uncaught render errors |
+| Background data refresh             | Keep current data (`keepPreviousData`), dim it, set `aria-busy`; `DataTable` shows a thin progress bar               |
+| Empty collection/search             | `Empty` with an `Illustration` (`empty` or `no-results`) and a create/clear action                                   |
+| Failed API request                  | `Failure` inline in panels and forms; `layout="page"` (illustrated by error kind) when it replaces page content      |
+| Mutation in progress                | Disable duplicate actions, retain draft, show saving status                                                          |
+| Invalid fields                      | RHF field errors, error summary and focus on first invalid field                                                     |
+| Conflict                            | Retain draft/base version; explicit reload before discarding                                                         |
+| Successful write                    | Toast (sonner, live region) and invalidate affected queries; bulk results report partial failures                    |
+| Unauthorized/unavailable capability | `AccessBoundary`: page skeleton while loading, illustrated denial with the reason                                    |
+| Unexpected React render failure     | Router error component; root `AppErrorBoundary` for uncaught render errors                                           |
 
 `shared/api/error-feedback.ts` maps stable error categories to translation keys.
 It handles HTTP 401/403/404/409/422/429, network, timeout, cancellation and invalid

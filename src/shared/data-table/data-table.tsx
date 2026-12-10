@@ -85,8 +85,12 @@ export function DataTable<TData>({
   const edge = useRef<HTMLDivElement>(null)
   const offsets = usePinnedOffsets(table, tableElement)
   // Lets the view menu name a column after it is hidden.
-  useLayoutEffect(() => rememberColumnLabels(table as never, tableElement.current))
-  const preferred = usePreferences((state) => state.value.tableHeader === 'pinned')
+  useLayoutEffect(() =>
+    rememberColumnLabels(table as never, tableElement.current),
+  )
+  const preferred = usePreferences(
+    (state) => state.value.tableHeader === 'pinned',
+  )
   const fitHeight = useViewportFit(scroller, fitViewport && !virtualize)
   // Every table scrolls with the page and pins its header under the app header. A
   // table that fits its width uses native sticky on the header itself. A wider one
@@ -96,7 +100,15 @@ export function DataTable<TData>({
   const wide = useHorizontalOverflow(scroller, tableElement, pin)
   const floating = useRef<HTMLDivElement>(null)
   const floatingTable = useRef<HTMLTableElement>(null)
-  usePinnedHeader({ scroller, head, edge, floating, floatingTable, enabled: pin, wide })
+  usePinnedHeader({
+    scroller,
+    head,
+    edge,
+    floating,
+    floatingTable,
+    enabled: pin,
+    wide,
+  })
   const rows = table.getRowModel().rows
   const resizable = table.options.enableColumnResizing === true
   const virtualizer = useVirtualizer({
@@ -125,13 +137,19 @@ export function DataTable<TData>({
             colSpan={header.colSpan}
             scope="col"
             data-column={header.column.id}
-            data-pin={copy ? (header.column.getIsPinned() || undefined) : undefined}
+            data-pin={
+              copy ? header.column.getIsPinned() || undefined : undefined
+            }
             style={cellStyle(header.column, resizable, offsets)}
             onClick={
               header.column.id === 'select'
                 ? (event) => {
-                    if (!(event.target as HTMLElement).closest('[role=checkbox]'))
-                      table.toggleAllPageRowsSelected(!table.getIsAllPageRowsSelected())
+                    if (
+                      !(event.target as HTMLElement).closest('[role=checkbox]')
+                    )
+                      table.toggleAllPageRowsSelected(
+                        !table.getIsAllPageRowsSelected(),
+                      )
                   }
                 : undefined
             }
@@ -142,8 +160,12 @@ export function DataTable<TData>({
               header.column.columnDef.meta?.className,
             )}
           >
-            {header.isPlaceholder ? null : flexRender(header.column.columnDef.header, header.getContext())}
-            {!copy && resizable && header.column.getCanResize() && <Resizer header={header} />}
+            {header.isPlaceholder
+              ? null
+              : flexRender(header.column.columnDef.header, header.getContext())}
+            {!copy && resizable && header.column.getCanResize() && (
+              <Resizer header={header} />
+            )}
           </th>
         ))}
       </tr>
@@ -212,7 +234,9 @@ export function DataTable<TData>({
         // not scroll while the pointer is over the table.
         className={cn(
           'relative w-full min-w-0',
-          pin && !wide ? 'overflow-x-clip' : 'overflow-auto overscroll-x-contain',
+          pin && !wide
+            ? 'overflow-x-clip'
+            : 'overflow-auto overscroll-x-contain',
         )}
         style={
           virtualize
@@ -240,7 +264,11 @@ export function DataTable<TData>({
             data-slot="data-table-head"
             className={cn(
               'z-20',
-              pin && !wide ? 'sticky top-(--app-header-height)' : !pin || fitHeight ? 'sticky top-0' : undefined,
+              pin && !wide
+                ? 'sticky top-(--app-header-height)'
+                : !pin || fitHeight
+                  ? 'sticky top-0'
+                  : undefined,
             )}
           >
             {headerRows(false)}
@@ -542,7 +570,9 @@ function usePinnedHeader({
     const copy = wide ? floating.current : null
     const copyTable = wide ? floatingTable.current : null
     const rtl = getComputedStyle(box).direction === 'rtl'
-    const appHeader = () => document.querySelector('[data-slot=app-header]')?.getBoundingClientRect().bottom ?? 0
+    const appHeader = () =>
+      document.querySelector('[data-slot=app-header]')?.getBoundingClientRect()
+        .bottom ?? 0
     const syncColumns = () => {
       if (!copyTable) return
       const real = row.closest('table')!
@@ -556,7 +586,9 @@ function usePinnedHeader({
           return col
         }),
       )
-      for (const control of copyTable.querySelectorAll<HTMLElement>('button, a, input, [tabindex]'))
+      for (const control of copyTable.querySelectorAll<HTMLElement>(
+        'button, a, input, [tabindex]',
+      ))
         control.tabIndex = -1
     }
     const syncScroll = () => {
@@ -566,7 +598,10 @@ function usePinnedHeader({
       copyTable.style.transform = `translate3d(${-shift}px, 0, 0)`
       // Pinned columns stay put while the rest slides, as in the real table.
       copyTable.style.setProperty('--pin-start', `${shift}px`)
-      copyTable.style.setProperty('--pin-end', `${shift - (rtl ? -max : max)}px`)
+      copyTable.style.setProperty(
+        '--pin-end',
+        `${shift - (rtl ? -max : max)}px`,
+      )
     }
     const place = () => {
       line.style.top = `calc(var(--app-header-height) + ${row.offsetHeight}px)`
@@ -580,7 +615,8 @@ function usePinnedHeader({
       const tableBox = box.getBoundingClientRect()
       // Stuck while the header row has left the top and the rows still pass under it.
       const stuck = wide
-        ? row.getBoundingClientRect().bottom <= top && tableBox.bottom > top + row.offsetHeight
+        ? row.getBoundingClientRect().bottom <= top &&
+          tableBox.bottom > top + row.offsetHeight
         : row.getBoundingClientRect().top - tableBox.top > 0.5
       line.style.opacity = stuck ? '1' : '0'
       if (copy) copy.style.visibility = stuck ? 'visible' : 'hidden'
@@ -593,7 +629,10 @@ function usePinnedHeader({
     place()
     check()
     // Capture: the page may scroll the window or a layout element.
-    document.addEventListener('scroll', schedule, { capture: true, passive: true })
+    document.addEventListener('scroll', schedule, {
+      capture: true,
+      passive: true,
+    })
     box.addEventListener('scroll', syncScroll, { passive: true })
     const observer = new ResizeObserver(() => {
       place()

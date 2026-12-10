@@ -32,18 +32,18 @@ integration contracts without pretending sample data is production infrastructur
 
 ## Fill in for a new application
 
-| Input | Current value |
-| --- | --- |
-| Product/users/first workflow | Application-neutral reference only |
-| Brand, default currency and UI density | Rigorail (demo name) / USD / comfortable; change app config |
-| API/schema/auth/session/CORS/CSRF | Sample contract in docs/backend-contract.md; real service unset |
-| Permission and resource model | Sample workspace/own-record grants; replace as agreed |
-| Entitlements, plans, quotas and business rules | Backend-resolved; demo mappings are illustrative |
-| Locales | Localization with RTL support; ships English and Arabic (RTL) |
-| Timezone/currency precision/legal reporting | Workspace IANA zone from the session (browser fallback); precision and legal rules per application |
-| Browser/accessibility targets | Chromium desktop/mobile, Firefox and WebKit core flows; axe WCAG 2.2 AA on key screens |
-| Hosting and observability | `docs/deployment.md`; error/analytics sinks unset until configured in `main.tsx` |
-| AI data policy/provider/use cases | Optional, external backend contract; no provider configured |
+| Input                                          | Current value                                                                                      |
+| ---------------------------------------------- | -------------------------------------------------------------------------------------------------- |
+| Product/users/first workflow                   | Application-neutral reference only                                                                 |
+| Brand, default currency and UI density         | Rigorail (demo name) / USD / comfortable; change app config                                        |
+| API/schema/auth/session/CORS/CSRF              | Sample contract in docs/backend-contract.md; real service unset                                    |
+| Permission and resource model                  | Sample workspace/own-record grants; replace as agreed                                              |
+| Entitlements, plans, quotas and business rules | Backend-resolved; demo mappings are illustrative                                                   |
+| Locales                                        | Localization with RTL support; ships English and Arabic (RTL)                                      |
+| Timezone/currency precision/legal reporting    | Workspace IANA zone from the session (browser fallback); precision and legal rules per application |
+| Browser/accessibility targets                  | Chromium desktop/mobile, Firefox and WebKit core flows; axe WCAG 2.2 AA on key screens             |
+| Hosting and observability                      | `docs/deployment.md`; error/analytics sinks unset until configured in `main.tsx`                   |
+| AI data policy/provider/use cases              | Optional, external backend contract; no provider configured                                        |
 
 Record new product acceptance criteria and real API examples here or in the owning
 module contract. Keep task progress in `ai/plan.md`.

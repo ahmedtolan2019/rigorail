@@ -4,17 +4,20 @@ import { en, ar } from './common'
 import { bidiFormatter } from './formatter'
 
 let storageKey = 'rigorail:language'
-void i18n.use(initReactI18next).use(bidiFormatter()).init({
-  resources: { en: { common: en }, ar: { common: ar } },
-  lng: 'en',
-  fallbackLng: 'en',
-  defaultNS: 'common',
-  // Module namespaces resolve shared vocabulary (loading, retry, errors) from common.
-  fallbackNS: 'common',
-  // Every value goes through the formatter, which keeps Latin references in order in Arabic.
-  interpolation: { escapeValue: false, alwaysFormat: true },
-  initAsync: false,
-})
+void i18n
+  .use(initReactI18next)
+  .use(bidiFormatter())
+  .init({
+    resources: { en: { common: en }, ar: { common: ar } },
+    lng: 'en',
+    fallbackLng: 'en',
+    defaultNS: 'common',
+    // Module namespaces resolve shared vocabulary (loading, retry, errors) from common.
+    fallbackNS: 'common',
+    // Every value goes through the formatter, which keeps Latin references in order in Arabic.
+    interpolation: { escapeValue: false, alwaysFormat: true },
+    initAsync: false,
+  })
 
 /**
  * Registers a module-owned namespace and returns its name for useTranslation(ns).

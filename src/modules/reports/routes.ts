@@ -21,7 +21,11 @@ export const reportRoutes = [
     loaderDeps: ({ search }) => resolveReportQuery(search),
     loader: async ({ context: { queryClient, services }, deps }) =>
       queryClient.prefetchQuery(
-        (await queries()).reportOptions(services.api, services.session.workspace.id, deps),
+        (await queries()).reportOptions(
+          services.api,
+          services.session.workspace.id,
+          deps,
+        ),
       ),
     component: lazyRouteComponent(() => import('./page')),
   }),

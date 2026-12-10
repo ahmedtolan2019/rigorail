@@ -1,4 +1,11 @@
-import { Fragment, useEffect, useId, useRef, useState, type ReactNode } from 'react'
+import {
+  Fragment,
+  useEffect,
+  useId,
+  useRef,
+  useState,
+  type ReactNode,
+} from 'react'
 import { Check, Clock, Download, Minus, X, type LucideIcon } from 'lucide-react'
 import { cn } from '@/shared/lib/utils'
 import { Button } from '@/shared/ui/button'
@@ -64,8 +71,11 @@ export function RecordHeader({
     const measure = () => {
       const top = node.getBoundingClientRect().top
       // Height compacting would remove: everything below the header's first row.
-      const removable = box.offsetHeight - ((box.firstElementChild as HTMLElement | null)?.offsetHeight ?? 0)
-      const scrollable = document.documentElement.scrollHeight - window.innerHeight
+      const removable =
+        box.offsetHeight -
+        ((box.firstElementChild as HTMLElement | null)?.offsetHeight ?? 0)
+      const scrollable =
+        document.documentElement.scrollHeight - window.innerHeight
       // A page that cannot scroll past that height would snap back and loop; it stays full.
       if (!current && top < 57 && scrollable > removable + 8) {
         expanded = box.offsetHeight
@@ -475,7 +485,9 @@ export function RelatedRecord({
         <Icon className="size-4" />
       </span>
       <div className="min-w-0 flex-1">
-        <p dir="auto" className="truncate text-start text-sm font-medium">{title}</p>
+        <p dir="auto" className="truncate text-start text-sm font-medium">
+          {title}
+        </p>
         <p
           dir="ltr"
           className="truncate text-start text-xs text-muted-foreground tabular-nums"

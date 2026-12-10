@@ -109,9 +109,11 @@ export const en = {
   dateRange: 'Date range',
   pickDate: 'Pick a date',
   rowActions: 'Row actions',
-  gridHint: 'Enter moves down and adds a line. Paste rows copied from Excel into any cell.',
+  gridHint:
+    'Enter moves down and adds a line. Paste rows copied from Excel into any cell.',
   searchFailed: 'Search failed.',
-  moreResults: 'Showing the first matches; {{count}} more. Type to narrow the list.',
+  moreResults:
+    'Showing the first matches; {{count}} more. Type to narrow the list.',
   today: 'Today',
   exportPdf: 'PDF document (.pdf)',
   printPreview: 'Print preview',
@@ -299,7 +301,8 @@ export const ar: Record<keyof typeof en, string> &
   dateRange: 'الفترة',
   pickDate: 'اختر تاريخًا',
   rowActions: 'إجراءات السطر',
-  gridHint: 'زر Enter ينقل للسطر التالي ويضيف سطرًا جديدًا. الصق صفوفًا منسوخة من Excel في أي خانة.',
+  gridHint:
+    'زر Enter ينقل للسطر التالي ويضيف سطرًا جديدًا. الصق صفوفًا منسوخة من Excel في أي خانة.',
   searchFailed: 'تعذر البحث.',
   moreResults: 'تُعرض أول النتائج، وهناك {{count}} أخرى. اكتب لتضييق القائمة.',
   today: 'اليوم',

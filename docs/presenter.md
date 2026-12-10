@@ -13,16 +13,16 @@ and `npm run check` proves that on every run.
 
 ## Using it
 
-| Action | How |
-| --- | --- |
-| Turn on or off | `Alt+Shift+P`, or open any app route with `?presenter=1` (`?presenter=0` turns it off). It persists per app id. Use a real route such as `/requests?presenter=1`: `/` redirects and drops the flag |
-| Panel | Fixed at the inline end, collapses to a pill. Tabs: This screen, Cycles, Map |
-| Play a cycle | Cycles tab, Play. The panel collapses so the client sees the app |
-| Next and back | Toolbar buttons, or `PageDown`/`PageUp` (presentation clickers), even while an app dialog is open |
-| Take over | Hides the spotlight; the app is fully usable. Resume re-checks the current step |
-| Restart | Resets the demo data (`services.demo.reset()`) and starts from step 1 |
-| Notes window | Panel header button (desktop). Opens `?presenter=notes`: the current step's presenter line and the screen notes in large type, with next, back, pause, play and stop. It mirrors the app window over a `BroadcastChannel`; the app window stays the source of truth |
-| Print the map | Map tab, Print map (opens the notes window's map and prints it) |
+| Action         | How                                                                                                                                                                                                                                                                 |
+| -------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Turn on or off | `Alt+Shift+P`, or open any app route with `?presenter=1` (`?presenter=0` turns it off). It persists per app id. Use a real route such as `/requests?presenter=1`: `/` redirects and drops the flag                                                                  |
+| Panel          | Fixed at the inline end, collapses to a pill. Tabs: This screen, Cycles, Map                                                                                                                                                                                        |
+| Play a cycle   | Cycles tab, Play. The panel collapses so the client sees the app                                                                                                                                                                                                    |
+| Next and back  | Toolbar buttons, or `PageDown`/`PageUp` (presentation clickers), even while an app dialog is open                                                                                                                                                                   |
+| Take over      | Hides the spotlight; the app is fully usable. Resume re-checks the current step                                                                                                                                                                                     |
+| Restart        | Resets the demo data (`services.demo.reset()`) and starts from step 1                                                                                                                                                                                               |
+| Notes window   | Panel header button (desktop). Opens `?presenter=notes`: the current step's presenter line and the screen notes in large type, with next, back, pause, play and stop. It mirrors the app window over a `BroadcastChannel`; the app window stays the source of truth |
+| Print the map  | Map tab, Print map (opens the notes window's map and prints it)                                                                                                                                                                                                     |
 
 Step mode is the default: the caption shows and the presenter talks, then presses
 Next. Auto-advance (Cycles tab) is opt-in, always pausable, and never advances while
@@ -70,10 +70,10 @@ export default definePresenter({
 
 ### Tiers
 
-| Tier | Meaning | Rule |
-| --- | --- | --- |
-| `hero` | Part of the demo story | Must be visited by at least one cycle |
-| `safe` | Fine to open live when asked | None |
+| Tier      | Meaning                             | Rule                                                                     |
+| --------- | ----------------------------------- | ------------------------------------------------------------------------ |
+| `hero`    | Part of the demo story              | Must be visited by at least one cycle                                    |
+| `safe`    | Fine to open live when asked        | None                                                                     |
 | `sidebar` | Shows scope; not ready to open live | A cycle must never visit it; the panel shows a "do not open live" banner |
 
 ### Guide ids
@@ -140,11 +140,11 @@ The reference cycle is `requests.approval` in `src/modules/requests/presenter.ts
 The guard is inline so Vite replaces it statically:
 `import.meta.env.VITE_APP_MODE === 'demo' && import.meta.env.VITE_PRESENTER !== 'off'`.
 
-| Build | Presenter |
-| --- | --- |
-| `npm run dev`, `npm run build:demo` | Included |
+| Build                                   | Presenter                                |
+| --------------------------------------- | ---------------------------------------- |
+| `npm run dev`, `npm run build:demo`     | Included                                 |
 | `VITE_PRESENTER=off npm run build:demo` | Excluded: a hand-over demo without notes |
-| API mode (`npm run build`) | Always excluded |
+| API mode (`npm run build`)              | Always excluded                          |
 
 Presenter Tailwind classes are still scanned into the shared stylesheet (about
 0.7 KiB gzip of CSS); no presenter JavaScript ships in API builds.
