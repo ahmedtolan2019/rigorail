@@ -40,12 +40,16 @@ export function DemoRoleSwitch({
             variant="outline"
             size="sm"
             data-guide="shell.demo-role"
-            className="h-8 gap-1.5 rounded-full border-primary/30 bg-primary/5 px-2.5 text-primary hover:bg-primary/10 hover:text-primary"
+            className="size-8 gap-1.5 rounded-full border-primary/30 bg-primary/5 text-primary hover:bg-primary/10 hover:text-primary has-[>svg]:px-0 xl:w-auto xl:has-[>svg]:px-2.5"
           >
             <UsersRound aria-hidden="true" />
             <span className="sr-only">{t('demoRole')}</span>
-            <span>{text(current.name)}</span>
-            <ChevronDown aria-hidden="true" className="size-3.5 opacity-70" />
+            {/* Icon only until xl, where the header has room for the name. */}
+            <span className="sr-only xl:not-sr-only">{text(current.name)}</span>
+            <ChevronDown
+              aria-hidden="true"
+              className="hidden size-3.5 opacity-70 xl:block"
+            />
           </Button>
         ) : (
           <button type="button" className={rowClassName}>
