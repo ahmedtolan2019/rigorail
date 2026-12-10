@@ -1,6 +1,5 @@
 import { fireEvent, render, screen } from '@testing-library/react'
 import { expect, test, vi } from 'vitest'
-import '../i18n'
 import { AppErrorBoundary } from './error-boundary'
 test('contains an unexpected render failure and supports deliberate retry', () => {
   vi.spyOn(console, 'error').mockImplementation(() => undefined)

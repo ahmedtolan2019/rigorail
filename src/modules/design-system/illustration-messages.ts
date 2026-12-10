@@ -1,4 +1,4 @@
-import { defineTranslations } from '@/shared/i18n'
+import { defineTranslations } from '@/shared/i18n/core'
 import type { IllustrationName } from '@/shared/ui/illustration'
 
 // Every registered asset needs a localized name and a concrete suggested use.

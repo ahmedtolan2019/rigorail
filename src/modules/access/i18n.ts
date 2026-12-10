@@ -1,4 +1,4 @@
-import { defineTranslations } from '@/shared/i18n'
+import { defineTranslations } from '@/shared/i18n/core'
 
 // Module-owned strings. Use t('key') with useTranslation(ns); common keys fall back automatically.
 export const ns = defineTranslations(

@@ -1,4 +1,4 @@
-import { defineTranslations } from '@/shared/i18n'
+import { defineTranslations } from '@/shared/i18n/core'
 
 // Presenter chrome only. Note and cycle text comes from module presenter.ts files.
 export const ns = defineTranslations(

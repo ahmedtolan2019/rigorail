@@ -1,4 +1,4 @@
-import { defineTranslations } from '@/shared/i18n'
+import { defineTranslations } from '@/shared/i18n/core'
 
 export function registerCopy(copy: Record<string, readonly [string, string]>) {
   defineTranslations(

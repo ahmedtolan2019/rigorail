@@ -1,5 +1,5 @@
 import { expect, test } from 'vitest'
-import i18n from '.'
+import i18n from './core'
 
 test('Arabic isolates Latin references so they keep their order next to Arabic punctuation', () => {
   i18n.addResource(

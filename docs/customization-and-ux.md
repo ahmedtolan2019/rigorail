@@ -54,8 +54,10 @@ below navigation, hidden in the icon rail and at short heights. See
 
 ## English, Arabic and RTL
 
-`shared/i18n` owns shared strings and language persistence; each module owns its
-namespace. The shell supplies the Radix direction provider, and document lang/dir change together.
+`shared/i18n` owns shared strings: `core.ts` is the platform-agnostic i18next
+instance and `defineTranslations`, `web.ts` binds it to React and owns document
+lang/dir and language persistence (imported once, by `main.tsx`). Each module owns
+its namespace and imports only `core`. The shell supplies the Radix direction provider, and document lang/dir change together.
 Registry styles were migrated with the shadcn CLI. Calendar locale/direction,
 pagination arrows, carousel direction, sidebar offsets and common accessible
 labels have local adaptations. Keep these changes when refreshing registry files.

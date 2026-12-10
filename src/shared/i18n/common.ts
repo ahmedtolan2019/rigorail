@@ -1,4 +1,4 @@
-import type { ArabicPlurals } from './index'
+import type { ArabicPlurals } from './core'
 // Strings for shared UI, transport errors, access decisions and the app shell.
 // Domain strings belong in the owning module's i18n.ts namespace.
 export const en = {

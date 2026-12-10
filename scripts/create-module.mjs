@@ -51,7 +51,7 @@ export const ${name}Permissions: readonly PermissionDefinition[] = [
   { action: permissions.read, labelKey: '${id}:permissionRead' },
 ]
 `,
-    'i18n.ts': `import { defineTranslations } from '@/shared/i18n'
+    'i18n.ts': `import { defineTranslations } from '@/shared/i18n/core'
 
 // Eager strings: navigation only. Page strings live in messages.ts.
 export const ns = defineTranslations(
@@ -64,7 +64,7 @@ export const ns = defineTranslations(
   },
 )
 `,
-    'permission-labels.ts': `import { defineTranslations } from '@/shared/i18n'
+    'permission-labels.ts': `import { defineTranslations } from '@/shared/i18n/core'
 
 // Permission labels, read only on the access screens; they load with them, not at startup.
 defineTranslations(
@@ -77,7 +77,7 @@ defineTranslations(
   },
 )
 `,
-    'messages.ts': `import { defineTranslations } from '@/shared/i18n'
+    'messages.ts': `import { defineTranslations } from '@/shared/i18n/core'
 
 // Page strings, loaded with the lazy page. Translate the Arabic values.
 export const ns = defineTranslations(

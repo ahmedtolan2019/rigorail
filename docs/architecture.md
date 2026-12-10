@@ -169,7 +169,7 @@ shared component. Use logical utilities (`ms-`, `pe-`, `border-s`, `start-`) and
 Tailwind's default breakpoints.
 
 All reference pages use translation keys. Each module calls
-`defineTranslations(id, en, ar)` in its `i18n.ts`; the compiler rejects Arabic
+`defineTranslations(id, en, ar)` from `@/shared/i18n/core` in its `i18n.ts`; the compiler rejects Arabic
 dictionaries with missing or extra keys. Pages call `useTranslation(ns)` and fall
 back to the `common` namespace (`shared/i18n/common.ts`) for shared vocabulary.
 Read another module's key with its prefix, for example `requests:navigation`.

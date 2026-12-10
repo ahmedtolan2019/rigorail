@@ -1,5 +1,5 @@
 import { expect, test } from 'vitest'
-import i18n from '.'
+import i18n from './core'
 
 test('Arabic counts use their grammatical plural forms', async () => {
   const t = i18n.getFixedT('ar')

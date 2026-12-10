@@ -1,6 +1,6 @@
 import { act, render, screen } from '@testing-library/react'
 import { expect, test } from 'vitest'
-import i18n from '../i18n'
+import i18n from '../i18n/core'
 import { Calendar } from './calendar'
 import { Pagination, PaginationNext, PaginationPrevious } from './pagination'
 import { DirectionProvider } from './direction'

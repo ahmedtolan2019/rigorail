@@ -1,4 +1,4 @@
-import { defineTranslations } from '@/shared/i18n'
+import { defineTranslations } from '@/shared/i18n/core'
 
 // Page strings, loaded with the module's lazy pages (see i18n.ts for eager labels).
 
