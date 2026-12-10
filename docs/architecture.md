@@ -236,7 +236,8 @@ Budgets: `check:bundle` (in `check`) caps the entry at 207 KiB JS and 40 KiB CSS
 gzip and every lazy chunk at 150 KiB (charts 200, Excel export 250). `check:perf`
 measures the demo build at 4x CPU throttle: LCP under 2 s, CLS under 0.05 on the
 four main screens, a warm route change under 300 ms and a tab change under
-200 ms to next paint. It is a separate command because timings vary by machine;
+200 ms to next paint, each timing the median of five samples (`PERF_SAMPLES`)
+with the range printed. It is a separate command because timings vary by machine;
 run it after changes to the shell, the list or data loading.
 
 Use [error-handling.md](error-handling.md) for shared loading, background refresh,
