@@ -6,18 +6,14 @@
       name="viewport"
       content="width=device-width, initial-scale=1.0, viewport-fit=cover, interactive-widget=resizes-content"
     />
-    <meta
-      name="description"
-      content="Rigorail: vibe coding with engineered React frontends."
-    />
+    <meta name="description" content="%APP_DESCRIPTION%" />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
-    <!-- Installable app (no service worker): name and colors follow appConfig;
-         src/app/config.test.ts keeps them in step. -->
-    <link rel="manifest" href="/manifest.webmanifest" />
+    <!-- %APP_*% come from appConfig (src/app/config.ts); vite.config.ts fills
+         them and serves the web manifest (installable, no service worker). -->
     <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
     <meta name="apple-mobile-web-app-capable" content="yes" />
     <meta name="mobile-web-app-capable" content="yes" />
-    <meta name="apple-mobile-web-app-title" content="Rigorail" />
+    <meta name="apple-mobile-web-app-title" content="%APP_NAME%" />
     <meta
       name="apple-mobile-web-app-status-bar-style"
       content="black-translucent"
@@ -32,12 +28,12 @@
       content="#0c1219"
       media="(prefers-color-scheme: dark)"
     />
-    <title>Rigorail</title>
-    <script src="/theme-init.js"></script>
+    <title>%APP_NAME%</title>
+    <script src="/theme-init.js" data-app="%APP_ID%"></script>
   </head>
   <body>
     <noscript
-      >Rigorail needs JavaScript. Enable it and reload the page.</noscript
+      >%APP_NAME% needs JavaScript. Enable it and reload the page.</noscript
     >
     <div id="root"></div>
     <script type="module" src="/src/main.tsx"></script>

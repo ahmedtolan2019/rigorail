@@ -2,13 +2,14 @@
 
 ## Application identity
 
-Edit `src/app/config.ts` for app ID, name, two-decimal currency and initial visual
-preferences. The app ID namespaces theme, locale and preference persistence.
-Edit `index.html` metadata and `package.json` when creating a new project.
-The installable web app uses `public/manifest.webmanifest` and the icons beside
-it (`icon-192.png`, `icon-512.png`, `apple-touch-icon.png`); keep its name and
-`theme_color` in step with `config.ts` and the `--primary` token
-(`src/app/config.test.ts` checks this).
+Edit `src/app/config.ts` for app ID, name, description, two-decimal currency and
+initial visual preferences, and `package.json` when creating a new project. The
+app ID namespaces theme, locale, preference and demo data persistence. The name
+lives only there: `vite.config.ts` fills `%APP_NAME%`, `%APP_DESCRIPTION%` and
+`%APP_ID%` in `index.html` (title, install metadata, the `theme-init.js` storage
+keys) and generates `manifest.webmanifest`, whose theme color is the default
+brand's `--primary` token. Replace the icons in `public/` (`icon-192.png`,
+`icon-512.png`, `apple-touch-icon.png`, `favicon.svg`) with your own.
 
 `src/index.css` owns semantic colors, density tokens, light/dark brand presets and
 the Tailwind/shadcn token mapping. Add a brand at the tokens and validated

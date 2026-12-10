@@ -200,8 +200,9 @@ Set up a new frontend project from the Rigorail template.
 ```text
 Turn this Rigorail project into <product name>.
 Read AGENTS.md and docs/customization-and-ux.md first.
-- Set the name, default currency, locales and brand colors (src/app/config.ts,
-  src/index.css tokens, index.html, public/theme-init.js storage keys).
+- Set the name, description, default currency, locales and brand colors
+  (src/app/config.ts and the src/index.css tokens; the page title, install
+  manifest and storage keys follow config.ts).
 - Run `npm run module:remove -- compositions --dry-run` and the same for the other
   reference modules, then tell me what removing each would affect. Remove only the
   ones I approve.

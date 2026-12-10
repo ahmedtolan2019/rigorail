@@ -1,7 +1,10 @@
 // Application identity and defaults. Domain modules must not import this file.
 export const appConfig = {
   id: 'rigorail',
+  /** Shown in the header, tab titles, the installed app and printed documents. */
   name: 'Rigorail',
+  /** Search and install description (index.html meta and the web manifest). */
+  description: 'Rigorail: vibe coding with engineered React frontends.',
   currency: 'USD',
   /** Your logo: an image in public/ (for example '/logo.svg'), or null for the default mark. */
   brand: {
