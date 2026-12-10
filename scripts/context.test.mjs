@@ -16,6 +16,7 @@ test('module context includes its contract and useful focused checks', () => {
   )
   assert(output.includes('Requests public contract'))
   assert(output.includes('npm test -- src/modules/requests'))
+  assert(output.includes('Presenter notes: src/modules/requests/presenter.ts'))
   assert(!output.includes('src/modules/design-system/components.json'))
 })
 test('invalid module names cannot traverse the workspace', () => {

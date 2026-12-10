@@ -33,6 +33,32 @@ export function unregisterModule(source, id) {
   return { source: next, names }
 }
 
+/**
+ * Removes a module's presenter from src/app/presenter/registry.ts source text.
+ * Returns null when the module has no registered presenter.
+ */
+export function unregisterPresenter(source, id) {
+  const pattern = new RegExp(
+    String.raw`import\s+(\w+)\s+from\s*'@/modules/${id}/presenter'\s*\n`,
+  )
+  const match = source.match(pattern)
+  if (!match) return null
+  const name = match[1]
+  let next = source.replace(pattern, '')
+  for (const entry of [
+    String.raw`\n[ \t]*${name},`,
+    String.raw`\b${name}\b,\s*`,
+    String.raw`,?\s*\b${name}\b`,
+  ]) {
+    const item = new RegExp(entry)
+    if (item.test(next)) {
+      next = next.replace(item, '')
+      break
+    }
+  }
+  return { source: next, name }
+}
+
 /** Browser specs owned by a module by naming convention: `<id>*.spec.ts`. */
 export function ownedSpecs(files, id) {
   const stems = [id, id.replace(/s$/, '')]
@@ -72,6 +98,10 @@ function main() {
   }
   const registry = path.join(root, 'src/app/modules.ts')
   let source = readFileSync(registry, 'utf8')
+  const presenterRegistry = path.join(root, 'src/app/presenter/registry.ts')
+  let presenters = existsSync(presenterRegistry)
+    ? readFileSync(presenterRegistry, 'utf8')
+    : null
   const specsDir = path.join(root, 'tests/e2e')
   const specs = existsSync(specsDir) ? readdirSync(specsDir) : []
   // Paths deleted below; a dry run must not list them as leftovers.
@@ -79,6 +109,8 @@ function main() {
   for (const id of ids) {
     const result = unregisterModule(source, id)
     if (result) source = result.source
+    const notes = presenters && unregisterPresenter(presenters, id)
+    if (notes) presenters = notes.source
     const owned = ownedSpecs(specs, id)
     removed.push(
       path.join(modulesDir, id) + path.sep,
@@ -87,13 +119,17 @@ function main() {
     console.log(
       `${dryRun ? 'Would remove' : 'Removing'} ${id}: src/modules/${id}/, ` +
         `registration (${result?.names.join(', ') ?? 'not registered'})` +
+        (notes ? `, presenter notes (${notes.name})` : '') +
         (owned.length ? `, tests/e2e/${owned.join(', tests/e2e/')}` : ''),
     )
     if (dryRun) continue
     rmSync(path.join(modulesDir, id), { recursive: true, force: true })
     for (const spec of owned) rmSync(path.join(specsDir, spec), { force: true })
   }
-  if (!dryRun) writeFileSync(registry, source)
+  if (!dryRun) {
+    writeFileSync(registry, source)
+    if (presenters !== null) writeFileSync(presenterRegistry, presenters)
+  }
 
   // Report what still mentions the removed modules; those edits need judgment.
   const files = ['src', 'tests', 'docs', 'scripts']
@@ -110,6 +146,7 @@ function main() {
         existsSync(file) &&
         !file.endsWith('remove-module.mjs') &&
         file !== registry &&
+        file !== presenterRegistry &&
         !removed.some((gone) => file === gone || file.startsWith(gone)),
     )
   const leftovers = []

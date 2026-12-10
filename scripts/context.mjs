@@ -53,6 +53,11 @@ if (
     if (existsSync(path.join(modules, dependency, 'contract.md')))
       console.log(`Public dependency: src/modules/${dependency}/contract.md`)
   console.log(
+    existsSync(path.join(base, 'presenter.ts'))
+      ? `\nPresenter notes: src/modules/${name}/presenter.ts (docs/presenter.md). Update them with the screens; check with npm run check:presenter.`
+      : '\nPresenter notes: none. Add presenter.ts (docs/presenter.md) or keep the routes in exemptRoutes (src/app/presenter/registry.ts).',
+  )
+  console.log(
     `\nStart with src/modules/${name}/public.ts. For public-contract changes, start a consumer search with:\nrg -n '${name}/public' src/app src/modules\n\nFocused checks: npm run check:fast`,
   )
   if (

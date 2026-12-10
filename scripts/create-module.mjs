@@ -4,7 +4,8 @@ import { fileURLToPath } from 'node:url'
 import * as prettier from 'prettier'
 
 // Scaffolds a domain module the template's way: contract, public API, permissions,
-// eager and lazy strings, schema, queries, a lazy list page and a browser smoke test.
+// eager and lazy strings, schema, queries, a lazy list page, presenter notes and a
+// browser smoke test.
 // The result passes every check; replace the placeholder schema and endpoint next.
 
 const camel = (id) => id.replace(/-([a-z])/g, (_, c) => c.toUpperCase())
@@ -160,6 +161,29 @@ export const ${name}Module = {
   refreshOn: ['${id}'],
 } satisfies ModuleDefinition
 `,
+    'presenter.ts': `import { definePresenter } from '@/shared/presenter/model'
+
+// Presenter notes for client demos (docs/presenter.md). A feature is not done until
+// its screen has a note; raise the tier to 'hero' once a cycle shows it.
+export default definePresenter({
+  module: '${id}',
+  screens: [
+    {
+      route: '/${id}',
+      tier: 'safe',
+      title: { en: '${label}', ar: '${label}' },
+      does: {
+        en: 'Describe what this screen does, in the client’s words.',
+        ar: 'صف ما تفعله هذه الشاشة بكلمات العميل.',
+      },
+      value: {
+        en: 'Name the client problem this screen solves.',
+        ar: 'اذكر مشكلة العميل التي تحلها هذه الشاشة.',
+      },
+    },
+  ],
+})
+`,
     'pages/list.tsx': `import { useTranslation } from 'react-i18next'
 import { AccessBoundary } from '@/shared/auth/access'
 import { Empty, EmptyDescription, EmptyHeader, EmptyMedia, EmptyTitle } from '@/shared/ui/empty'
@@ -218,6 +242,26 @@ export function registerModule(source, id) {
     .replace(/(export const moduleRoutes = \[\n)/, `$1  ...${name}Routes,\n`)
 }
 
+/** Adds a module's presenter to src/app/presenter/registry.ts source text. */
+export function registerPresenter(source, id) {
+  const name = `${camel(id)}Presenter`
+  const anchor =
+    "import type { ModulePresenter } from '@/shared/presenter/model'\n"
+  const list = /(export const presenters: readonly ModulePresenter\[\] = \[)/
+  if (
+    !source.includes(anchor) ||
+    !list.test(source) ||
+    source.includes(`'@/modules/${id}/presenter'`)
+  )
+    return null
+  return source
+    .replace(
+      anchor,
+      `${anchor}import ${name} from '@/modules/${id}/presenter'\n`,
+    )
+    .replace(list, `$1\n  ${name},`)
+}
+
 async function write(file, content) {
   const options = (await prettier.resolveConfig(file)) ?? {}
   writeFileSync(
@@ -246,12 +290,25 @@ async function main() {
     process.exitCode = 1
     return
   }
+  const presenterRegistry = 'src/app/presenter/registry.ts'
+  const presenter = registerPresenter(
+    readFileSync(presenterRegistry, 'utf8'),
+    id,
+  )
+  if (!presenter) {
+    console.error(
+      `Could not register ${id} in ${presenterRegistry}; edit it by hand.`,
+    )
+    process.exitCode = 1
+    return
+  }
   for (const [file, content] of Object.entries(moduleFiles(id))) {
     const target = path.join(dir, file)
     mkdirSync(path.dirname(target), { recursive: true })
     await write(target, content)
   }
   await write(registry, registered)
+  await write(presenterRegistry, presenter)
   await write(
     `tests/e2e/${id}.spec.ts`,
     `import { expect, test } from '@playwright/test'
@@ -263,7 +320,7 @@ test('${id} opens from navigation', async ({ page }) => {
 `,
   )
   console.log(
-    `Created src/modules/${id}, registered it and added tests/e2e/${id}.spec.ts.\n` +
+    `Created src/modules/${id}, registered it (modules and presenter notes) and added tests/e2e/${id}.spec.ts.\n` +
       'Next: agree the API, update schema.ts/contract.md and contracts/openapi.yaml,\n' +
       'then follow docs/screen-recipes.md for the list, detail and form screens.\n' +
       'Run npm run check:fast while editing.',

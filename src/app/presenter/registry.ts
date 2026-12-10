@@ -1,10 +1,14 @@
 import type { ModulePresenter } from '@/shared/presenter/model'
-import requests from '@/modules/requests/presenter'
-import reports from '@/modules/reports/presenter'
+import requestsPresenter from '@/modules/requests/presenter'
+import reportsPresenter from '@/modules/reports/presenter'
 
 // Every module presenter, in the same order as app/modules.ts. Only presenter code
 // imports this file, and only demo builds load presenter code (docs/presenter.md).
-export const presenters: readonly ModulePresenter[] = [requests, reports]
+// `npm run module:create` and `module:remove` edit this list.
+export const presenters: readonly ModulePresenter[] = [
+  requestsPresenter,
+  reportsPresenter,
+]
 
 /** Routed screens deliberately without a note; the coverage test accepts these. */
 export const exemptRoutes: readonly { route: string; reason: string }[] = [
