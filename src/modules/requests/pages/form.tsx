@@ -4,7 +4,6 @@ import {
   useParams,
   useNavigate,
   Link,
-  useBlocker,
 } from '@tanstack/react-router'
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query'
 import { Controller, useForm, useWatch } from 'react-hook-form'
@@ -19,17 +18,9 @@ import { useConfiguration } from '@/shared/config/hooks'
 import { ApiError } from '@/shared/api/client'
 import { money, normalizeNumber, getCurrency } from '@/shared/lib/format'
 import { Alert, AlertDescription, AlertTitle } from '@/shared/ui/alert'
-import {
-  AlertDialog,
-  AlertDialogAction,
-  AlertDialogCancel,
-  AlertDialogContent,
-  AlertDialogDescription,
-  AlertDialogFooter,
-  AlertDialogHeader,
-  AlertDialogTitle,
-} from '@/shared/ui/alert-dialog'
 import { Button } from '@/shared/ui/button'
+import { ConfirmAction } from '@/shared/ui/confirm-action'
+import { UnsavedChangesGuard } from '@/shared/ui/unsaved-changes'
 import {
   Card,
   CardContent,
@@ -122,7 +113,6 @@ function FormContent({ record }: { record?: RequestRecord }) {
   const limit = useConfiguration(selectRequestLimit)
   const editable = isEditable(record)
   const [serverError, setServerError] = useState<unknown>(null)
-  const [confirmReload, setConfirmReload] = useState(false)
   const form = useForm<RequestInput>({
     resolver: zodResolver(requestInput),
     defaultValues: {
@@ -145,12 +135,6 @@ function FormContent({ record }: { record?: RequestRecord }) {
           ? { id: record.id, version: baseVersion }
           : undefined,
       ),
-  })
-  // In-app navigation asks with an accessible dialog; closing the tab uses the browser prompt.
-  const blocker = useBlocker({
-    shouldBlockFn: () => mutation.isPending || dirty,
-    enableBeforeUnload: () => dirty || mutation.isPending,
-    withResolver: true,
   })
   async function save(values: RequestInput) {
     setServerError(null)
@@ -213,15 +197,18 @@ function FormContent({ record }: { record?: RequestRecord }) {
           <div className="flex flex-col gap-3">
             <Failure error={serverError} />
             {serverError instanceof ApiError && serverError.status === 409 && (
-              <Button
-                type="button"
-                variant="outline"
-                className="w-fit"
-                onClick={() => setConfirmReload(true)}
+              <ConfirmAction
+                title={t('reload')}
+                description={t('confirmReload')}
+                confirmLabel={t('reload')}
+                cancelLabel={t('keepEditing')}
+                onConfirm={() => window.location.reload()}
               >
-                <RotateCw data-icon="inline-start" />
-                {t('reload')}
-              </Button>
+                <Button type="button" variant="outline" className="w-fit">
+                  <RotateCw data-icon="inline-start" />
+                  {t('reload')}
+                </Button>
+              </ConfirmAction>
             )}
           </div>
         )}
@@ -410,44 +397,8 @@ function FormContent({ record }: { record?: RequestRecord }) {
           </Button>
         </FormActions>
       </form>
-      <AlertDialog
-        open={blocker.status === 'blocked'}
-        onOpenChange={(open) => !open && blocker.reset?.()}
-      >
-        <AlertDialogContent>
-          <AlertDialogHeader>
-            <AlertDialogTitle>{t('leaveTitle')}</AlertDialogTitle>
-            <AlertDialogDescription>{t('unsaved')}</AlertDialogDescription>
-          </AlertDialogHeader>
-          <AlertDialogFooter>
-            <AlertDialogCancel onClick={() => blocker.reset?.()}>
-              {t('stay')}
-            </AlertDialogCancel>
-            <AlertDialogAction
-              variant="destructive"
-              onClick={() => blocker.proceed?.()}
-            >
-              {t('leave')}
-            </AlertDialogAction>
-          </AlertDialogFooter>
-        </AlertDialogContent>
-      </AlertDialog>
-      <AlertDialog open={confirmReload} onOpenChange={setConfirmReload}>
-        <AlertDialogContent>
-          <AlertDialogHeader>
-            <AlertDialogTitle>{t('reload')}</AlertDialogTitle>
-            <AlertDialogDescription>
-              {t('confirmReload')}
-            </AlertDialogDescription>
-          </AlertDialogHeader>
-          <AlertDialogFooter>
-            <AlertDialogCancel>{t('stay')}</AlertDialogCancel>
-            <AlertDialogAction onClick={() => window.location.reload()}>
-              {t('reload')}
-            </AlertDialogAction>
-          </AlertDialogFooter>
-        </AlertDialogContent>
-      </AlertDialog>
+      {/* Asks before in-app navigation, browser back or closing the tab. */}
+      <UnsavedChangesGuard when={dirty || mutation.isPending} />
     </>
   )
 }

@@ -152,7 +152,8 @@ never branch on screen size for overlays. `Modal` is a dialog on wide screens
 and a bottom sheet on phones; `ActionMenu` is a dropdown or an action sheet;
 `ResponsivePopover` backs the pickers and filters (a popover or a titled sheet);
 `ConfirmAction` becomes a sheet with full-width buttons. All sheets are vaul
-(`shared/ui/sheet-surface.tsx`): drag to dismiss, safe-area padding. ESLint bans
+(`shared/ui/sheet-surface.tsx`): drag to dismiss, safe-area padding, and the
+back button closes the innermost open sheet before it leaves the screen. ESLint bans
 `@/shared/ui/dialog` and `@/shared/ui/dropdown-menu` in modules (except the
 design-system catalog). The shell (`app/phone-shell.tsx`) shows a bottom tab bar
 (up to four main sections plus More with account, system sections, search,

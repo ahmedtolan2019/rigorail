@@ -37,6 +37,8 @@ const tones = {
  * and repeat the action in the button. Prefer an Undo toast for small reversible
  * actions such as removing a row the user just added. On phones it is a bottom
  * sheet (still an `alertdialog`) with full-width buttons, confirm on top.
+ * Without a trigger it is controlled with `open` and `onOpenChange`, for example
+ * by a navigation blocker (`UnsavedChangesGuard`).
  */
 export function ConfirmAction({
   title,
@@ -49,6 +51,9 @@ export function ConfirmAction({
   chipTotal,
   irreversible = false,
   onConfirm,
+  cancelLabel,
+  open: controlledOpen,
+  onOpenChange,
   children,
 }: {
   title: string
@@ -65,18 +70,30 @@ export function ConfirmAction({
   chipTotal?: number
   irreversible?: boolean
   onConfirm: () => void
-  /** The trigger, usually a Button. */
-  children: ReactNode
+  /** Defaults to "Cancel"; name what staying means when it helps ("Keep editing"). */
+  cancelLabel?: string
+  /** Controlled open state; leave out to open from the trigger. */
+  open?: boolean
+  onOpenChange?: (open: boolean) => void
+  /** The trigger, usually a Button. Leave out when controlled. */
+  children?: ReactNode
 }) {
   const { t } = useTranslation()
   const sheet = useIsMobile()
-  const [open, setOpen] = useState(false)
+  const [ownOpen, setOwnOpen] = useState(false)
+  const open = controlledOpen ?? ownOpen
+  const setOpen = (next: boolean) => {
+    setOwnOpen(next)
+    onOpenChange?.(next)
+  }
   const Icon = icon ?? (tone === 'destructive' ? TriangleAlert : CircleAlert)
   const Title = sheet ? SheetTitle : AlertDialogTitle
   const Description = sheet ? SheetDescription : AlertDialogDescription
+  // Confirm first: a controlled owner (a navigation blocker) must hear the
+  // decision before the close, which it reads as "stay".
   const confirm = () => {
-    setOpen(false)
     onConfirm()
+    setOpen(false)
   }
   const variant = tone === 'destructive' ? 'destructive' : 'default'
   const summary = (
@@ -140,12 +157,12 @@ export function ConfirmAction({
   if (sheet)
     return (
       <SheetRoot open={open} onOpenChange={setOpen}>
-        <SheetTrigger asChild>{children}</SheetTrigger>
+        {children && <SheetTrigger asChild>{children}</SheetTrigger>}
         <SheetContent role="alertdialog">
           {summary}
           <SheetFooter>
             <SheetClose asChild>
-              <Button variant="outline">{t('cancel')}</Button>
+              <Button variant="outline">{cancelLabel ?? t('cancel')}</Button>
             </SheetClose>
             <Button
               data-guide="confirm-action.confirm"
@@ -160,11 +177,11 @@ export function ConfirmAction({
     )
   return (
     <AlertDialog open={open} onOpenChange={setOpen}>
-      <AlertDialogTrigger asChild>{children}</AlertDialogTrigger>
+      {children && <AlertDialogTrigger asChild>{children}</AlertDialogTrigger>}
       <AlertDialogContent className="gap-0 overflow-hidden p-0 sm:max-w-md">
         {summary}
         <AlertDialogFooter className="border-t bg-muted/40 px-6 py-3">
-          <AlertDialogCancel>{t('cancel')}</AlertDialogCancel>
+          <AlertDialogCancel>{cancelLabel ?? t('cancel')}</AlertDialogCancel>
           <AlertDialogAction
             data-guide="confirm-action.confirm"
             variant={variant}

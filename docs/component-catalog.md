@@ -71,6 +71,7 @@ Import individual files. Use the shadcn CLI to add or update registry components
 | [toggle-group](https://ui.shadcn.com/docs/components/radix/toggle-group) | [source](../src/shared/ui/toggle-group.tsx) | ToggleGroup, ToggleGroupItem |
 | [toggle](https://ui.shadcn.com/docs/components/radix/toggle) | [source](../src/shared/ui/toggle.tsx) | Toggle, toggleVariants |
 | [tooltip](https://ui.shadcn.com/docs/components/radix/tooltip) | [source](../src/shared/ui/tooltip.tsx) | Tooltip, TooltipTrigger, TooltipContent, TooltipProvider |
+| [unsaved-changes](https://ui.shadcn.com/docs/components/radix/unsaved-changes) | [source](../src/shared/ui/unsaved-changes.tsx) |  |
 
 ## Application kits
 

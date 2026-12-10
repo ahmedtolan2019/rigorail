@@ -110,6 +110,41 @@ test('menus open as bottom sheets that swipe down to dismiss', async ({
   await expect(page).toHaveURL(/status=/)
 })
 
+test('the back button closes the open sheet before leaving the screen', async ({
+  page,
+}) => {
+  await page.goto('/requests')
+  await page.locator('[data-guide="requests.card"]').first().click()
+  await expect(page).toHaveURL(/\/requests\/[^/]+$/)
+  const detail = page.url()
+  await page.getByRole('button', { name: 'Actions' }).click()
+  const sheet = page.locator('[data-vaul-drawer]')
+  await expect(sheet.getByRole('menuitem', { name: 'Print' })).toBeVisible()
+  await page.goBack()
+  await expect(sheet).toHaveCount(0)
+  expect(page.url()).toBe(detail)
+  // With no sheet open, back leaves the screen as usual.
+  await page.goBack()
+  await expect(page).toHaveURL(/\/requests$/)
+
+  // A dirty form asks first, as a sheet; keeping the draft stays on the form.
+  await page.getByRole('link', { name: 'New request' }).first().click()
+  await page.getByLabel('Request', { exact: true }).fill('Unsaved draft')
+  await page.goBack()
+  const leave = page.getByRole('alertdialog', {
+    name: 'Discard unsaved changes?',
+  })
+  await leave.getByRole('button', { name: 'Keep editing' }).click()
+  await expect(leave).toBeHidden()
+  await expect(page).toHaveURL(/\/requests\/new$/)
+  await expect(page.getByLabel('Request', { exact: true })).toHaveValue(
+    'Unsaved draft',
+  )
+  await page.goBack()
+  await leave.getByRole('button', { name: 'Discard changes' }).click()
+  await expect(page).toHaveURL(/\/requests$/)
+})
+
 test('cards select, sort and page, with the pagination pinned above the tab bar', async ({
   page,
 }) => {

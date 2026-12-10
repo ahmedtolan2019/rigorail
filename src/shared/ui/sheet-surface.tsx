@@ -1,4 +1,5 @@
 import * as React from 'react'
+import { useRouter } from '@tanstack/react-router'
 import { Drawer as DrawerPrimitive } from 'vaul'
 import { cn } from '@/shared/lib/utils'
 
@@ -21,13 +22,66 @@ export function ignoreMarkedOutside(event: Event) {
     event.preventDefault()
 }
 
-function SheetRoot(props: React.ComponentProps<typeof DrawerPrimitive.Root>) {
+// Open sheets, innermost last. The phone back button (and the browser's) closes the
+// innermost one instead of leaving the screen, as on a native app.
+const openSheets: (() => void)[] = []
+let releaseBack: (() => void) | undefined
+
+/** Whether a sheet is open; a leave guard lets back close the sheet first. */
+export const isSheetOpen = () => openSheets.length > 0
+
+function useCloseOnBack(open: boolean, close: () => void) {
+  // Optional: signed-out screens and tests render sheets without a router.
+  const router = useRouter({ warn: false }) as
+    ReturnType<typeof useRouter> | undefined
+  const latest = React.useRef(close)
+  React.useEffect(() => {
+    latest.current = close
+  })
+  React.useEffect(() => {
+    if (!open || !router) return
+    const entry = () => latest.current()
+    openSheets.push(entry)
+    releaseBack ??= router.history.block({
+      enableBeforeUnload: false,
+      blockerFn: ({ action }: { action: string }) => {
+        const innermost = openSheets.at(-1)
+        if (action !== 'BACK' || !innermost) return false
+        innermost()
+        return true
+      },
+    })
+    return () => {
+      openSheets.splice(openSheets.indexOf(entry), 1)
+      if (!openSheets.length) {
+        releaseBack?.()
+        releaseBack = undefined
+      }
+    }
+  }, [open, router])
+}
+
+function SheetRoot({
+  open: controlledOpen,
+  defaultOpen = false,
+  onOpenChange,
+  ...props
+}: React.ComponentProps<typeof DrawerPrimitive.Root>) {
+  const [ownOpen, setOwnOpen] = React.useState(defaultOpen)
+  const open = controlledOpen ?? ownOpen
+  const change = (next: boolean) => {
+    setOwnOpen(next)
+    onOpenChange?.(next)
+  }
+  useCloseOnBack(open, () => change(false))
   // Inputs stay where they are when the keyboard opens: the sheet is already
   // sized to the dynamic viewport (`interactive-widget=resizes-content`).
   return (
     <DrawerPrimitive.Root
       data-slot="sheet"
       repositionInputs={false}
+      open={open}
+      onOpenChange={change}
       {...props}
     />
   )

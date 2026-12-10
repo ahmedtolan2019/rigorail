@@ -147,8 +147,9 @@ Copy from the [Request form](../src/modules/requests/pages/form.tsx).
 5. **Saving**: `saveRequest`-style write from `queries.ts`; map server field errors
    with `form.setError`; invalidate list and detail keys; toast; navigate to the
    detail with `ignoreBlocker: true`.
-6. **Leave guard**: `useBlocker` with `withResolver` shows an `AlertDialog` while the
-   form is dirty or saving; `enableBeforeUnload` covers closing the tab.
+6. **Leave guard**: `<UnsavedChangesGuard when={dirty || saving} />` asks before
+   in-app navigation and browser back (a sheet on phones) and lets the browser
+   prompt when the tab closes. On phones, back first closes any open sheet.
 7. **Save bar**: end the `<form>` with `FormActions` (status at the start, Cancel
    and the primary action at the end). It sticks above the tab bar, and above the
    on-screen keyboard while a field has focus. Multi-step flows use `wizard`

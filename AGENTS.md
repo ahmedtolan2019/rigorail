@@ -100,8 +100,8 @@ Controls to reuse before writing new ones:
 - `RemoteCombobox` (`shared/ui/remote-combobox`): server-searched pickers.
 - `ConfirmAction` (`shared/ui/confirm-action`): destructive or final actions.
 - `DataTable` (`shared/data-table`): every list, with filters and saved views.
-- `UnsavedChangesGuard`: not available yet (planned); until then follow the
-  dirty-form handling in `docs/screen-recipes.md`.
+- `UnsavedChangesGuard` (`shared/ui/unsaved-changes`): every form that can hold
+  unsaved work; it also covers browser back and closing the tab.
 
 ## Context map
 
