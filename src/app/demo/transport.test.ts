@@ -1,5 +1,5 @@
 // @vitest-environment node
-import { expect, test } from 'vitest'
+import { expect, test, vi } from 'vitest'
 import { z } from 'zod'
 import { ApiClient } from '@/shared/api/client'
 import { requestPermissions, requestSchema } from '@/modules/requests/public'
@@ -222,4 +222,61 @@ test('owner facets stay small and owner search scales to large rosters', async (
   expect(found.items.every((item) => /karim/i.test(item.name))).toBe(true)
   const counts = found.items.map((item) => item.count)
   expect(counts).toEqual([...counts].sort((a, b) => b - a))
+})
+
+test('reset restores the seeded records and saved views', async () => {
+  const { demo, api } = setup()
+  const total = async () => (await api.request('/requests?size=10', list)).total
+  const before = await total()
+  const item = await api.request('/requests', requestSchema, {
+    method: 'POST',
+    body: JSON.stringify({
+      title: 'Temporary',
+      category: 'training',
+      description: '',
+      amount: '10',
+    }),
+  })
+  const reference = await api.request('/requests?size=10', list)
+  const seeded = reference.items.find(
+    (record) => record.status === 'draft' && record.id !== item.id,
+  )!
+  await api.request(`/requests/${seeded.id}`, requestSchema, {
+    method: 'PATCH',
+    body: JSON.stringify({
+      title: 'Changed',
+      category: seeded.category,
+      description: '',
+      amount: '1',
+      version: seeded.version,
+    }),
+  })
+  expect(await total()).toBe(before + 1)
+  demo.reset()
+  expect(await total()).toBe(before)
+  await expect(
+    api.request(`/requests/${item.id}`, requestSchema),
+  ).rejects.toMatchObject({ status: 404 })
+  expect(
+    (await api.request(`/requests/${seeded.id}`, requestSchema)).title,
+  ).not.toBe('Changed')
+})
+
+test('the simulated teammate approves only while simulation is on', async () => {
+  vi.useFakeTimers()
+  try {
+    const { demo } = setup()
+    const events: unknown[] = []
+    const stop = demo.events((event) => events.push(event))
+    demo.setSimulation(false)
+    expect(demo.simulation).toBe(false)
+    await vi.advanceTimersByTimeAsync(46_000)
+    expect(events).toEqual([])
+    demo.setSimulation(true)
+    await vi.advanceTimersByTimeAsync(46_000)
+    expect(events).toEqual([{ topic: 'requests', ids: [expect.any(String)] }])
+    stop()
+  } finally {
+    vi.useRealTimers()
+  }
 })

@@ -243,18 +243,21 @@ export function createDemoTransport(catalog: readonly PermissionDefinition[]) {
     workspace = 'north',
     plan = 'pro',
     requestsEnabled = true
-  const records: RequestRecord[] = [
+  const seed = () => [
     ...seedRecords('north', 240),
     ...seedRecords('south', 180),
   ]
+  const records: RequestRecord[] = seed()
   const identity = createDemoIdentity()
   const uploads = new Map<string, Attachment>()
   // Live updates: a teammate occasionally approves a pending request in this
   // workspace, as another user would. Off under automation so tests stay stable.
   const listeners = new Set<(event: RealtimeEvent) => void>()
   let teammate: ReturnType<typeof setInterval> | undefined
+  // The presenter pauses the simulated teammate while a guided cycle runs.
+  let simulation = true
   function approveAsTeammate() {
-    if (!identity.signedIn) return
+    if (!identity.signedIn || !simulation) return
     const pending = records.find(
       (item) => item.workspaceId === workspace && item.status === 'pending',
     )
@@ -278,7 +281,7 @@ export function createDemoTransport(catalog: readonly PermissionDefinition[]) {
     }
   }
 
-  const savedViews = createDemoViews()
+  let savedViews = createDemoViews()
   function session(): Session {
     const actions =
       persona === 'viewer'
@@ -910,6 +913,19 @@ export function createDemoTransport(catalog: readonly PermissionDefinition[]) {
     },
     get persona() {
       return persona
+    },
+    /** Restores the seeded records, uploads and saved views; sign-in and persona stay. */
+    reset() {
+      records.splice(0, records.length, ...seed())
+      uploads.clear()
+      savedViews = createDemoViews()
+    },
+    /** Pauses (false) or resumes the simulated teammate approvals. */
+    setSimulation(on: boolean) {
+      simulation = on
+    },
+    get simulation() {
+      return simulation
     },
     get workspace() {
       return workspace

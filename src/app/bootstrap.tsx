@@ -51,7 +51,7 @@ function SessionScope({
   refreshSession: () => Promise<unknown>
   signOut: () => Promise<void>
   switchDemo: (
-    kind: 'persona' | 'workspace' | 'plan' | 'flag',
+    kind: 'persona' | 'workspace' | 'plan' | 'flag' | 'reset',
     value: string,
   ) => void
 }) {
@@ -101,7 +101,10 @@ function SessionScope({
       session,
       access: createGrantAdapter(session, permissionCatalog),
       catalog: permissionCatalog,
-      loadPermissionLabels: () => Promise.all(modules.map((module) => module.permissionLabels?.())).then(() => undefined),
+      loadPermissionLabels: () =>
+        Promise.all(modules.map((module) => module.permissionLabels?.())).then(
+          () => undefined,
+        ),
       mode: runtime.mode,
       aiEnabled: runtime.aiEnabled,
       refreshSession,
@@ -121,6 +124,8 @@ function SessionScope({
               workspace: runtime.demo.workspace,
               setPersona: (value) => switchDemo('persona', value),
               setWorkspace: (value) => switchDemo('workspace', value),
+              reset: () => switchDemo('reset', ''),
+              setSimulation: (on) => runtime.demo.setSimulation(on),
             }
           : undefined,
     }),
@@ -173,7 +178,7 @@ function SessionLoader({ runtime }: { runtime: Runtime }) {
     await refetch()
   }, [runtime, refetch])
   async function switchDemo(
-    kind: 'persona' | 'workspace' | 'plan' | 'flag',
+    kind: 'persona' | 'workspace' | 'plan' | 'flag' | 'reset',
     value: string,
   ) {
     if (runtime.mode !== 'demo') return
@@ -181,7 +186,11 @@ function SessionLoader({ runtime }: { runtime: Runtime }) {
     if (kind === 'persona') runtime.demo.setPersona(value)
     else if (kind === 'workspace') runtime.demo.setWorkspace(value)
     else if (kind === 'plan') runtime.demo.setPlan(value)
-    else runtime.demo.setRequestsEnabled(value === 'true')
+    else if (kind === 'reset') {
+      runtime.demo.reset()
+      // A new generation mounts a fresh scope, so the old query cache is cleared.
+      setGeneration((current) => current + 1)
+    } else runtime.demo.setRequestsEnabled(value === 'true')
     await query.refetch()
     setSwitching(false)
   }

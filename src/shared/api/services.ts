@@ -29,6 +29,10 @@ export interface Services {
     setPersona: (value: string) => void
     workspace: string
     setWorkspace: (value: string) => void
+    /** Re-seeds demo data and starts a fresh session scope (empty query cache). */
+    reset: () => void
+    /** Pauses or resumes simulated activity by other users (live approvals). */
+    setSimulation: (on: boolean) => void
   }
 }
 export const ServicesContext = createContext<Services | null>(null)
