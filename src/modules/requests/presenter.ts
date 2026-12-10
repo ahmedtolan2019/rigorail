@@ -239,8 +239,8 @@ export default definePresenter({
           action: {
             type: 'fill',
             value: {
-              en: 'Laptops for new analysts',
-              ar: 'أجهزة لابتوب للمحللين الجدد',
+              en: 'Design software for new analysts',
+              ar: 'برامج تصميم للمحللين الجدد',
             },
           },
           caption: {
@@ -251,7 +251,10 @@ export default definePresenter({
         {
           id: 'category',
           target: 'requests.category',
-          action: { type: 'choose', option: { en: 'Equipment', ar: 'معدات' } },
+          action: {
+            type: 'choose',
+            option: { en: 'Software', ar: 'برمجيات' },
+          },
           caption: {
             en: 'They pick the category, so reports group it correctly.',
             ar: 'يختار الفئة لتُجمع في التقارير بشكل صحيح.',

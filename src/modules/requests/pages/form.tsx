@@ -292,7 +292,10 @@ function FormContent({ record }: { record?: RequestRecord }) {
                     )}
                   />
                 </Field>
-                <Field data-invalid={Boolean(errors.amount)}>
+                <Field
+                  data-invalid={Boolean(errors.amount)}
+                  data-guide="requests.amount"
+                >
                   <FieldLabel htmlFor="request-amount">
                     {t('amount')}
                   </FieldLabel>
@@ -302,7 +305,6 @@ function FormContent({ record }: { record?: RequestRecord }) {
                     </InputGroupAddon>
                     <InputGroupInput
                       id="request-amount"
-                      data-guide="requests.amount"
                       readOnly={locked}
                       inputMode="decimal"
                       dir="ltr"
