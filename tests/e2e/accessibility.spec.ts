@@ -87,3 +87,65 @@ for (const theme of ['light', 'dark'] as const)
       await page.waitForLoadState('networkidle')
       expect(await audit(page)).toEqual([])
     })
+
+// The four main screens again in Arabic (light and dark) and at 375px.
+const arabic = [
+  { path: '/requests', ready: 'الطلبات' },
+  { path: '/requests/north-1', ready: 'Office equipment' },
+  { path: '/requests/new', ready: 'طلب جديد' },
+  { path: '/reports', ready: 'التقارير' },
+]
+for (const theme of ['light', 'dark'] as const)
+  for (const { path, ready } of arabic)
+    test(`no automated accessibility violations in Arabic ${theme}: ${path}`, async ({
+      page,
+    }) => {
+      await page.addInitScript((value) => {
+        localStorage.setItem('rigorail:language', 'ar')
+        localStorage.setItem('rigorail:theme', value)
+      }, theme)
+      await page.goto(path)
+      await expect(
+        page.getByRole('heading', { name: ready, level: 1 }),
+      ).toBeVisible()
+      await page.waitForLoadState('networkidle')
+      expect(await audit(page)).toEqual([])
+    })
+
+test.describe('375px', () => {
+  test.use({ viewport: { width: 375, height: 812 } })
+  for (const { path, ready } of screens.slice(0, 4))
+    test(`no automated accessibility violations at 375px: ${path}`, async ({
+      page,
+    }) => {
+      await page.goto(path)
+      await expect(
+        page.getByRole('heading', { name: ready, level: 1 }),
+      ).toBeVisible()
+      await page.waitForLoadState('networkidle')
+      expect(await audit(page)).toEqual([])
+    })
+})
+
+// Presenter mode is demo-only, so these run against the demo build only.
+test('no automated accessibility violations: presenter panel and mid-cycle', async ({
+  page,
+}) => {
+  await page.goto('/requests?presenter=1')
+  const panel = page.getByRole('complementary', { name: 'Presenter' })
+  await expect(panel).toBeVisible()
+  await page.waitForLoadState('networkidle')
+  expect(await audit(page)).toEqual([])
+
+  await panel.getByRole('tab', { name: 'Cycles' }).click()
+  await panel.getByRole('button', { name: 'Play' }).first().click()
+  const caption = page.locator('[data-presenter-caption]')
+  await expect(caption).toContainText('Step 1 of')
+  await expect(
+    page.getByRole('toolbar', { name: 'Cycle controls' }),
+  ).toBeVisible()
+  // The caption fades in at each step; contrast counts once it has settled.
+  await expect
+    .poll(() => audit(page), { timeout: 5000, intervals: [250] })
+    .toEqual([])
+})

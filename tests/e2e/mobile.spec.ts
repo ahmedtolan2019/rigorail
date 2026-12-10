@@ -166,3 +166,48 @@ test('every presenter cycle passes the self-check on a phone', async ({
   expect(results.length).toBeGreaterThan(0)
   expect(results.filter((result) => !result.ok)).toEqual([])
 })
+
+test('reduced motion: no screen slide, sheet slide or long animation', async ({
+  page,
+}) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' })
+  await page.goto('/requests')
+  // Watch for view transitions and for any animation or transition that runs
+  // longer than the reduced-motion cutoff.
+  await page.evaluate(() => {
+    const seen = ((window as { __motion?: string[] }).__motion = [] as string[])
+    const start = document.startViewTransition?.bind(document)
+    if (start)
+      document.startViewTransition = ((...args: [never]) => {
+        seen.push('view transition')
+        return start(...args)
+      }) as typeof document.startViewTransition
+    for (const type of ['animationstart', 'transitionrun'] as const)
+      document.addEventListener(
+        type,
+        (event) => {
+          const target = event.target as Element
+          for (const animation of target.getAnimations())
+            if (Number(animation.effect?.getTiming().duration) > 1)
+              seen.push(`${type} ${target.tagName}`)
+        },
+        true,
+      )
+  })
+
+  await page.locator('[data-guide="requests.card"]').first().click()
+  await expect(page.locator('[data-guide="shell.back"]')).toBeVisible()
+  await page.locator('[data-guide="shell.back"]').click()
+  await expect(page).toHaveURL(/\/requests$/)
+
+  const tabBar = page.locator('[data-slot="tab-bar"]')
+  await tabBar.getByRole('button', { name: 'More' }).click()
+  const more = page.getByRole('dialog', { name: 'More' })
+  await expect(more).toBeVisible()
+  await page.keyboard.press('Escape')
+  await expect(more).toBeHidden()
+
+  expect(
+    await page.evaluate(() => (window as { __motion?: string[] }).__motion),
+  ).toEqual([])
+})

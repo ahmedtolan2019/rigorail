@@ -36,24 +36,38 @@ export default function PresenterUi() {
 }
 
 /**
- * A modal app dialog hides every other <body> child from assistive technology
- * (aria-hidden). The presenter controls and their step announcements must stay
- * reachable while a cycle drives such a dialog, so the root opts back out.
+ * A modal app dialog hides the rest of the page from assistive technology
+ * (`aria-hidden` plus a `data-aria-hidden` marker, from Radix's hideOthers). The
+ * presenter controls and their step announcements must stay reachable while a
+ * cycle drives such a dialog, so anything hidden that way inside this root is
+ * revealed again. The presenter's own decorative `aria-hidden` stays untouched.
  */
 function useStayAnnounced(root: HTMLElement | null) {
   useEffect(() => {
     if (!root) return
-    const reveal = () => {
-      if (root.hasAttribute('aria-hidden')) root.removeAttribute('aria-hidden')
-      if (root.hasAttribute('inert')) root.removeAttribute('inert')
+    const reveal = (node: Element) => {
+      if (node.hasAttribute('data-aria-hidden'))
+        node.removeAttribute('aria-hidden')
+      if (node.hasAttribute('inert')) node.removeAttribute('inert')
     }
-    reveal()
-    const observer = new MutationObserver(reveal)
-    observer.observe(root, { attributeFilter: ['aria-hidden', 'inert'] })
+    const revealAll = () => {
+      reveal(root)
+      for (const node of root.querySelectorAll('[data-aria-hidden], [inert]'))
+        reveal(node)
+    }
+    revealAll()
+    const observer = new MutationObserver((records) => {
+      for (const record of records)
+        if (record.target instanceof Element) reveal(record.target)
+    })
+    observer.observe(root, {
+      subtree: true,
+      attributes: true,
+      attributeFilter: ['aria-hidden', 'inert'],
+    })
     return () => observer.disconnect()
   }, [root])
 }
-
 /** The app window is the source of truth; it answers the notes window's hello. */
 function useNotesSync() {
   const routes = useMatchedRoutes().join('\n')

@@ -94,3 +94,38 @@ test('a cycle plays in Arabic with a right-to-left caption and toolbar', async (
   await toolbar.getByRole('button', { name: 'إيقاف', exact: true }).click()
   await expect(toolbar).toBeHidden()
 })
+
+test('an app dialog opened mid-cycle keeps Escape and the step announcements', async ({
+  page,
+  isMobile,
+}) => {
+  test.skip(isMobile, 'Hardware keyboard shortcuts.')
+  await page.goto('/requests?presenter=1')
+  const panel = page.getByRole('complementary', { name: 'Presenter' })
+  await panel.getByRole('tab', { name: 'Cycles' }).click()
+  await panel.getByRole('button', { name: 'Play' }).first().click()
+  const toolbar = page.getByRole('toolbar', { name: 'Cycle controls' })
+  await expect(toolbar).toBeVisible()
+
+  await page.keyboard.press('Shift+?')
+  const help = page.getByRole('dialog', { name: 'Keyboard shortcuts' })
+  await expect(help).toBeVisible()
+  // The modal hides the app from assistive technology, not the presenter.
+  await expect(toolbar).toBeVisible()
+  // Role queries skip aria-hidden nodes, so these fail if the modal hid them.
+  for (const name of ['Next', 'Pause'])
+    await expect(toolbar.getByRole('button', { name })).toBeVisible()
+  await expect(toolbar.locator('[aria-live="polite"]')).toContainText(
+    'Step 1 of',
+  )
+  // Escape belongs to the app dialog; the cycle keeps running.
+  await page.keyboard.press('Escape')
+  await expect(help).toBeHidden()
+  await expect(toolbar).toBeVisible()
+
+  // Presenter clicks never dismiss an open app dialog.
+  await page.keyboard.press('Shift+?')
+  await expect(help).toBeVisible()
+  await toolbar.getByRole('button', { name: 'Pause' }).click()
+  await expect(help).toBeVisible()
+})

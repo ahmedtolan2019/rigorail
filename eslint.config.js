@@ -3,6 +3,20 @@ import globals from 'globals'
 import reactHooks from 'eslint-plugin-react-hooks'
 import reactRefresh from 'eslint-plugin-react-refresh'
 import tseslint from 'typescript-eslint'
+
+// Layout follows the reading direction, so Arabic mirrors without extra work:
+// `ms-*`/`pe-*`/`start-*`/`border-s`/`rounded-e-*`/`text-start`, never their
+// physical left/right forms. Applied to every string and template literal.
+const physical =
+  '/(^|\\s|:)-?((m[lr]|p[lr]|left|right|scroll-[mp][lr])-(?!to-|aligned|hand|side)[\\w\\[(.]|(border|rounded)-[lr](\\s|$|-)|rounded-[tb][lr](\\s|$|-)|(text|float|clear)-(left|right)(\\s|$))/'
+const logicalOnly = [
+  { selector: `Literal[value=${physical}]` },
+  { selector: `TemplateElement[value.raw=${physical}]` },
+].map((rule) => ({
+  ...rule,
+  message:
+    'Use logical Tailwind utilities (ms, me, ps, pe, start, end, border-s, rounded-e, text-start) so the layout mirrors in right-to-left languages.',
+}))
 export default tseslint.config(
   { ignores: ['dist', 'coverage', 'test-results', 'playwright-report'] },
   {
@@ -24,12 +38,18 @@ export default tseslint.config(
     files: ['src/shared/ui/**/*.tsx', 'src/shared/data-table/**/*.tsx'],
     rules: { 'react-refresh/only-export-components': 'off' },
   },
+  {
+    files: ['src/**/*.{ts,tsx}'],
+    rules: { 'no-restricted-syntax': ['error', ...logicalOnly] },
+  },
   // Product screens use DatePicker/DateRangePicker, never native date inputs (docs/architecture.md).
   {
     files: ['src/modules/**/*.tsx'],
     rules: {
+      // Repeats logicalOnly: a later block's options replace earlier ones.
       'no-restricted-syntax': [
         'error',
+        ...logicalOnly,
         {
           selector:
             "JSXAttribute[name.name='type'][value.value=/^(date|datetime-local)$/]",
