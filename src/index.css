@@ -275,6 +275,9 @@
     font-feature-settings: 'cv11', 'ss01';
   }
   html[lang='ar'] body {
+    /* Arabic glyphs read small at the Latin size: one step larger, as both
+       Arabic client demos chose independently. */
+    font-size: 15px;
     line-height: 1.8;
   }
   h1 {
