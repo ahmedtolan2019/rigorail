@@ -243,6 +243,7 @@ function FormContent({ record }: { record?: RequestRecord }) {
                 <FieldLabel htmlFor="request-title">{t('title')}</FieldLabel>
                 <Input
                   id="request-title"
+                  data-guide="requests.title"
                   readOnly={locked}
                   dir="auto"
                   autoComplete="off"
@@ -270,6 +271,7 @@ function FormContent({ record }: { record?: RequestRecord }) {
                       >
                         <SelectTrigger
                           id="request-category"
+                          data-guide="requests.category"
                           className="w-full"
                           onBlur={field.onBlur}
                         >
@@ -300,6 +302,7 @@ function FormContent({ record }: { record?: RequestRecord }) {
                     </InputGroupAddon>
                     <InputGroupInput
                       id="request-amount"
+                      data-guide="requests.amount"
                       readOnly={locked}
                       inputMode="decimal"
                       dir="ltr"
@@ -395,6 +398,7 @@ function FormContent({ record }: { record?: RequestRecord }) {
             </Button>
             <Button
               type="submit"
+              data-guide="requests.save"
               disabled={!editable || mutation.isPending || !limit.isSuccess}
             >
               {mutation.isPending && <Spinner data-icon="inline-start" />}

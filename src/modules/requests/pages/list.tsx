@@ -570,7 +570,7 @@ function ListContent() {
   )
   const newRequest = (
     <Button asChild>
-      <Link to="/requests/new" search={search}>
+      <Link to="/requests/new" search={search} data-guide="requests.new">
         <Plus data-icon="inline-start" />
         {t('newRequest')}
       </Link>
@@ -677,7 +677,12 @@ function ListContent() {
           }
         />
       </div>
-      <div id="requests-results" role="tabpanel" aria-label={t('navigation')}>
+      <div
+        id="requests-results"
+        role="tabpanel"
+        aria-label={t('navigation')}
+        data-guide="requests.results"
+      >
         {query.isError && !query.data ? (
           <Failure
             error={query.error}

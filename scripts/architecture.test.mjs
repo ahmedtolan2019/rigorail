@@ -209,3 +209,115 @@ test('Next.js-only imports from pasted registry blocks are rejected', () => {
   assert(issues.some((issue) => issue.includes('next/link is Next.js-only')))
   assert(issues.some((issue) => issue.includes('next-themes is Next.js-only')))
 })
+
+test('presenter notes are read only by app/presenter and import only shared code', () => {
+  assert.equal(
+    allowedImport('app/presenter/registry.ts', 'modules/requests/presenter.ts'),
+    true,
+  )
+  assert.equal(
+    allowedImport(
+      'modules/requests/pages/list.tsx',
+      'modules/requests/presenter.ts',
+    ),
+    false,
+  )
+  assert.equal(
+    allowedImport('modules/reports/page.tsx', 'modules/requests/presenter.ts'),
+    false,
+  )
+  assert.equal(
+    allowedImport('app/shell.tsx', 'modules/requests/presenter.ts'),
+    false,
+  )
+  assert.equal(
+    allowedImport('modules/requests/presenter.ts', 'shared/presenter/model.ts'),
+    true,
+  )
+  assert.equal(
+    allowedImport(
+      'modules/requests/presenter.ts',
+      'modules/requests/schema.ts',
+    ),
+    false,
+  )
+  assert.equal(
+    allowedImport('modules/requests/presenter.ts', 'modules/reports/public.ts'),
+    false,
+  )
+  assert.equal(
+    allowedImport(
+      'app/presenter/coverage.test.ts',
+      'modules/requests/presenter.ts',
+    ),
+    true,
+  )
+})
+test('shared presenter model is private to presenter code', () => {
+  assert.equal(
+    allowedImport(
+      'modules/requests/pages/list.tsx',
+      'shared/presenter/model.ts',
+    ),
+    false,
+  )
+  assert.equal(
+    allowedImport('shared/ui/button.tsx', 'shared/presenter/model.ts'),
+    false,
+  )
+  assert.equal(
+    allowedImport('app/presenter/panel.tsx', 'shared/presenter/model.ts'),
+    true,
+  )
+})
+test('app/presenter is reached only by guarded dynamic imports from the shell and bootstrap', () => {
+  assert.equal(
+    allowedImport('app/shell.tsx', 'app/presenter/host.tsx', { dynamic: true }),
+    true,
+  )
+  assert.equal(
+    allowedImport('app/bootstrap.tsx', 'app/presenter/notes-window.tsx', {
+      dynamic: true,
+    }),
+    true,
+  )
+  assert.equal(allowedImport('app/shell.tsx', 'app/presenter/host.tsx'), false)
+  assert.equal(
+    allowedImport('app/router.tsx', 'app/presenter/host.tsx', {
+      dynamic: true,
+    }),
+    false,
+  )
+  assert.equal(
+    allowedImport('modules/requests/pages/list.tsx', 'app/presenter/host.tsx', {
+      dynamic: true,
+    }),
+    false,
+  )
+  assert.equal(
+    allowedImport('app/presenter/panel.tsx', 'app/presenter/store.ts'),
+    true,
+  )
+})
+test('a static import of presenter code from a page fails the audit; a guarded dynamic one passes', () => {
+  const issues = audit({
+    'src/shared/presenter/model.ts': 'export const x = 1',
+    'src/modules/a/presenter.ts':
+      "import { x } from '@/shared/presenter/model'; export default x",
+    'src/modules/a/page.tsx':
+      "import notes from './presenter'; export default notes",
+    'src/app/presenter/host.tsx':
+      "import notes from '@/modules/a/presenter'; export default notes",
+    'src/app/shell.tsx':
+      "import host from './presenter/host'; export const lazyHost = () => import('./presenter/host'); export default host",
+  })
+  const ownership = issues.filter((issue) =>
+    issue.includes('violates module ownership'),
+  )
+  assert(ownership.some((issue) => issue.startsWith('modules/a/page.tsx')))
+  assert.equal(
+    ownership.filter((issue) => issue.startsWith('app/shell.tsx')).length,
+    1,
+  )
+  assert(!ownership.some((issue) => issue.startsWith('app/presenter/host.tsx')))
+})

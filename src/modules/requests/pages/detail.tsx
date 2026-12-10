@@ -123,7 +123,9 @@ function Detail() {
         <div className="min-w-0">
           <div className="flex flex-wrap items-center gap-3">
             <h1 dir="auto">{item.title}</h1>
-            <StatusBadge status={item.status} />
+            <span data-guide="requests.status" className="inline-flex">
+              <StatusBadge status={item.status} />
+            </span>
           </div>
           <p className="mt-1.5 flex flex-wrap items-center gap-x-2 text-sm text-muted-foreground">
             <span
@@ -180,6 +182,7 @@ function Detail() {
               onConfirm={() => mutation.mutate(next.action)}
             >
               <Button
+                data-guide="requests.next-action"
                 disabled={mutation.isPending || !next.allowed}
                 onClick={
                   next.action === 'approve'
@@ -277,7 +280,7 @@ function Detail() {
             </CardContent>
           </Card>
         </div>
-        <Card className="h-fit">
+        <Card className="h-fit" data-guide="requests.summary">
           <CardHeader>
             <CardTitle>{t('summary')}</CardTitle>
           </CardHeader>

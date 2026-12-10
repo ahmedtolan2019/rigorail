@@ -156,7 +156,7 @@ export function auditArchitecture(root) {
             `${name}: internal application imports must remain inside src`,
           )
         if (target?.startsWith(source + path.sep)) {
-          if (!allowedImport(name, rel(target)))
+          if (!allowedImport(name, rel(target), { dynamic }))
             issues.push(`${name} -> ${rel(target)} violates module ownership`)
           const clause = ts.isImportDeclaration(node)
             ? node.importClause

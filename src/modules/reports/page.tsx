@@ -293,7 +293,9 @@ function Dashboard() {
           )}
           aria-busy={query.isFetching}
         >
-          <Kpis report={report} />
+          <div data-guide="reports.kpis">
+            <Kpis report={report} />
+          </div>
           <div className="grid gap-3 md:grid-cols-3 lg:gap-4">
             <TrendChart
               report={report}

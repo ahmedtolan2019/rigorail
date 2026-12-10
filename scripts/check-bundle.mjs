@@ -16,6 +16,11 @@ function visit(key) {
 for (const [key, entry] of Object.entries(manifest))
   if (entry.isEntry) visit(key)
 assert(files.size, 'No application entry found in the build manifest')
+// Presenter code loads lazily in demo builds only; it must never be in the entry graph.
+assert(
+  ![...visited].some((key) => key.includes('/presenter')),
+  'The static entry graph includes presenter code; load it only through the guarded dynamic imports.',
+)
 let js = 0,
   css = 0
 for (const file of files) {

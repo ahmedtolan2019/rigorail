@@ -57,6 +57,14 @@ const CommandMenu = lazy(() =>
   loadCommandMenu().then((module) => ({ default: module.CommandMenu })),
 )
 
+// Presenter mode (docs/presenter.md) exists only in demo builds. Keep the condition
+// inline so API builds replace it statically and drop presenter code entirely.
+const PresenterHost =
+  import.meta.env.VITE_APP_MODE === 'demo' &&
+  import.meta.env.VITE_PRESENTER !== 'off'
+    ? lazy(() => import('./presenter/host'))
+    : null
+
 export function Shell() {
   const { i18n } = useTranslation()
   const preferences = usePreferences((state) => state.value)
@@ -128,6 +136,11 @@ export function Shell() {
         </Suspense>
       )}
       <ShortcutsDialog open={helpOpen} onOpenChange={setHelpOpen} />
+      {PresenterHost && (
+        <Suspense fallback={null}>
+          <PresenterHost />
+        </Suspense>
+      )}
       {/* At the top so a toast never covers a primary action or a sticky action bar. */}
       <Toaster dir={dir} position="top-center" />
     </DirectionProvider>

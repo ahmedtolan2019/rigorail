@@ -126,6 +126,7 @@ export function ConfirmAction({
         <AlertDialogFooter className="border-t bg-muted/40 px-6 py-3">
           <AlertDialogCancel>{t('cancel')}</AlertDialogCancel>
           <AlertDialogAction
+            data-guide="confirm-action.confirm"
             variant={tone === 'destructive' ? 'destructive' : 'default'}
             onClick={() => {
               setOpen(false)

@@ -1,5 +1,5 @@
 import { execFileSync } from 'node:child_process'
-import { mkdtempSync, readFileSync, rmSync } from 'node:fs'
+import { mkdtempSync, readdirSync, readFileSync, rmSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import path from 'node:path'
 import assert from 'node:assert/strict'
@@ -44,8 +44,21 @@ try {
         ),
         'API build includes demo transport data',
       )
+  // Presenter notes and the cycle player are demo-only (docs/presenter.md).
+  assert(
+    !Object.keys(manifest).some((key) => key.includes('/presenter')),
+    'API build includes presenter code',
+  )
+  for (const file of readdirSync(path.join(output, 'assets')))
+    if (file.endsWith('.js'))
+      assert(
+        !readFileSync(path.join(output, 'assets', file), 'utf8').includes(
+          'rigorail-presenter',
+        ),
+        `API build output ${file} contains presenter code`,
+      )
   console.log(
-    'API-mode build passed; no demo transport shipped. No backend requests were made.',
+    'API-mode build passed; no demo transport or presenter code shipped. No backend requests were made.',
   )
 } catch (error) {
   if (error.stderr) process.stderr.write(error.stderr)
