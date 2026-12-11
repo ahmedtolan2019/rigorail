@@ -1,5 +1,6 @@
 import type { ModuleDefinition } from '@/shared/routing/module'
 import { caseFileModule, caseFileRoutes } from '@/modules/ref-case-file/public'
+import { counterModule, counterRoutes } from '@/modules/ref-counter/public'
 
 /**
  * Deep reference modules (`src/modules/ref-*`): complete business flows kept as
@@ -10,5 +11,8 @@ import { caseFileModule, caseFileRoutes } from '@/modules/ref-case-file/public'
  * from `demo/reference/index.ts` behind the same flag. Nothing else may import
  * a `ref-*` module (check:architecture).
  */
-export const referenceModules: readonly ModuleDefinition[] = [caseFileModule]
-export const referenceRoutes = [...caseFileRoutes] as const
+export const referenceModules: readonly ModuleDefinition[] = [
+  caseFileModule,
+  counterModule,
+]
+export const referenceRoutes = [...caseFileRoutes, ...counterRoutes] as const
