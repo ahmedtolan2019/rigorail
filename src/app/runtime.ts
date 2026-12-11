@@ -3,7 +3,7 @@ import { parseEnvironment } from '@/shared/config/env'
 import { withRequestHeaders } from '@/shared/api/headers'
 import { appConfig } from './config'
 import { serverSentEvents } from '@/shared/realtime/events'
-import { permissionCatalog, referenceScreens } from './modules'
+import { permissionCatalog } from './modules'
 export { permissionCatalog }
 export async function createRuntime() {
   const env = parseEnvironment(import.meta.env)
@@ -11,10 +11,12 @@ export async function createRuntime() {
   if (import.meta.env.VITE_APP_MODE === 'demo') {
     const { createDemoTransport } = await import('./demo/transport')
     const { demoDomains } = await import('./demo/registry')
-    // Reference modules' demo backends exist only where the modules do.
-    const reference = referenceScreens
-      ? (await import('./demo/reference')).referenceDomains
-      : []
+    // Reference modules' demo backends exist only where the modules do; the inline
+    // condition lets builds without the flag drop them.
+    const reference =
+      import.meta.env.VITE_REFERENCE_SCREENS === 'true'
+        ? (await import('./demo/reference')).referenceDomains
+        : []
     // Browser storage, when the page may use it (blocked in some private modes).
     const storage = (get: () => Storage) => {
       try {

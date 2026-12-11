@@ -1,10 +1,13 @@
 import type { ModulePresenter } from '@/shared/presenter/model'
 import requestsPresenter from '@/modules/requests/presenter'
 import reportsPresenter from '@/modules/reports/presenter'
-import { referenceScreens } from '../modules'
 
 // The deep reference modules' notes exist only where the modules do (app/reference.ts).
-const reference = referenceScreens ? await import('./reference') : undefined
+// Keep the condition inline so builds replace it statically and drop the chunk.
+const reference =
+  import.meta.env.VITE_REFERENCE_SCREENS === 'true'
+    ? await import('./reference')
+    : undefined
 
 // Every module presenter, in the same order as app/modules.ts. Only presenter code
 // imports this file, and only demo builds load presenter code (docs/presenter.md).
