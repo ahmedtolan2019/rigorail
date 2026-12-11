@@ -36,7 +36,10 @@ export function StatStrip({
   className?: string
 }) {
   return (
-    <dl
+    // A group of stats: each plain stat is its own <dl>; a stat that is a link or
+    // button holds spans, since a <dl> may only contain dt/dd groups.
+    <div
+      role="group"
       aria-label={label}
       data-slot="stat-strip"
       className={cn(
@@ -47,6 +50,9 @@ export function StatStrip({
       {stats.map((stat) => {
         const Icon = stat.icon
         const tone = stat.tone ?? 'default'
+        const List = stat.action ? 'span' : 'dl'
+        const Term = stat.action ? 'span' : 'dt'
+        const Detail = stat.action ? 'span' : 'dd'
         const box =
           'flex min-w-0 items-start gap-3 rounded-xl border bg-card p-3 text-start sm:p-4'
         const content = (
@@ -62,11 +68,11 @@ export function StatStrip({
                 <Icon className="size-[1.125rem]" />
               </span>
             )}
-            <span className="grid min-w-0 gap-0.5">
-              <dt className="truncate text-xs font-medium text-muted-foreground">
+            <List className="grid min-w-0 gap-0.5">
+              <Term className="truncate text-xs font-medium text-muted-foreground">
                 {stat.label}
-              </dt>
-              <dd
+              </Term>
+              <Detail
                 className={cn(
                   // Wraps at the currency's space instead of hiding digits.
                   'text-lg leading-tight font-semibold tracking-tight tabular-nums [overflow-wrap:anywhere] sm:text-2xl',
@@ -75,13 +81,13 @@ export function StatStrip({
                 )}
               >
                 {stat.value}
-              </dd>
+              </Detail>
               {stat.hint && (
-                <dd className="truncate text-xs text-muted-foreground">
+                <Detail className="truncate text-xs text-muted-foreground">
                   {stat.hint}
-                </dd>
+                </Detail>
               )}
-            </span>
+            </List>
           </>
         )
         return (
@@ -100,6 +106,6 @@ export function StatStrip({
           </div>
         )
       })}
-    </dl>
+    </div>
   )
 }

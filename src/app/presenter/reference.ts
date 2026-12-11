@@ -1,5 +1,8 @@
 import type { ModulePresenter } from '@/shared/presenter/model'
+import caseFilePresenter from '@/modules/ref-case-file/presenter'
 
 // Presenter notes of the deep reference modules (app/reference.ts), loaded by
 // registry.ts only when VITE_REFERENCE_SCREENS=true.
-export const referencePresenters: readonly ModulePresenter[] = []
+export const referencePresenters: readonly ModulePresenter[] = [
+  caseFilePresenter,
+]

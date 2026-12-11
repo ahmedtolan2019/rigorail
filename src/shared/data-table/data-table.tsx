@@ -485,7 +485,10 @@ function CardList<TData>({
   })
   const { t } = useTranslation()
   const items = virtual ? virtualizer.getVirtualItems() : []
-  const selectable = Boolean(table.getColumn('select'))
+  // getColumn logs an error for a missing id; tables without selection are normal.
+  const selectable = table
+    .getAllLeafColumns()
+    .some((column) => column.id === 'select')
   const card =
     'rounded-xl border bg-card text-card-foreground shadow-xs transition-colors'
   return (
