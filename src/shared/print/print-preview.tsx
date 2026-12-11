@@ -1,7 +1,12 @@
 import { useEffect, useState, type ReactNode } from 'react'
 import { createPortal } from 'react-dom'
 import { useTranslation } from 'react-i18next'
-import { Printer, RectangleHorizontal, RectangleVertical } from 'lucide-react'
+import {
+  Printer,
+  ReceiptText,
+  RectangleHorizontal,
+  RectangleVertical,
+} from 'lucide-react'
 import { cn } from '@/shared/lib/utils'
 import { Button } from '@/shared/ui/button'
 import {
@@ -12,31 +17,44 @@ import {
 } from '@/shared/ui/dialog'
 import { ToggleGroup, ToggleGroupItem } from '@/shared/ui/toggle-group'
 
-export type PrintOrientation = 'portrait' | 'landscape'
+/** A4 portrait or landscape, or an 80 mm thermal receipt roll. */
+export type PrintOrientation = 'portrait' | 'landscape' | 'receipt'
 
 /**
  * Full-screen print preview. Shows the document on A4 paper in the chosen
  * orientation; "Print" opens the browser dialog, where "Save as PDF" produces a
  * searchable PDF with correct Arabic shaping. While open, printing outputs only
  * this document (see the print rules in `src/index.css`), so the page behind it
- * never leaks onto paper.
+ * never leaks onto paper. A `receipt` document (`ReceiptDocument`) previews on an
+ * 80 mm roll whose height follows the content, with A4 portrait as the
+ * alternative for shops without a receipt printer.
  */
 export function PrintPreview({
   open,
   onOpenChange,
   title,
   orientation: initial = 'portrait',
+  actions,
   children,
 }: {
   open: boolean
   onOpenChange: (open: boolean) => void
   title: string
   orientation?: PrintOrientation
-  /** A `PrintDocument`. */
+  /** Buttons beside Print, for example "New sale" after a receipt. */
+  actions?: ReactNode
+  /** A `PrintDocument` or `ReceiptDocument`. */
   children: ReactNode
 }) {
   const { t, i18n } = useTranslation()
   const [orientation, setOrientation] = useState(initial)
+  const papers: PrintOrientation[] =
+    initial === 'receipt' ? ['receipt', 'portrait'] : ['portrait', 'landscape']
+  const icons = {
+    portrait: RectangleVertical,
+    landscape: RectangleHorizontal,
+    receipt: ReceiptText,
+  }
   // Reset to the caller's default each time the preview opens.
   const [wasOpen, setWasOpen] = useState(open)
   if (open !== wasOpen) {
@@ -78,18 +96,24 @@ export function PrintPreview({
               }
               aria-label={t('orientation')}
             >
-              <ToggleGroupItem value="portrait" aria-label={t('portrait')}>
-                <RectangleVertical />
-                <span className="hidden sm:inline">{t('portrait')}</span>
-              </ToggleGroupItem>
-              <ToggleGroupItem value="landscape" aria-label={t('landscape')}>
-                <RectangleHorizontal />
-                <span className="hidden sm:inline">{t('landscape')}</span>
-              </ToggleGroupItem>
+              {papers.map((paper) => {
+                const Icon = icons[paper]
+                return (
+                  <ToggleGroupItem
+                    key={paper}
+                    value={paper}
+                    aria-label={t(paper)}
+                  >
+                    <Icon />
+                    <span className="hidden sm:inline">{t(paper)}</span>
+                  </ToggleGroupItem>
+                )
+              })}
             </ToggleGroup>
             <Button variant="outline" onClick={() => onOpenChange(false)}>
               {t('close')}
             </Button>
+            {actions}
             <Button onClick={() => window.print()}>
               <Printer data-icon="inline-start" />
               {t('printOrSave')}
@@ -103,7 +127,9 @@ export function PrintPreview({
                 'mx-auto rounded-sm shadow-lg ring-1 ring-black/5',
                 orientation === 'portrait'
                   ? 'w-[210mm] min-h-[297mm] px-[12mm] py-[14mm]'
-                  : 'w-[297mm] min-h-[210mm] px-[12mm] py-[12mm]',
+                  : orientation === 'landscape'
+                    ? 'w-[297mm] min-h-[210mm] px-[12mm] py-[12mm]'
+                    : 'w-[80mm] px-[4mm] py-[5mm]',
               )}
             >
               {children}

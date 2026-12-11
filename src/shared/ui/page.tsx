@@ -1,7 +1,8 @@
-import type { ReactNode } from 'react'
+import type { ComponentProps, ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useDocumentTitle } from '@/shared/hooks/use-document-title'
 import { useScreen } from '@/shared/routing/screen'
+import { cn } from '@/shared/lib/utils'
 import { Skeleton } from './skeleton'
 
 // Application page primitives shared by modules. Registry components stay in their own files.
@@ -54,6 +55,60 @@ export function PageHeader({
         </div>
       )}
     </div>
+  )
+}
+
+/**
+ * A titled block of a page (a record's facts, its history, a form section): a
+ * card with a header row for the title, an optional one-line description and one
+ * trailing action. On phones it runs edge to edge with square corners, like a
+ * grouped list, so content gets the full width. Pass `flush` when the content
+ * (a table or list) draws its own padding.
+ */
+export function Section({
+  title,
+  description,
+  action,
+  flush = false,
+  className,
+  children,
+  ...props
+}: {
+  title: ReactNode
+  description?: ReactNode
+  action?: ReactNode
+  flush?: boolean
+  className?: string
+  children: ReactNode
+} & Omit<ComponentProps<'section'>, 'title'>) {
+  return (
+    <section
+      data-slot="section"
+      className={cn(
+        'min-w-0 border-y bg-card text-card-foreground max-md:-mx-(--page-space) md:rounded-xl md:border md:shadow-xs',
+        className,
+      )}
+      {...props}
+    >
+      <header className="flex min-h-14 items-center justify-between gap-3 px-4 py-3 sm:px-5">
+        <div className="grid min-w-0 gap-0.5">
+          <h2 className="truncate text-base leading-snug font-semibold">
+            {title}
+          </h2>
+          {description && (
+            <p className="text-sm text-muted-foreground">{description}</p>
+          )}
+        </div>
+        {action && (
+          <div data-print="hide" className="flex shrink-0 items-center gap-2">
+            {action}
+          </div>
+        )}
+      </header>
+      <div className={cn(!flush && 'px-4 pb-4 sm:px-5 sm:pb-5')}>
+        {children}
+      </div>
+    </section>
   )
 }
 

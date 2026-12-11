@@ -75,7 +75,7 @@ shows where each fits.
 
 | Purpose | Source | Exports |
 | --- | --- | --- |
-| Page layout and skeletons | [source](../src/shared/ui/page.tsx) | PageHeader, PageSkeleton, DetailSkeleton, backLinkClass, mutedTextClass |
+| Page layout and skeletons | [source](../src/shared/ui/page.tsx) | PageHeader, Section, PageSkeleton, DetailSkeleton, backLinkClass, mutedTextClass |
 | Failure, not found and route errors | [source](../src/shared/ui/route-feedback.tsx) | Failure, RouteError, NotFound |
 | State illustrations | [source](../src/shared/ui/illustration.tsx) | illustrationNames, Illustration |
 | Confirm consequential actions | [source](../src/shared/ui/confirm-action.tsx) | ConfirmAction |
@@ -90,6 +90,14 @@ shows where each fits.
 | Picker with server search | [source](../src/shared/ui/remote-combobox.tsx) | RemoteCombobox |
 | One-line row with edge fades | [source](../src/shared/ui/scroll-fade.tsx) | ScrollFade |
 | Spreadsheet-style line entry | [source](../src/shared/ui/grid-editor.tsx) | GridEditor |
+| Record lifecycle and wizard steps | [source](../src/shared/ui/stepper.tsx) | Stepper |
+| Record history: who did what, when | [source](../src/shared/ui/timeline.tsx) | Timeline |
+| Status with a dot and wording | [source](../src/shared/ui/status-badge.tsx) | StatusBadge |
+| Headline figures above a list | [source](../src/shared/ui/stat-strip.tsx) | StatStrip |
+| Label and value facts | [source](../src/shared/ui/description-list.tsx) | DescriptionList |
+| Amount field with Arabic digits | [source](../src/shared/ui/money-input.tsx) | MoneyInput |
+| "Did you take the money?" confirmation | [source](../src/shared/ui/amount-confirm.tsx) | AmountConfirm |
+| Typed amounts to minor units | [source](../src/shared/lib/money.ts) | parseMoney, moneyText |
 | Permission and capability gates | [source](../src/shared/auth/access.tsx) | AccessBoundary |
 | Server data table | [source](../src/shared/data-table/data-table.tsx) | DataTable, selectionColumn |
 | Sortable, pinnable column header | [source](../src/shared/data-table/column-header.tsx) | DataTableColumnHeader |
@@ -103,6 +111,7 @@ shows where each fits.
 | Report export and print actions | [source](../src/shared/print/report-actions.tsx) | ReportActions |
 | Print preview | [source](../src/shared/print/print-preview.tsx) | PrintPreview |
 | Printable document blocks | [source](../src/shared/print/print-document.tsx) | PrintDocument, PrintSection, PrintFields, PrintSignatures, PrintTable |
+| 80 mm till receipt | [source](../src/shared/print/receipt-document.tsx) | ReceiptDocument |
 | Financial statement table | [source](../src/shared/finance/statement.tsx) | FinancialStatement, CompositionBar |
 | Statement rows and accounting figures | [source](../src/shared/finance/model.ts) | accounting, statementSheet |
 | File uploads with progress | [source](../src/shared/uploads/file-upload.tsx) | FileUpload |

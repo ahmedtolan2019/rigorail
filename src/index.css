@@ -482,6 +482,9 @@
   [data-print-root][data-orientation='landscape'] {
     page: landscape;
   }
+  [data-print-root][data-orientation='receipt'] {
+    page: receipt;
+  }
   /* Column headers repeat on every page; totals print once, at the end. */
   [data-print-root] thead {
     display: table-header-group;
@@ -500,6 +503,11 @@
       font-size: 8pt;
       color: #4b5563;
     }
+  }
+  /* Thermal receipt printers: an 80 mm roll whose height follows the content. */
+  @page receipt {
+    size: 80mm auto;
+    margin: 3mm 4mm;
   }
   @page landscape {
     size: A4 landscape;
