@@ -35,7 +35,7 @@ product: define its first domain, agree the API, then build with the tools below
 ## Client demos and presenter mode
 
 Branch `feat/presenter-mode`: upgrade phases 0-11 done (Run A: 0-5, Run B: 6-8,
-Run C: 9-11).
+Run C: 9-11); phase 12 (Run D, deep reference modules) partly done, see below.
 
 - Presenter mode in demo builds (`docs/presenter.md`): `Alt+Shift+P` or
   `?presenter=1`; panel with screen notes, cycles and a map; cycle player with
@@ -71,19 +71,72 @@ Run C: 9-11).
   role switch from `demoPersonas`; the shell shows the real workspace name; app
   name only in `appConfig` (Vite fills `index.html` and the manifest); reference
   screens listed only on `npm run dev:reference`.
+- Navigation keeps the previous capabilities while a persona, plan or flag switch
+  reloads them, so the tab bar and sidebar never blink empty (Run D fix).
 - UX defaults (phase 11): Arabic base text 15px; `check:perf` judges the median
   of five samples.
 
 API-mode bundle growth from phases 1-4 is under 1 KiB JS (189.60 -> 189.69 KiB
 gzip entry). Gaps: the tokens export is not built; the notes window is desktop
 only; back pressed twice while the leave question is open leaves the screen
-(TanStack blockers resolve one pop at a time). Next: phase 12 (Run D).
+(fixed in Run D: the guard refuses at once and replays on Discard).
+
+## Run D: deep reference modules (phase 12)
+
+Brief: deep, client-wow reference flows for agents, never mandatory. Infra:
+`src/app/reference.ts` (modules), `app/presenter/reference.ts` (notes),
+`app/demo/reference/index.ts` (demo backends), all behind
+`VITE_REFERENCE_SCREENS` (`npm run dev:reference`); ref modules sit in a
+`reference` navigation section. `check:architecture` lets only those files reach
+`modules/ref-*`; `check:production` and `check:bundle` assert API and client demo
+builds exclude them (keep the flag condition inline, never imported). Demo domains
+grant persona actions (`grants` in `kit/domain.ts`). Vitest runs with the flag on;
+Playwright starts a second, reference server on 4174 (`tests/e2e/reference.ts`).
+Shared flow kit: `Stepper`, `Timeline`, `StatusBadge`, `StatStrip`,
+`DescriptionList`, `MoneyInput`, `AmountConfirm`, `Section` (page.tsx),
+`shared/lib/money`, `ReceiptDocument` and an 80 mm receipt paper in `PrintPreview`.
+
+Done and merged (notes, one cycle each, axe en/ar at 1280 and 375, rules tests,
+200+ seeded records): `ref-case-file` (`/ref/case-files`: list, file with an
+always-open cover and sections, five-step visit wizard), `ref-counter`
+(`/ref/counter`: sale, payment with the cash check, receipt, sales history, sale
+with returns), `ref-procurement` (`/ref/procurement`: my work, multi-line
+requisition, document with approval chain across personas, quotes, order, print,
+receipts). `tests/e2e/reference-modules.spec.ts` audits them and runs every cycle.
+
+### Run D: next steps
+
+1. `ref-schedule` is complete on branch `worktree-agent-a842e19aab29a4cbc`
+   (commit c675dc0, unmerged): month, day by bay, arrival board, booking detail.
+   It was reverted because the month grid fails axe `label-content-name-mismatch`
+   (day buttons' aria-label must start with the visible day number). Fix that,
+   cherry-pick it (registration lines in the three reference files conflict; keep
+   `stat-strip.tsx` from main, the branch has an older fix), add `/ref/schedule`
+   to `reference-modules.spec.ts`.
+2. Build `ref-receivables` (payment plan, collect installment with
+   `AmountConfirm` and a receipt, overdue, statement).
+3. Tooling and docs not done yet: `scripts/context.mjs` for ref-* (contract,
+   Lessons, copy-from-here map; references listed separately in help);
+   `catalog.mjs --check` that every ref-* is in `docs/pattern-coverage.md` and
+   back; a "Deep references" table at the top of "Find a pattern by need" linking
+   each shallow composition to its reference; one AGENTS.md paragraph
+   (references optional, read at most one per task, adapt, never import);
+   `docs/composition-authoring.md`; `module:remove` for modules registered in
+   `app/reference.ts`; fix the PRD wording: the 60 compositions were rejected for
+   low quality, not quantity; new additions must meet the visual bar and review.
+4. Breadth pass after depth: upgrade thin compositions and add new ones at
+   reference quality (do not restore the old 60).
+
+Known issues: counter "Today" figures and the schedule board depend on the hour
+(seeds run up to the current hour); case-file previews are type tiles, not
+thumbnails; the case-file demo computes "today" in the browser zone; StatStrip
+tiles with `action` render spans, not a `dl`.
 
 ## Verified
 
-On 2026-12-11, after Run C: `npm run check`, the full Chromium desktop and mobile
-browser suite (`npm run test:e2e`, 355 passed) and `npm run check:perf` (medians of
-five samples). WebKit passed the core flows
+On 2026-12-11, after Run D: `npm run check` and the full Chromium desktop and
+mobile browser suite (`npm run test:e2e`, both servers: 374 passed, 28 skipped). Run C's `check:perf`
+(medians of five samples) was not rerun. WebKit passed the core flows
 locally earlier. Firefox could not launch on the macOS development machine
 (Playwright profile error), so it is verified only in CI on Linux.
 
