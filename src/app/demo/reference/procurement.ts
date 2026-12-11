@@ -20,6 +20,10 @@ import {
   type Status,
   type Unit,
 } from '@/modules/ref-procurement/schema'
+// The contract the handlers answer with; the node test validates responses with it
+// (tests may not read module internals directly).
+export { listSchema, requisitionSchema } from '@/modules/ref-procurement/schema'
+export type { Requisition } from '@/modules/ref-procurement/schema'
 import { addDays, calendarDay } from '@/shared/lib/day'
 import type { DemoDomainFactory } from '../kit/domain'
 import { fail, forbidden, json, notFound, readBody } from '../kit/http'

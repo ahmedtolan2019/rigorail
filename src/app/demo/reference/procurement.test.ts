@@ -1,15 +1,16 @@
 // @vitest-environment node
 import { describe, expect, test } from 'vitest'
 import type { Session } from '@/shared/auth/model'
-import {
-  listSchema,
-  requisitionSchema,
-  type Requisition,
-} from '@/modules/ref-procurement/schema'
 import { createClock } from '../kit/clock'
 import type { DemoAllowed } from '../kit/domain'
 import { memoryStore } from '../kit/storage'
-import { procurementDomain, seedProcurement } from './procurement'
+import {
+  listSchema,
+  procurementDomain,
+  requisitionSchema,
+  seedProcurement,
+  type Requisition,
+} from './procurement'
 
 const PINNED = Date.UTC(2026, 0, 15, 9)
 const actor: Session = {
