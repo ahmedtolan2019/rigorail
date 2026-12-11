@@ -28,7 +28,10 @@ export function DescriptionList({
       {items.map((item) => (
         <div
           key={item.label}
-          className={cn('grid min-w-0 gap-1', item.wide && 'sm:col-span-full')}
+          className={cn(
+            'grid min-w-0 content-start gap-1',
+            item.wide && 'sm:col-span-full',
+          )}
         >
           <dt className="text-xs font-medium text-muted-foreground">
             {item.label}

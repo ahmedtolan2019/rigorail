@@ -5,6 +5,7 @@ import {
   procurementModule,
   procurementRoutes,
 } from '@/modules/ref-procurement/public'
+import { scheduleModule, scheduleRoutes } from '@/modules/ref-schedule/public'
 
 /**
  * Deep reference modules (`src/modules/ref-*`): complete business flows kept as
@@ -19,9 +20,11 @@ export const referenceModules: readonly ModuleDefinition[] = [
   caseFileModule,
   counterModule,
   procurementModule,
+  scheduleModule,
 ]
 export const referenceRoutes = [
   ...caseFileRoutes,
   ...counterRoutes,
   ...procurementRoutes,
+  ...scheduleRoutes,
 ] as const

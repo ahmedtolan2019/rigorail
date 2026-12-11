@@ -2,6 +2,7 @@ import type { DemoDomainFactory } from '../kit/domain'
 import { createCaseFiles } from './case-files'
 import { createCounter } from './counter'
 import { procurementDomain } from './procurement'
+import { createScheduleDomain } from './schedule'
 
 /**
  * Demo backends of the deep reference modules (app/reference.ts). `app/runtime.ts`
@@ -12,4 +13,5 @@ export const referenceDomains: readonly DemoDomainFactory[] = [
   createCaseFiles,
   createCounter,
   procurementDomain,
+  createScheduleDomain,
 ]
