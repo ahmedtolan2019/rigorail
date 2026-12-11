@@ -381,6 +381,31 @@ test('search text follows browser back and forward navigation', async ({
   await expect(search).toHaveValue('Team')
 })
 
+test('back pressed again while the leave question is open keeps the draft', async ({
+  page,
+}) => {
+  await page.goto('/requests')
+  await page.getByRole('link', { name: 'New request' }).first().click()
+  await expect(page).toHaveURL(/\/requests\/new$/)
+  const title = page.getByLabel('Request', { exact: true })
+  await title.fill('Unsaved draft')
+  const leave = page.getByRole('alertdialog', {
+    name: 'Discard unsaved changes?',
+  })
+  await page.goBack()
+  await expect(leave).toBeVisible()
+  // The address is put back at once, so a second back cannot leave the form:
+  // it dismisses the question, as back does on a native app.
+  await expect(page).toHaveURL(/\/requests\/new$/)
+  await page.goBack()
+  await expect(leave).toBeHidden()
+  await expect(page).toHaveURL(/\/requests\/new$/)
+  await expect(title).toHaveValue('Unsaved draft')
+  await page.goBack()
+  await leave.getByRole('button', { name: 'Discard changes' }).click()
+  await expect(page).toHaveURL(/\/requests$/)
+})
+
 test('table filters, sorting, page size and cross-page bulk approval', async ({
   page,
 }) => {
