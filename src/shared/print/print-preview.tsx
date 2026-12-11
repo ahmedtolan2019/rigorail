@@ -119,7 +119,13 @@ export function PrintPreview({
               {t('printOrSave')}
             </Button>
           </div>
-          <div className="min-h-0 flex-1 overflow-auto bg-muted/70 p-4 sm:p-8">
+          {/* Focusable so keyboard users can scroll paper wider than a phone. */}
+          <div
+            role="region"
+            aria-label={title}
+            tabIndex={0}
+            className="min-h-0 flex-1 overflow-auto bg-muted/70 p-4 outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50 focus-visible:ring-inset sm:p-8"
+          >
             <div
               data-paper
               dir={i18n.dir()}

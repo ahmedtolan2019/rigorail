@@ -1,6 +1,10 @@
 import type { ModuleDefinition } from '@/shared/routing/module'
 import { caseFileModule, caseFileRoutes } from '@/modules/ref-case-file/public'
 import { counterModule, counterRoutes } from '@/modules/ref-counter/public'
+import {
+  procurementModule,
+  procurementRoutes,
+} from '@/modules/ref-procurement/public'
 
 /**
  * Deep reference modules (`src/modules/ref-*`): complete business flows kept as
@@ -14,5 +18,10 @@ import { counterModule, counterRoutes } from '@/modules/ref-counter/public'
 export const referenceModules: readonly ModuleDefinition[] = [
   caseFileModule,
   counterModule,
+  procurementModule,
 ]
-export const referenceRoutes = [...caseFileRoutes, ...counterRoutes] as const
+export const referenceRoutes = [
+  ...caseFileRoutes,
+  ...counterRoutes,
+  ...procurementRoutes,
+] as const
