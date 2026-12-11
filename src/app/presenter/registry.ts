@@ -1,6 +1,10 @@
 import type { ModulePresenter } from '@/shared/presenter/model'
 import requestsPresenter from '@/modules/requests/presenter'
 import reportsPresenter from '@/modules/reports/presenter'
+import { referenceScreens } from '../modules'
+
+// The deep reference modules' notes exist only where the modules do (app/reference.ts).
+const reference = referenceScreens ? await import('./reference') : undefined
 
 // Every module presenter, in the same order as app/modules.ts. Only presenter code
 // imports this file, and only demo builds load presenter code (docs/presenter.md).
@@ -8,6 +12,7 @@ import reportsPresenter from '@/modules/reports/presenter'
 export const presenters: readonly ModulePresenter[] = [
   requestsPresenter,
   reportsPresenter,
+  ...(reference?.referencePresenters ?? []),
 ]
 
 /** Routed screens deliberately without a note; the coverage test accepts these. */

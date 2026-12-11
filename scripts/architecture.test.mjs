@@ -433,3 +433,79 @@ test('a module .ts file must be classified as portable or web-only', () => {
     [],
   )
 })
+
+test('deep reference modules are reached only through their registration, presenter and demo backend', () => {
+  const page = 'modules/ref-counter/pages/sale.tsx'
+  assert.equal(
+    allowedImport(
+      'modules/requests/pages/list.tsx',
+      'modules/ref-counter/public.ts',
+    ),
+    false,
+  )
+  assert.equal(
+    allowedImport(
+      'modules/ref-schedule/pages/day.tsx',
+      'modules/ref-counter/public.ts',
+    ),
+    false,
+  )
+  assert.equal(
+    allowedImport('app/modules.ts', 'modules/ref-counter/public.ts'),
+    false,
+  )
+  assert.equal(
+    allowedImport('app/shell.tsx', 'modules/ref-counter/public.ts'),
+    false,
+  )
+  assert.equal(
+    allowedImport('app/reference.ts', 'modules/ref-counter/public.ts'),
+    true,
+  )
+  assert.equal(
+    allowedImport(
+      'app/presenter/reference.ts',
+      'modules/ref-counter/presenter.ts',
+    ),
+    true,
+  )
+  assert.equal(
+    allowedImport(
+      'app/demo/reference/counter.ts',
+      'modules/ref-counter/schema.ts',
+    ),
+    true,
+  )
+  assert.equal(
+    allowedImport(
+      'app/demo/reference/counter.ts',
+      'modules/ref-counter/rules.ts',
+    ),
+    false,
+  )
+  assert.equal(allowedImport(page, 'modules/ref-counter/rules.ts'), true)
+  assert.equal(allowedImport(page, 'shared/ui/button.tsx'), true)
+  // The registration files load only behind the flag, from one place each.
+  assert.equal(
+    allowedImport('app/modules.ts', 'app/reference.ts', { dynamic: true }),
+    true,
+  )
+  assert.equal(allowedImport('app/router.tsx', 'app/reference.ts'), false)
+  assert.equal(
+    allowedImport('app/runtime.ts', 'app/demo/reference/index.ts', {
+      dynamic: true,
+    }),
+    true,
+  )
+  assert.equal(
+    allowedImport('app/demo/transport.ts', 'app/demo/reference/index.ts'),
+    false,
+  )
+  assert.equal(
+    allowedImport(
+      'app/demo/reference/index.ts',
+      'app/demo/reference/counter.ts',
+    ),
+    true,
+  )
+})

@@ -21,6 +21,14 @@ assert(
   ![...visited].some((key) => key.includes('/presenter')),
   'The static entry graph includes presenter code; load it only through the guarded dynamic imports.',
 )
+// The client demo build (build:demo without VITE_REFERENCE_SCREENS) never carries
+// the deep reference modules, so a demo link can never open one.
+assert(
+  !Object.keys(manifest).some(
+    (key) => key.includes('/modules/ref-') || key.includes('/demo/reference/'),
+  ),
+  'The demo build includes a deep reference module; it belongs to the reference server only.',
+)
 let js = 0,
   css = 0
 for (const file of files) {

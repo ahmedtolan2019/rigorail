@@ -3,13 +3,18 @@ import { parseEnvironment } from '@/shared/config/env'
 import { withRequestHeaders } from '@/shared/api/headers'
 import { appConfig } from './config'
 import { serverSentEvents } from '@/shared/realtime/events'
-import { permissionCatalog } from './modules'
+import { permissionCatalog, referenceScreens } from './modules'
 export { permissionCatalog }
 export async function createRuntime() {
   const env = parseEnvironment(import.meta.env)
   // Keep this condition statically replaceable so API builds omit the demo module.
   if (import.meta.env.VITE_APP_MODE === 'demo') {
     const { createDemoTransport } = await import('./demo/transport')
+    const { demoDomains } = await import('./demo/registry')
+    // Reference modules' demo backends exist only where the modules do.
+    const reference = referenceScreens
+      ? (await import('./demo/reference')).referenceDomains
+      : []
     // Browser storage, when the page may use it (blocked in some private modes).
     const storage = (get: () => Storage) => {
       try {
@@ -24,6 +29,7 @@ export async function createRuntime() {
         session: storage(() => sessionStorage),
       },
       appId: appConfig.id,
+      domains: [...demoDomains, ...reference],
       // Simulated teammates stay quiet under browser automation.
       simulateActivity: !navigator.webdriver,
     })

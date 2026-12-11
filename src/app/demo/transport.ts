@@ -388,6 +388,10 @@ export function createDemoTransport(
               'reports.read',
             ]
           : catalog.map((item) => item.action)
+    // Domains grant their own actions to the other personas (kit/domain.ts).
+    if (persona !== 'manager')
+      for (const domain of domains)
+        actions.push(...(domain.grants?.[persona] ?? []))
     return {
       user: { id: 'sam', ...identity.user },
       workspace: {

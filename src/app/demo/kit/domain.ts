@@ -19,6 +19,11 @@ export interface DemoDomain {
   ): Promise<Response | undefined> | Response | undefined
   /** Puts the domain's data back to its seed (presenter and demo reset). */
   reset(): void
+  /**
+   * Actions each demo persona holds in this domain, by persona id (`editor`,
+   * `viewer`). The manager persona holds every action of the catalog already.
+   */
+  grants?: Readonly<Record<string, readonly string[]>>
 }
 
 /** What the transport gives each domain: storage, time and live updates. */

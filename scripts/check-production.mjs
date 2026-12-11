@@ -44,6 +44,14 @@ try {
         ),
         'API build includes demo transport data',
       )
+  // Deep reference modules exist only on the reference server (app/reference.ts).
+  assert(
+    !Object.keys(manifest).some(
+      (key) =>
+        key.includes('/modules/ref-') || key.includes('/demo/reference/'),
+    ),
+    'API build includes a deep reference module',
+  )
   // Presenter notes and the cycle player are demo-only (docs/presenter.md).
   assert(
     !Object.keys(manifest).some((key) => key.includes('/presenter')),

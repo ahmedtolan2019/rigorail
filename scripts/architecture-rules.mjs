@@ -95,7 +95,28 @@ function allowedPresenterImport(from, to, dynamic) {
     return false
   return true
 }
+// Deep reference modules (docs/pattern-coverage.md, "Deep references") are examples,
+// never dependencies: only their registration (app/reference.ts), presenter code
+// and their own demo backend reach them, and app/reference.ts, the reference demo
+// backends and their presenter list are loaded only behind VITE_REFERENCE_SCREENS.
+const referenceModule = (file) => /^modules\/(ref-[^/]+)\//.exec(file)?.[1]
+const isReferenceDemo = (file) => file.startsWith('app/demo/reference/')
+function allowedReferenceImport(from, to) {
+  if (isTest(from)) return true
+  const target = referenceModule(to)
+  if (target && referenceModule(from) !== target)
+    return (
+      from === 'app/reference.ts' ||
+      isAppPresenter(from) ||
+      (isReferenceDemo(from) && isModuleSchema(to))
+    )
+  if (to === 'app/reference.ts') return from === 'app/modules.ts'
+  if (isReferenceDemo(to))
+    return from === 'app/runtime.ts' || isReferenceDemo(from)
+  return true
+}
 export function allowedImport(from, to, { dynamic = false } = {}) {
+  if (!allowedReferenceImport(from, to)) return false
   if (
     from === 'main.tsx' &&
     to !== 'index.css' &&
