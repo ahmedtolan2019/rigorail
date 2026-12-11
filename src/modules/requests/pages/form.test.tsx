@@ -10,7 +10,8 @@ vi.mock('@tanstack/react-router', () => ({
   useParams: () => ({ requestId: 'record-1' }),
   useNavigate: () => vi.fn(),
   getRouteApi: () => ({ useSearch: () => ({}) }),
-  useBlocker: () => ({ status: 'idle' }),
+  // The leave guard registers a history blocker (shared/ui/unsaved-changes.tsx).
+  useRouter: () => ({ history: { block: () => () => undefined } }),
   Link: ({ children }: { children: ReactNode }) => <a>{children}</a>,
 }))
 vi.mock('@/shared/auth/access', () => ({
