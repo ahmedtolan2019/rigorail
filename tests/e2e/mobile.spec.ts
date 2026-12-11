@@ -246,3 +246,33 @@ test('reduced motion: no screen slide, sheet slide or long animation', async ({
     await page.evaluate(() => (window as { __motion?: string[] }).__motion),
   ).toEqual([])
 })
+
+test('the tab bar keeps its tabs while a persona or plan switch reloads the session', async ({
+  page,
+}) => {
+  await page.goto('/access')
+  const tabBar = page.locator('[data-slot="tab-bar"]')
+  await expect(tabBar.getByRole('link').first()).toBeVisible()
+  // Record every moment the tab bar has no tabs (or is gone) from here on.
+  await page.evaluate(() => {
+    const state = window as { __emptyTabs?: number }
+    state.__emptyTabs = 0
+    new MutationObserver(() => {
+      if (!document.querySelector('[data-slot="tab-bar"] a'))
+        state.__emptyTabs! += 1
+    }).observe(document.body, { subtree: true, childList: true })
+  })
+  for (const [label, option] of [
+    ['Demo persona', 'Viewer'],
+    ['Demo persona', 'Manager'],
+    ['Subscription and usage', 'Starter'],
+  ] as const) {
+    await page.getByLabel(label, { exact: true }).click()
+    await page.getByRole('option', { name: option }).click()
+    await expect(page.getByLabel(label, { exact: true })).toContainText(option)
+  }
+  await expect(page.locator('[aria-busy="true"]')).toHaveCount(0)
+  expect(
+    await page.evaluate(() => (window as { __emptyTabs?: number }).__emptyTabs),
+  ).toBe(0)
+})

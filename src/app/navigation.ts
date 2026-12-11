@@ -43,21 +43,27 @@ export function isActive(entry: NavigationEntry, pathname: string) {
   )
 }
 
-/** Hides entries the user cannot use. Direct routes still check access themselves. */
+/**
+ * Hides entries the user cannot use. Direct routes still check access themselves.
+ * After a session change the previous capabilities stand in until the new ones
+ * load, so navigation never blinks empty; the new grants apply at once.
+ */
 export function useVisible(entry: NavigationEntry) {
-  const access = useCapability(entry.requires ?? {})
+  const access = useCapability(entry.requires ?? {}, { keepPrevious: true })
   return !entry.requires || access.status === 'allowed'
 }
 
 /** `useVisible` for a list: the entries this person can use, in order. */
 export function useVisibleEntries(entries: readonly NavigationEntry[]) {
   const { access } = useServices()
-  const allowed = useCapabilities((value) =>
-    entries.map(
-      (entry) =>
-        !entry.requires ||
-        evaluateCapability(value, entry.requires).status === 'allowed',
-    ),
+  const allowed = useCapabilities(
+    (value) =>
+      entries.map(
+        (entry) =>
+          !entry.requires ||
+          evaluateCapability(value, entry.requires).status === 'allowed',
+      ),
+    { keepPrevious: true },
   ).data
   return entries.filter(
     (entry, index) =>
