@@ -43,7 +43,7 @@ code. Update `ai/plan.md` for handoff rather than copying a chat transcript.
 - Add explicit workflow/state machines when branching transitions warrant them;
   a three-state approval reference does not need a new framework.
 - Profile actual interactions and route bundles before memoizing everything or
-  splitting into packages/microfrontends. CI should test affected domains first.
+  splitting into separate packages. CI should test affected domains first.
 
 ## Future application decisions
 
