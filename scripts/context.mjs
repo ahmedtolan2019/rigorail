@@ -58,7 +58,7 @@ if (
       : '\nPresenter notes: none. Add presenter.ts (docs/presenter.md) or keep the routes in exemptRoutes (src/app/presenter/registry.ts).',
   )
   console.log(
-    `\nStart with src/modules/${name}/public.ts. For public-contract changes, start a consumer search with:\nrg -n '${name}/public' src/app src/modules\n\nFocused checks: npm run check:fast`,
+    `\nStart with src/modules/${name}/public.ts. For public-contract changes, start a consumer search with:\nrg -n '${name}/public' src/app src/modules\n\nA field or endpoint changes in all of these: contracts/openapi.yaml (then npm run api:types), schema.ts, the demo answer (rg -n "/${name}" src/app/demo), the screens, presenter.ts and i18n.ts in both languages.\n\nFocused checks: npm run check:fast`,
   )
   if (
     files.some(
