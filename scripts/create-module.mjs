@@ -6,7 +6,8 @@ import * as prettier from 'prettier'
 // Scaffolds a domain module the template's way: contract, public API, permissions,
 // eager and lazy strings, schema, queries, a lazy list page, presenter notes, a
 // demo backend (src/app/demo/<id>/handlers.ts) and a browser smoke test.
-// The result passes every check; replace the placeholder schema and endpoint next.
+// The result passes the checks except the presenter note, which still says TODO until
+// someone writes it; replace the placeholder schema, endpoint and note next.
 
 const camel = (id) => id.replace(/-([a-z])/g, (_, c) => c.toUpperCase())
 const pascal = (id) => camel(id).replace(/^./, (c) => c.toUpperCase())
@@ -409,7 +410,7 @@ async function main() {
     `Created src/modules/${id}, registered it (modules, presenter notes and the demo backend in src/app/demo/${id}/handlers.ts) and added src/modules/${id}/public.test.ts.\n` +
       'Next: agree the API, update schema.ts/contract.md and contracts/openapi.yaml,\n' +
       'then follow docs/screen-recipes.md for the list, detail and form screens.\n' +
-      'Run npm run check:fast while editing.',
+      'Write the presenter note (it says TODO until then), then run npm run check:fast while editing.',
   )
 }
 
