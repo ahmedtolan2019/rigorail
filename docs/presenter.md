@@ -135,7 +135,7 @@ The reference cycle is `requests.approval` in `src/modules/requests/presenter.ts
 - Self-check: the Cycles tab's "Check all cycles", or `await window.__presenter.check()`
   in a demo build. It resets the data, plays every cycle at zero dwell and returns
   `{ cycle, step, ok, error }[]`. Building agents use it instead of writing a
-  Playwright test per cycle. `tests/e2e/presenter.spec.ts` runs it in CI.
+  Playwright test per cycle. `tests/e2e/presenter.spec.ts` runs it in CI; agents never run it locally.
 - `check:architecture`: `modules/*/presenter.ts` is imported only by
   `app/presenter/**`; `shared/presenter/**` only by presenter code; `app/presenter/**`
   only through two guarded dynamic imports (the shell loads `./presenter/host`,

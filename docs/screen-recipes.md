@@ -189,12 +189,12 @@ Copy from [Account](../src/modules/account/pages/account.tsx) or
 
 ## Test every screen
 
-| Layer                | What to cover                                                                        | Example                                                           |
-| -------------------- | ------------------------------------------------------------------------------------ | ----------------------------------------------------------------- |
-| Unit (Vitest)        | Schemas, search parsing, pure helpers, permission decisions                          | [requests form test](../src/modules/requests/pages/form.test.tsx) |
-| Browser (Playwright) | The real user flow: filter, open, act, confirm, see the result; failure and recovery | [template spec](../tests/e2e/template.spec.ts)                    |
-| Accessibility (axe)  | Add the route to [accessibility spec](../tests/e2e/accessibility.spec.ts)            | Product screens are audited in light and dark                     |
-| Phone (Playwright)   | 375px overflow, sheets, back, save bar with focus                                    | [mobile spec](../tests/e2e/mobile.spec.ts)                        |
+| Layer               | What to cover                                                                           | Example                                                           |
+| ------------------- | --------------------------------------------------------------------------------------- | ----------------------------------------------------------------- |
+| Unit (Vitest)       | Schemas, search parsing, pure helpers, permission decisions                             | [requests form test](../src/modules/requests/pages/form.test.tsx) |
+| Browser flow        | Walk the real flow once in the browser pane: filter, open, act, confirm, see the result | CI spec [template.spec.ts](../tests/e2e/template.spec.ts)         |
+| Accessibility (axe) | Add the route to [accessibility spec](../tests/e2e/accessibility.spec.ts)               | Product screens are audited in light and dark                     |
+| Phone               | 375px overflow, sheets, back, save bar with focus: screenshots, not tests               | CI spec [mobile.spec.ts](../tests/e2e/mobile.spec.ts)             |
 
 Name module-owned browser specs `<module>*.spec.ts` so `module:remove` finds them.
 Run `npm run check:fast` while editing and `npm run check` before finishing.
@@ -211,4 +211,4 @@ Run `npm run check:fast` while editing and `npm run check` before finishing.
 - [ ] Phones: overlays use `Modal`/`ActionMenu`/`ResponsivePopover`, lists have
       `mobileCard`, forms end with `FormActions`, details set `useScreen`.
 - [ ] Keyboard path for every action; axe audit passes.
-- [ ] Browser test for the main flow; `npm run check` passes.
+- [ ] Main flow walked once in the browser pane; screenshots reviewed; `npm run check` passes.

@@ -162,9 +162,9 @@ implemented API/demo boundaries; a composition does not silently extend them.
 - `src/shared/ui/slider.test.tsx`: accessible names/descriptions on actual slider
   thumbs, including separately named range controls.
 
-Run `npm run test:e2e -- tests/e2e/composition-patterns.spec.ts --grep <slug>` for a
-focused workflow while editing. Use the root instructions for the cohesive gate.
-A browser pass is not a substitute for visual review or a real backend contract.
+Check a composition while editing with focused Vitest tests and screenshots, never with
+Playwright (root AGENTS.md). Use the root instructions for the cohesive gate.
+A browser walk is not a substitute for visual review or a real backend contract.
 
 ## Adding a new pattern
 

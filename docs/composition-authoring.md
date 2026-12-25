@@ -160,7 +160,7 @@ closest screen before writing.
 ## Use the platform, don't rebuild it
 
 New domains start with `npm run module:create -- <id>`, which already wires the
-contract, permissions, strings, queries, page and a browser test. Then reach for:
+contract, permissions, strings, queries, page and a presenter note. Then reach for:
 
 | Need                                                 | Use                                                                                                              | Not                                            |
 | ---------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------- | ---------------------------------------------- |
@@ -178,7 +178,7 @@ contract, permissions, strings, queries, page and a browser test. Then reach for
 
 ## Accessibility rules learned from the audits
 
-`tests/e2e/composition-accessibility.spec.ts` audits every registered screen with
+`tests/e2e/composition-accessibility.spec.ts` (CI) audits every registered screen with
 axe (WCAG 2.2 AA) in light and dark on desktop and mobile; a new screen must pass.
 The failures it caught, and the fix each time:
 

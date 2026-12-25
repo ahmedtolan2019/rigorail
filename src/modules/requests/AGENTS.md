@@ -8,5 +8,5 @@ modules consume only `public.ts`. Business rules (next action, editability, save
 For form changes, check failed-save draft retention, base record version, amount
 normalization and unsaved navigation. For actions, check record permissions,
 workflow status and backend rejection. Keep translation keys in sync across locales.
-Focused tests: `npm test -- src/modules/requests src/app/demo/transport.test.ts` and the relevant
-`tests/e2e/template.spec.ts` test selected with `--grep`.
+Focused tests: `npm test -- src/modules/requests src/app/demo/transport.test.ts`. Walk the
+main flow once in the browser pane and check screenshots (root AGENTS.md).

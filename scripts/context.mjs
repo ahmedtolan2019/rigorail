@@ -67,7 +67,7 @@ if (
   )
     console.log(`npm test -- src/modules/${name}`)
   console.log(
-    'UI workflows: docs/pattern-coverage.md and docs/composition-authoring.md; use npm run context -- compositions <view> for a reference.\nUse the contract for additional affected tests. Browser tests are risk-based.\nUpdate ai/plan.md with the handoff; do not load the entire source tree.',
+    'UI workflows: docs/pattern-coverage.md and docs/composition-authoring.md; use npm run context -- compositions <view> for a reference.\nUse the contract for additional affected tests. Check screens with pictures and walk the flow once in the browser pane (never Playwright).\nUpdate ai/plan.md with the handoff; do not load the entire source tree.',
   )
 }
 

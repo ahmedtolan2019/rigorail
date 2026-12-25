@@ -1,4 +1,5 @@
 // Release-time performance check (not part of `npm run check`: timings are noisy).
+// Owner only: it launches Chromium, so agents never run it (AGENTS.md).
 // Run after `npm run build:demo`. Serves dist with `vite preview`, drives Chromium
 // with 4x CPU throttling and reads the browser's own performance entries.
 import { spawn } from 'node:child_process'

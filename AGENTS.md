@@ -34,20 +34,24 @@ npm run module:remove -- <module> --dry-run # preview removing a module
 npm run check:fast           # lint, boundaries, catalog and types while editing
 npm run check:presenter     # presenter notes cover every routed screen
 npm run check               # full gate, demo/API builds and bundle budget
-npm run test:e2e            # browser tests; starts its own local Vite server
 npm run test:watch          # component tests during implementation
 npm run preview             # inspect the production build
 ```
 
-Before the first browser run: `npx playwright install chromium`.
 Use risk-based verification. During edits, run lint/typecheck and focused tests
 for changed behavior. Run `npm run check` once when a cohesive change is ready.
-Use a targeted browser test for a meaningful user-flow change; use the full browser
-suite before a release or broad routing/auth/UI change. Documentation-only edits
-need link/consistency review, not the app suite. Do not reinstall browsers or rerun
-passed checks without a changed input or unresolved concern. Bound investigation
-of unrelated flaky infrastructure and report the limitation instead of looping.
-Report commands actually run and remaining gaps. Never hide failures.
+Documentation-only edits need link/consistency review, not the app suite. Do not
+rerun passed checks without a changed input or unresolved concern. Bound
+investigation of unrelated flaky infrastructure and report the limitation instead
+of looping. Report commands actually run and remaining gaps. Never hide failures.
+
+**Never run Playwright here, in any form** (owner's rule): `npm run test:e2e`,
+`npm run check:perf`, `npx playwright ...`, or a script of your own that launches a
+browser. It loads the developer's computer. CI runs the browser suite on every pull
+request. Check a screen with pictures: a helper takes screenshots (the browser pane
+tools or a helper agent) and a reviewer reads them for layout, overflow, contrast
+and use. Walk each changed user flow once in the browser pane. Cover behavior with
+Vitest component and rule tests.
 
 ## Working agreements
 
@@ -67,8 +71,8 @@ Report commands actually run and remaining gaps. Never hide failures.
 - Keep secrets out of source, logs, and `VITE_*` variables. Vite values reach browsers.
 - Frontend route guards are UX only. The external backend enforces authorization.
 - Use accessible controls, visible focus, and loading/error/empty/success states.
-  Keep the axe audits (`tests/e2e/*accessibility.spec.ts`) passing; the authoring
-  guide lists the recurring fixes.
+  The axe audits (`tests/e2e/*accessibility.spec.ts`) run in CI; the authoring
+  guide lists the recurring fixes. Check focus and contrast in the screenshots.
 - Before implementing UI workflows, consult `docs/pattern-coverage.md` and
   `docs/composition-authoring.md`. Agents may reuse, adapt, combine or create
   patterns needed by the assigned task; the catalog is not a fixed limit.

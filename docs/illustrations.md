@@ -82,7 +82,7 @@ Do not add random rotation, recurring animation or background asset preloading.
    aligned with intentional additions.
 6. Inspect the asset at its actual UI size, in light/dark, both brand palettes and
    Arabic/mobile. Check the alpha edge, image loading, contrast, layout and reduced
-   motion. Run the focused illustration browser tests and the normal change gate.
+   motion. Check the illustration screens in screenshots and run the normal change gate.
 
 Agents may add or replace artwork needed by the assigned feature within these
 boundaries. Do not change the template's design tokens, add an image service or

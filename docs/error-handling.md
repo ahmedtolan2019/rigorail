@@ -53,6 +53,6 @@ retaining a previous user's editable UI.
 
 Exercise initial loading, background refresh, empty result, success, failed read,
 failed write, invalid response, forbidden action, version conflict and offline
-behavior where relevant. Add the smallest useful regression test and one targeted
-browser flow for meaningful navigation changes. Never suppress a failure just to
+behavior where relevant. Add the smallest useful regression test and walk meaningful navigation
+changes once in the browser pane. Never suppress a failure just to
 keep a screen looking successful. Backend enforcement remains authoritative.

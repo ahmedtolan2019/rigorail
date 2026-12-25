@@ -234,7 +234,7 @@ first paint are preloaded from `main.tsx`.
 
 Budgets: `check:bundle` (in `check`) caps the entry at 207 KiB JS and 40 KiB CSS
 gzip and every lazy chunk at 150 KiB (charts 200, Excel export 250). `check:perf`
-measures the demo build at 4x CPU throttle: LCP under 2 s, CLS under 0.05 on the
+measures the demo build at 4x CPU throttle (owner only, never by agents): LCP under 2 s, CLS under 0.05 on the
 four main screens, a warm route change under 300 ms and a tab change under
 200 ms to next paint, each timing the median of five samples (`PERF_SAMPLES`)
 with the range printed. It is a separate command because timings vary by machine;
@@ -282,7 +282,8 @@ motion respects reduced motion.
 Use `npm run context -- <module>` for a focused source/contract map. It is navigation
 assistance, not an exhaustive affected-test calculation. Run `npm run check:fast`
 and focused behavior tests while editing, then `npm run check` for a cohesive change.
-Browser tests are risk-based; full suite before broad UI/auth/routing releases.
+The browser suite runs in CI on every pull request; agents check screens with pictures
+and a browser-pane walk instead (root AGENTS.md).
 `check` builds explicit demo mode and separately compiles API mode using an example
 URL in a temporary directory. It asserts that API output excludes the demo transport and all presenter code.
 CI does not require or contact a live backend.

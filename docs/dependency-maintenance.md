@@ -26,6 +26,6 @@ legal advice.
 Dependabot opens weekly grouped minor/patch PRs for npm and monthly GitHub Actions
 updates. Merge them when CI passes. Major npm versions are ignored on purpose:
 upgrade them deliberately on a branch (read the migration guide, update code and
-docs, run `npm run check` and the full browser suite, then visual review). Pending
+docs, run `npm run check`, walk the main flows in the browser pane, then review screenshots). Pending
 majors as of 2026-11-06: TypeScript 7, `@tanstack/react-table` 9, lint-staged 17,
 `@types/node` 26.

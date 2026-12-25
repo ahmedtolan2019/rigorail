@@ -212,7 +212,7 @@ function main() {
   })
   console.log(
     typecheck.status === 0
-      ? '\nTypecheck passes. Run npm run check and the browser suite next.'
+      ? '\nTypecheck passes. Run npm run check next; walk the flow in the browser pane, not Playwright.'
       : `\nTypecheck errors to resolve:\n${typecheck.stdout}${typecheck.stderr}`,
   )
 }

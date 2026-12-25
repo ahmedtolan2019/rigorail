@@ -187,8 +187,8 @@ Set up a new frontend project from the Rigorail template.
 
 1. Run `npm create rigorail@latest <app-name>` and open the new folder.
    If that is not available, clone https://github.com/ahmedtolan2019/rigorail.
-2. Use the Node version in .nvmrc, then run `npm install` and
-   `npx playwright install chromium`.
+2. Use the Node version in .nvmrc, then run `npm ci`. Browsers are installed
+   only in CI; agents never run Playwright.
 3. Run `npm run check` and report the results honestly.
 4. Start `npm run dev`, open http://localhost:5173 and confirm the demo loads.
 5. Read AGENTS.md, then summarize the architecture, the commands I will use daily,
@@ -233,8 +233,8 @@ Read docs/screen-recipes.md, then:
    copying from the Requests reference.
 4. Cover loading, empty, error and permission states, localization with RTL
    support, and dark mode.
-5. Add browser tests for the main flow and add the screens to the accessibility spec.
-Run `npm run check` and the relevant Playwright tests before you finish.
+5. Walk the main flow once in the browser pane and review screenshots.
+Run `npm run check` before you finish. Agents never run Playwright locally.
 ```
 
 ### 5. Build a screen from a composition
@@ -254,7 +254,7 @@ Review screenshots at 375, 1000 and 1280px, in RTL and dark mode, then run check
 Review the current changes like a senior frontend engineer.
 Check module boundaries, API calls only in queries.ts, permission and failure
 states, no internal ids on screen, localization with RTL support, keyboard access,
-and tests. Run `npm run check` and the affected Playwright specs. Report findings
+and tests. Run `npm run check`; report findings
 by severity with file and line, then fix the ones I approve.
 ```
 
@@ -285,18 +285,18 @@ packages/create-rigorail/  The `npm create rigorail` initializer
 
 ## Scripts
 
-| Command                         | Purpose                                                                                    |
-| ------------------------------- | ------------------------------------------------------------------------------------------ |
-| `npm run dev`                   | Start the app with demo data at http://localhost:5173                                      |
-| `npm run check:fast`            | Lint, architecture, catalog, API types and typecheck while editing                         |
-| `npm run check`                 | Full gate: everything above plus unit tests, builds and bundle budget                      |
-| `npm run test:e2e`              | Browser flows and accessibility audits (`E2E_ALL_BROWSERS=1` adds Firefox and WebKit)      |
-| `npm run check:perf`            | LCP, CLS and interaction budgets on the demo build at 4x CPU throttle (after `build:demo`) |
-| `npm run context -- <module>`   | Print one module's contract, source map and focused checks                                 |
-| `npm run module:create -- <id>` | Scaffold a checked domain module with a browser test                                       |
-| `npm run module:remove -- <id>` | Remove a module and report remaining references                                            |
-| `npm run api:types`             | Regenerate types from `contracts/openapi.yaml`                                             |
-| `npm run build`                 | Production build for your API (`VITE_APP_MODE=api`)                                        |
+| Command                         | Purpose                                                                             |
+| ------------------------------- | ----------------------------------------------------------------------------------- |
+| `npm run dev`                   | Start the app with demo data at http://localhost:5173                               |
+| `npm run check:fast`            | Lint, architecture, catalog, API types and typecheck while editing                  |
+| `npm run check`                 | Full gate: everything above plus unit tests, builds and bundle budget               |
+| `npm run test:e2e`              | Owner or CI only: browser flows and accessibility audits (never run by agents)      |
+| `npm run check:perf`            | Owner only: LCP, CLS and interaction budgets on the demo build (launches a browser) |
+| `npm run context -- <module>`   | Print one module's contract, source map and focused checks                          |
+| `npm run module:create -- <id>` | Scaffold a checked domain module with its contract, screens and demo backend        |
+| `npm run module:remove -- <id>` | Remove a module and report remaining references                                     |
+| `npm run api:types`             | Regenerate types from `contracts/openapi.yaml`                                      |
+| `npm run build`                 | Production build for your API (`VITE_APP_MODE=api`)                                 |
 
 ## Demo accounts
 
