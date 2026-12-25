@@ -50,6 +50,7 @@ export function ConfirmAction({
   chips,
   chipTotal,
   irreversible = false,
+  pending = false,
   onConfirm,
   cancelLabel,
   open: controlledOpen,
@@ -69,6 +70,8 @@ export function ConfirmAction({
   /** Total behind `chips` when only the first few are listed. */
   chipTotal?: number
   irreversible?: boolean
+  /** True while the action runs: the confirm button stays disabled. */
+  pending?: boolean
   onConfirm: () => void
   /** Defaults to "Cancel"; name what staying means when it helps ("Keep editing"). */
   cancelLabel?: string
@@ -167,6 +170,7 @@ export function ConfirmAction({
             <Button
               data-guide="confirm-action.confirm"
               variant={variant}
+              disabled={pending}
               onClick={confirm}
             >
               {confirmLabel}
@@ -185,6 +189,7 @@ export function ConfirmAction({
           <AlertDialogAction
             data-guide="confirm-action.confirm"
             variant={variant}
+            disabled={pending}
             onClick={confirm}
           >
             {confirmLabel}
