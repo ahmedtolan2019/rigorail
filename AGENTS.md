@@ -45,7 +45,7 @@ rerun passed checks without a changed input or unresolved concern. Bound
 investigation of unrelated flaky infrastructure and report the limitation instead
 of looping. Report commands actually run and remaining gaps. Never hide failures.
 
-**Never run Playwright here, in any form** (owner's rule): `npm run test:e2e`,
+**Never run Playwright here, in any form** (project rule): `npm run test:e2e`,
 `npm run check:perf`, `npx playwright ...`, or a script of your own that launches a
 browser. It loads the developer's computer. CI runs the browser suite on every pull
 request. Check a screen with pictures: a helper takes screenshots (the browser pane
