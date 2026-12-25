@@ -140,6 +140,20 @@ mobile browser suite (`npm run test:e2e`, both servers: 374 passed, 28 skipped).
 locally earlier. Firefox could not launch on the macOS development machine
 (Playwright profile error), so it is verified only in CI on Linux.
 
+## Agent-readiness pass (branch agent-ready)
+
+- `check:fast` now also fails on: a translation key with no text in one language
+  (`check:messages`), a markdown path that does not exist (`check:docs`), a query key
+  outside its module (`check:query-keys`) and a presenter note that is missing or
+  still TODO (`check:presenter`). Demo permission names are checked against the
+  module catalogs by a test in `npm test`.
+- Agents never run Playwright. Screens are checked with pictures and a browser-pane
+  walk (AGENTS.md); CI keeps the browser suite.
+- Left for the owner: demo handlers in two layouts (`transport.ts` answers requests,
+  new modules use `src/app/demo/<id>/handlers.ts`); a demo seed change without a
+  version bump keeps old saved data silently; `transport.ts` and several screens are
+  over 1,000 lines; shared controls take optional props that async callers must pass.
+
 ## Next action
 
 Fill in `ai/prd.md` for the first product. Agree its API in `contracts/openapi.yaml`,
