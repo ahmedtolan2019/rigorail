@@ -781,6 +781,7 @@ function ListContent() {
               t(selection.allMatching ? 'scopeAll' : 'scopeSelected'),
             ],
           ]}
+          pending={bulk.isPending}
           onConfirm={() => bulk.mutate('submit')}
         >
           <Button
@@ -809,6 +810,7 @@ function ListContent() {
               t(selection.allMatching ? 'scopeAll' : 'scopeSelected'),
             ],
           ]}
+          pending={bulk.isPending}
           onConfirm={() => bulk.mutate('approve')}
         >
           <Button size="sm" className="h-8" disabled={bulk.isPending}>
