@@ -191,6 +191,9 @@ All reference pages use translation keys. Each module calls
 dictionaries with missing or extra keys. Pages call `useTranslation(ns)` and fall
 back to the `common` namespace (`shared/i18n/common.ts`) for shared vocabulary.
 Read another module's key with its prefix, for example `requests:navigation`.
+`check:messages` reads every `t()` call and fails when a key it can reach has no English or
+Arabic text. A helper that takes `t` must type it with the namespace (`TFunction<typeof ns>`):
+a bare `TFunction` hides which namespace its keys belong to.
 i18next controls document `lang`/`dir` and the Radix direction context. Use logical spacing, `bdi` for
 mixed-direction values and `dir="auto"` for user text. The sample money contract
 uses two decimal minor units; agree a different currency precision with the API
@@ -282,6 +285,8 @@ motion respects reduced motion.
 Use `npm run context -- <module>` for a focused source/contract map. It is navigation
 assistance, not an exhaustive affected-test calculation. Run `npm run check:fast`
 and focused behavior tests while editing, then `npm run check` for a cohesive change.
+`check:fast` also runs the text check (`check:messages`), markdown paths (`check:docs`), query
+keys (`check:query-keys`) and presenter notes (`check:presenter`).
 The browser suite runs in CI on every pull request; agents check screens with pictures
 and a browser-pane walk instead (root AGENTS.md).
 `check` builds explicit demo mode and separately compiles API mode using an example
@@ -307,6 +312,8 @@ integration tasks, not silently provisioned services.
   `check:presenter` and absent from API builds ([presenter](presenter.md)).
 - Product screens use the shared date pickers; lint rejects native date inputs
   (`type="date"`, `datetime-local`) in `src/modules/**`.
+- Query keys start with the module id, so one invalidation reaches every screen of a module
+  (`check:query-keys`).
 
 The check runs inside `npm run check` and the CI verify job, which also runs the
 Chromium browser suite on every pull request. Configure that job as
