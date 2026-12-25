@@ -11,6 +11,12 @@ import { readdirSync, readFileSync, existsSync } from 'node:fs'
 import { isBuiltin } from 'node:module'
 import path from 'node:path'
 
+/** Points a cross-module import at the module's public contract. */
+function publicHint(relativePath) {
+  const owner = /^modules\/([^/]+)\//.exec(relativePath)
+  return owner ? `; import from "@/modules/${owner[1]}/public" instead` : ''
+}
+
 export function auditArchitecture(root) {
   const source = path.join(root, 'src'),
     graph = new Map(),
@@ -191,7 +197,7 @@ export function auditArchitecture(root) {
             issues.push(
               portable && !isPortable(rel(target))
                 ? `${name} -> ${rel(target)}: a portable file imports only portable files; ${rel(target)} is web-only (docs/porting-to-expo.md)`
-                : `${name} -> ${rel(target)} violates module ownership`,
+                : `${name} -> ${rel(target)} violates module ownership${publicHint(rel(target))}`,
             )
           const clause = ts.isImportDeclaration(node)
             ? node.importClause
