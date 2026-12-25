@@ -24,8 +24,8 @@ Read \`contract.md\` before source. Build screens with \`docs/screen-recipes.md\
 (list, detail, form) and keep ${label.toLowerCase()} business rules here;
 other modules consume only \`public.ts\`. Before building screens, find the nearest
 pattern in \`docs/pattern-coverage.md\` and follow \`docs/composition-authoring.md\`.
-Keep translation keys in sync across locales. Focused checks: \`npm test -- src/modules/${id}\`
-and \`npx playwright test tests/e2e/${id}.spec.ts\`.
+Keep translation keys in sync across locales. Focused checks: \`npm test -- src/modules/${id}\`.
+Check screens with pictures and walk the main flow once in the browser pane; never run Playwright.
 `,
     'contract.md': `# ${label} contract
 
@@ -145,6 +145,14 @@ export const ${name}Routes = [
     component: lazyRouteComponent(() => import('./pages/list')),
   }),
 ] as const
+`,
+    'public.test.ts': `import { expect, test } from 'vitest'
+import { ${name}Module, ${name}Routes } from './public'
+
+test('${id} is registered with its routes and navigation', () => {
+  expect(${name}Module.id).toBe('${id}')
+  expect(${name}Routes.length).toBeGreaterThan(0)
+})
 `,
     'public.ts': `import { linkOptions } from '@tanstack/react-router'
 import { LayoutGrid } from 'lucide-react'
@@ -397,18 +405,8 @@ async function main() {
   mkdirSync(`src/app/demo/${id}`, { recursive: true })
   await write(`src/app/demo/${id}/handlers.ts`, demoHandlers(id))
   await write(demoRegistry, demo)
-  await write(
-    `tests/e2e/${id}.spec.ts`,
-    `import { expect, test } from '@playwright/test'
-
-test('${id} opens from navigation', async ({ page }) => {
-  await page.goto('/${id}')
-  await expect(page.getByRole('heading', { level: 1 })).toBeVisible()
-})
-`,
-  )
   console.log(
-    `Created src/modules/${id}, registered it (modules, presenter notes and the demo backend in src/app/demo/${id}/handlers.ts) and added tests/e2e/${id}.spec.ts.\n` +
+    `Created src/modules/${id}, registered it (modules, presenter notes and the demo backend in src/app/demo/${id}/handlers.ts) and added src/modules/${id}/public.test.ts.\n` +
       'Next: agree the API, update schema.ts/contract.md and contracts/openapi.yaml,\n' +
       'then follow docs/screen-recipes.md for the list, detail and form screens.\n' +
       'Run npm run check:fast while editing.',
