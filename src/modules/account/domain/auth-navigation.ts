@@ -15,10 +15,10 @@ export function authErrorMessage(error: unknown, t: TFunction) {
       invalid_credentials: 'invalidCredentials',
       invalid_code: 'invalidCode',
       mfa_expired: 'mfaExpired',
-      rate_limited: 'rateLimitedAuth',
+      rate_limited: 'rateLimited',
     }
     if (known[error.code]) return t(known[error.code]!)
-    if (error.status === 429) return t('rateLimitedAuth')
+    if (error.status === 429) return t('rateLimited')
   }
   return t(errorFeedback(error).message)
 }

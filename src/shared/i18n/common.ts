@@ -63,6 +63,7 @@ export const en = {
   offline: 'You are offline. Saving requires a connection.',
   skip: 'Skip to content',
   menu: 'Open navigation',
+  sidebar: 'Navigation',
   close: 'Close',
   configure: 'Configure your application',
   configureHint:
@@ -271,6 +272,7 @@ export const ar: Record<keyof typeof en, string> &
   offline: 'أنت غير متصل بالإنترنت. يتطلب الحفظ اتصالًا.',
   skip: 'انتقل إلى المحتوى',
   menu: 'فتح قائمة التنقل',
+  sidebar: 'التنقل',
   close: 'إغلاق',
   configure: 'إعداد التطبيق',
   configureHint:

@@ -11,13 +11,14 @@ import {
   type TableRow,
 } from './domain/report-data'
 import type { RequestReport } from './schema'
+import type { ns as reportsNs } from './messages'
 
 const major = (minor: number) => minor / 100
 function breakdownSheet(
   name: string,
   group: string,
   rows: TableRow[],
-  t: TFunction,
+  t: TFunction<typeof reportsNs>,
 ): ExportSheet<TableRow> {
   return {
     name,
@@ -83,7 +84,7 @@ export async function exportReport({
   report: RequestReport
   breakdown: Breakdown
   document: ExportDocument
-  t: TFunction
+  t: TFunction<typeof reportsNs>
   label: (row: { key: string; label: string }) => string
 }) {
   const group = (key: Breakdown) =>
