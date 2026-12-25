@@ -129,6 +129,16 @@ test('every note and cycle route exists', () => {
   expect(problems).toEqual([])
 })
 
+test('no note still holds the text a new module is scaffolded with', () => {
+  const left = notes
+    .filter(({ screen }) => JSON.stringify(screen).includes('TODO'))
+    .map(
+      ({ module, screen }) =>
+        `${where(module)}: ${screen.route} still says TODO`,
+    )
+  expect(left).toEqual([])
+})
+
 test('notes are unique per route and glossary terms are defined', () => {
   const defined = new Set(
     presenters.flatMap((presenter) =>

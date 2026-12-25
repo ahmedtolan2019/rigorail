@@ -45,7 +45,7 @@
     "check:presenter": "vitest run src/app/presenter",
     "format": "prettier --write src scripts tests packages docs ai \"*.{ts,js,json}\" \"{AGENTS,README,CONTRIBUTING,SECURITY,CODE_OF_CONDUCT,THIRD_PARTY_NOTICES,CLAUDE}.md\"",
     "check:bundle": "node scripts/check-bundle.mjs",
-    "check:fast": "npm run lint && npm run format:check && npm run check:architecture && npm run check:catalog && npm run check:api && npm run check:plan && npm run check:messages && npm run check:docs && npm run check:query-keys && npm run typecheck",
+    "check:fast": "npm run lint && npm run format:check && npm run check:architecture && npm run check:catalog && npm run check:api && npm run check:plan && npm run check:messages && npm run check:docs && npm run check:query-keys && npm run check:presenter && npm run typecheck",
     "check:plan": "node scripts/check-plan.mjs",
     "check:messages": "node scripts/check-messages.mjs",
     "check:docs": "node scripts/check-docs.mjs",

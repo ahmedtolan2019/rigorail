@@ -187,12 +187,12 @@ export default definePresenter({
       tier: 'safe',
       title: { en: '${label}', ar: '${label}' },
       does: {
-        en: 'Describe what this screen does, in the client’s words.',
-        ar: 'صف ما تفعله هذه الشاشة بكلمات العميل.',
+        en: 'TODO: describe what this screen does, in the client’s words.',
+        ar: 'TODO: صف ما تفعله هذه الشاشة بكلمات العميل.',
       },
       value: {
-        en: 'Name the client problem this screen solves.',
-        ar: 'اذكر مشكلة العميل التي تحلها هذه الشاشة.',
+        en: 'TODO: name the client problem this screen solves.',
+        ar: 'TODO: اذكر مشكلة العميل التي تحلها هذه الشاشة.',
       },
     },
   ],
