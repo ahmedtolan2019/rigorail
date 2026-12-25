@@ -106,6 +106,17 @@ const people = [
   })),
 ]
 /** Top facet values returned with the list; the rest are found with owner search. */
+/** The permission each bulk command needs, written out so the catalog test reads them. */
+const bulkPermission = {
+  submit: 'requests.submit',
+  approve: 'requests.approve',
+} as const
+/** The permission a record action needs; `edit` is the default for a plain save. */
+function recordPermission(action: string) {
+  if (action === 'submit') return 'requests.submit'
+  if (action === 'approve') return 'requests.approve'
+  return 'requests.edit'
+}
 const OWNER_FACETS = 8
 const DAY = 86_400_000
 function seedRecords(
@@ -777,7 +788,7 @@ export function createDemoTransport(
       for (const id of ids) {
         const item = scoped.find((record) => record.id === id)
         if (!item) failed.push({ id, code: 'not_found' })
-        else if (!allowed(`requests.${action}`, item))
+        else if (!allowed(bulkPermission[action], item))
           failed.push({ id, code: 'forbidden' })
         else if (item.status !== (action === 'approve' ? 'pending' : 'draft'))
           failed.push({ id, code: 'conflict' })
@@ -899,7 +910,7 @@ export function createDemoTransport(
       if (request.method === 'GET')
         return allowed('requests.read', item) ? response(item) : denied()
       const action = match[2] ?? 'edit'
-      if (!allowed(`requests.${action}`, item)) return denied()
+      if (!allowed(recordPermission(action), item)) return denied()
       const body: unknown = await request.json()
       if (
         typeof body !== 'object' ||
