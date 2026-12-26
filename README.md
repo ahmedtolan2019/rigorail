@@ -105,37 +105,30 @@ A single screen is rarely the hard part. These reference flows run from the firs
 to the last, with permissions, errors and conflicting edits. Your agent reads their
 source.
 
-<table>
-<tr>
-<td width="33%" valign="top">
+<p>
 <a href="https://ahmedtolan2019.github.io/rigorail/demo/ref/procurement"><picture>
   <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/ahmedtolan2019/rigorail/main/packages/landing/public/img/flow-purchasing-dark.webp" />
-  <img src="https://raw.githubusercontent.com/ahmedtolan2019/rigorail/main/packages/landing/public/img/flow-purchasing-light.webp" alt="A purchase request at the quotes step: progress from draft to received, items, three supplier quotes and the approval chain." />
+  <img src="https://raw.githubusercontent.com/ahmedtolan2019/rigorail/main/packages/landing/public/img/flow-purchasing-light.webp" alt="A purchase request at the quotes step: progress from draft to received, items, three supplier quotes and the approval chain." width="32.5%" />
 </picture></a>
-<br /><b><a href="https://ahmedtolan2019.github.io/rigorail/demo/ref/procurement">Purchasing</a></b><br />
-<sub>Request → Approve → Compare quotes → Order → Receive</sub><br /><br />
-Requests above a limit also need finance. The supplier can deliver in parts, and the order prints.
-</td>
-<td width="33%" valign="top">
 <a href="https://ahmedtolan2019.github.io/rigorail/demo/ref/case-files"><picture>
   <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/ahmedtolan2019/rigorail/main/packages/landing/public/img/flow-customer-files-dark.webp" />
-  <img src="https://raw.githubusercontent.com/ahmedtolan2019/rigorail/main/packages/landing/public/img/flow-customer-files-light.webp" alt="A customer file with contact details, equipment, the latest visit and the history of visits." />
+  <img src="https://raw.githubusercontent.com/ahmedtolan2019/rigorail/main/packages/landing/public/img/flow-customer-files-light.webp" alt="A customer file with contact details, equipment, the latest visit and the history of visits." width="32.5%" />
 </picture></a>
-<br /><b><a href="https://ahmedtolan2019.github.io/rigorail/demo/ref/case-files">Customer files</a></b><br />
-<sub>Find → Open the file → Record a visit → Follow up</sub><br /><br />
-A wizard records the visit. Then the file updates its status, its history and the next date to call.
-</td>
-<td width="33%" valign="top">
 <a href="https://ahmedtolan2019.github.io/rigorail/demo/ref/counter"><picture>
   <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/ahmedtolan2019/rigorail/main/packages/landing/public/img/flow-counter-dark.webp" />
-  <img src="https://raw.githubusercontent.com/ahmedtolan2019/rigorail/main/packages/landing/public/img/flow-counter-light.webp" alt="A point of sale screen with item search, categories, item tiles and the current sale." />
+  <img src="https://raw.githubusercontent.com/ahmedtolan2019/rigorail/main/packages/landing/public/img/flow-counter-light.webp" alt="A point of sale screen with item search, categories, item tiles and the current sale." width="32.5%" />
 </picture></a>
-<br /><b><a href="https://ahmedtolan2019.github.io/rigorail/demo/ref/counter">Counter</a></b><br />
-<sub>Scan → Pay → Print the receipt → Take a return</sub><br /><br />
-The backend prices the sale again, checks the stock and limits the discount before it accepts the money.
-</td>
-</tr>
-</table>
+</p>
+
+- **[Purchasing](https://ahmedtolan2019.github.io/rigorail/demo/ref/procurement).**
+  Request → Approve → Compare quotes → Order → Receive. Requests above a limit also need
+  finance. The supplier can deliver in parts, and the order prints.
+- **[Customer files](https://ahmedtolan2019.github.io/rigorail/demo/ref/case-files).**
+  Find → Open the file → Record a visit → Follow up. A wizard records the visit. Then
+  the file updates its status, its history and the next date to call.
+- **[Counter](https://ahmedtolan2019.github.io/rigorail/demo/ref/counter).** Scan → Pay
+  → Print the receipt → Take a return. The backend prices the sale again, checks the
+  stock and limits the discount before it accepts the money.
 
 ## Then someone asks for Arabic
 
