@@ -1,5 +1,5 @@
 // Every text a screen asks for exists, in Arabic and in English. A key without a text is
-// shown to the user as it is written in the code ("youHold"), and nothing else notices:
+// shown to the user as it is written in the code ("awaitingReview"), and nothing else notices:
 // i18next returns it and the types accept any string.
 //
 // Reads the source: which namespace a `t` belongs to, every value its key can have
