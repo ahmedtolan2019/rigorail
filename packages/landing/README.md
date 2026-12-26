@@ -14,7 +14,7 @@ workflow does not run; delete this folder there.
 
 ```sh
 VITE_BASE_PATH=/rigorail/demo/ VITE_REFERENCE_SCREENS=true npm run build:demo
-node packages/landing/build.mjs   # writes packages/landing/dist
+node packages/landing/build.mjs   # writes a dist folder next to this file
 node packages/landing/serve.mjs   # http://localhost:4810/rigorail/
 node --test packages/landing/build.test.mjs
 ```
