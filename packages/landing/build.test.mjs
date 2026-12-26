@@ -224,6 +224,33 @@ test('counts, versions, names and the prompt match the repository', async () => 
   assert.equal(others, 6, 'the page says "six more prompts"')
 })
 
+test('the README tells the same story', async () => {
+  const readme = read('README.md')
+  const rows = all(/^\| `([\w:-]+)`\s+\| (.+\?)\s*\|$/gm, readme)
+  assert.deepEqual(
+    rows.map(([, check, question]) => [check, question]),
+    asks.map(({ check, question }) => [check, question]),
+  )
+  const { length } = await compositions()
+  assert.ok(readme.includes(`There are ${asks.length}.`))
+  assert.ok(readme.includes(`[${length} finished screens]`))
+  const catalog = JSON.parse(read('src/modules/design-system/components.json'))
+  assert.ok(readme.includes(`[catalog of ${catalog.length} components]`))
+  for (const [name, use] of files)
+    assert.match(readme, new RegExp(`^ {2}${name}\\s+${use}$`, 'm'))
+
+  // Pictures come from this folder on main, so a project's copy shows them too.
+  const folder =
+    'https://raw.githubusercontent.com/ahmedtolan2019/rigorail/main/packages/landing/public/'
+  const pictures = all(/(?:src|srcset)="(https:[^"]+)"/g, readme)
+  assert.ok(pictures.length > 10)
+  for (const [, address] of pictures) {
+    assert.ok(address.startsWith(folder), address)
+    const file = path.join(here, 'public', address.slice(folder.length))
+    assert.ok(existsSync(file), address)
+  }
+})
+
 test('the page is complete without script or motion', () => {
   // The hook is in the HTML; the opening only draws over it.
   assert.equal(
