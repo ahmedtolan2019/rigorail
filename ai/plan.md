@@ -140,7 +140,7 @@ mobile browser suite (`npm run test:e2e`, both servers: 374 passed, 28 skipped).
 locally earlier. Firefox could not launch on the macOS development machine
 (Playwright profile error), so it is verified only in CI on Linux.
 
-## Agent-readiness pass (branch agent-ready)
+## Agent-readiness pass
 
 - `check:fast` now also fails on: a translation key with no text in one language
   (`check:messages`), a markdown path that does not exist (`check:docs`), a query key
@@ -164,6 +164,8 @@ composition. Remove reference modules with `npm run module:remove` when unused.
 
 Real backend, identity provider, error/analytics services and ERP-scale data are
 not connected or load-tested. Export beyond 5,000 rows and import jobs are backend
-work. Private repository: https://github.com/ahmedtolan2019/react-ai-powered-template.
-`origin` points there; `upstream` preserves the original author's repository. Work
-happens on feature branches (currently `feat/presenter-mode`), targeting `main`. No deployment performed.
+work. Public repository: https://github.com/ahmedtolan2019/rigorail. `origin` points
+there; `upstream` preserves the original author's repository. Work happens on feature
+branches and reaches `main` through a pull request whose checks pass. A push to `main`
+deploys the live demo; a `create-rigorail@<version>` tag on `main` publishes the npm
+initializer, which downloads the template from `main`.
