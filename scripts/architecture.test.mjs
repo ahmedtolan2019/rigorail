@@ -1,6 +1,6 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
-import { allowedImport } from './architecture-rules.mjs'
+import { allowedImport, isPortable } from './architecture-rules.mjs'
 test('shared code cannot depend on app composition or business modules', () => {
   assert.equal(allowedImport('shared/ui/button.tsx', 'app/config.ts'), false)
   assert.equal(
@@ -208,4 +208,304 @@ test('Next.js-only imports from pasted registry blocks are rejected', () => {
   })
   assert(issues.some((issue) => issue.includes('next/link is Next.js-only')))
   assert(issues.some((issue) => issue.includes('next-themes is Next.js-only')))
+})
+
+test('presenter notes are read only by app/presenter and import only shared code', () => {
+  assert.equal(
+    allowedImport('app/presenter/registry.ts', 'modules/requests/presenter.ts'),
+    true,
+  )
+  assert.equal(
+    allowedImport(
+      'modules/requests/pages/list.tsx',
+      'modules/requests/presenter.ts',
+    ),
+    false,
+  )
+  assert.equal(
+    allowedImport('modules/reports/page.tsx', 'modules/requests/presenter.ts'),
+    false,
+  )
+  assert.equal(
+    allowedImport('app/shell.tsx', 'modules/requests/presenter.ts'),
+    false,
+  )
+  assert.equal(
+    allowedImport('modules/requests/presenter.ts', 'shared/presenter/model.ts'),
+    true,
+  )
+  assert.equal(
+    allowedImport(
+      'modules/requests/presenter.ts',
+      'modules/requests/schema.ts',
+    ),
+    false,
+  )
+  assert.equal(
+    allowedImport('modules/requests/presenter.ts', 'modules/reports/public.ts'),
+    false,
+  )
+  assert.equal(
+    allowedImport(
+      'app/presenter/coverage.test.ts',
+      'modules/requests/presenter.ts',
+    ),
+    true,
+  )
+})
+test('shared presenter model is private to presenter code', () => {
+  assert.equal(
+    allowedImport(
+      'modules/requests/pages/list.tsx',
+      'shared/presenter/model.ts',
+    ),
+    false,
+  )
+  assert.equal(
+    allowedImport('shared/ui/button.tsx', 'shared/presenter/model.ts'),
+    false,
+  )
+  assert.equal(
+    allowedImport('app/presenter/panel.tsx', 'shared/presenter/model.ts'),
+    true,
+  )
+})
+test('app/presenter is reached only by guarded dynamic imports from the shell and bootstrap', () => {
+  assert.equal(
+    allowedImport('app/shell.tsx', 'app/presenter/host.tsx', { dynamic: true }),
+    true,
+  )
+  assert.equal(
+    allowedImport('app/bootstrap.tsx', 'app/presenter/notes-window.tsx', {
+      dynamic: true,
+    }),
+    true,
+  )
+  assert.equal(allowedImport('app/shell.tsx', 'app/presenter/host.tsx'), false)
+  assert.equal(
+    allowedImport('app/router.tsx', 'app/presenter/host.tsx', {
+      dynamic: true,
+    }),
+    false,
+  )
+  assert.equal(
+    allowedImport('modules/requests/pages/list.tsx', 'app/presenter/host.tsx', {
+      dynamic: true,
+    }),
+    false,
+  )
+  assert.equal(
+    allowedImport('app/presenter/panel.tsx', 'app/presenter/store.ts'),
+    true,
+  )
+})
+test('a static import of presenter code from a page fails the audit; a guarded dynamic one passes', () => {
+  const issues = audit({
+    'src/shared/presenter/model.ts': 'export const x = 1',
+    'src/modules/a/presenter.ts':
+      "import { x } from '@/shared/presenter/model'; export default x",
+    'src/modules/a/page.tsx':
+      "import notes from './presenter'; export default notes",
+    'src/app/presenter/host.tsx':
+      "import notes from '@/modules/a/presenter'; export default notes",
+    'src/app/shell.tsx':
+      "import host from './presenter/host'; export const lazyHost = () => import('./presenter/host'); export default host",
+  })
+  const ownership = issues.filter((issue) =>
+    issue.includes('violates module ownership'),
+  )
+  assert(ownership.some((issue) => issue.startsWith('modules/a/page.tsx')))
+  assert.equal(
+    ownership.filter((issue) => issue.startsWith('app/shell.tsx')).length,
+    1,
+  )
+  assert(!ownership.some((issue) => issue.startsWith('app/presenter/host.tsx')))
+})
+
+const portableIssues = (files) =>
+  audit(files).filter((issue) => issue.includes('portable'))
+test('portable files cannot touch browser globals', () => {
+  assert.equal(
+    portableIssues({
+      'src/modules/a/schema.ts': "document.title = 'x'; export {}",
+    }).length,
+    1,
+  )
+  // A type reference counts too: a copied file must still typecheck.
+  assert.equal(
+    portableIssues({
+      'src/shared/lib/focus.ts':
+        'export const focus = (node: HTMLElement) => node.focus()',
+    }).length,
+    1,
+  )
+  // Property names are not the global, and web-only files are free to use it.
+  assert.deepEqual(
+    portableIssues({
+      'src/modules/a/rules.ts':
+        "export const link = { location: '/a', history: 1 }; export const path = link.location",
+      'src/modules/a/page.tsx': "document.title = 'x'; export {}",
+      'src/modules/a/schema.test.ts': 'window.scrollTo(0, 0); export {}',
+    }),
+    [],
+  )
+})
+test('portable files import only allowlisted packages and portable files', () => {
+  assert.equal(
+    portableIssues({
+      'src/modules/a/queries.ts': "import 'react-dom'; export {}",
+    }).length,
+    1,
+  )
+  assert.equal(
+    portableIssues({
+      'src/shared/hooks/use-thing.ts': 'export const useThing = () => 1',
+      'src/modules/a/rules.ts':
+        "import type { useThing } from '@/shared/hooks/use-thing'; export type T = typeof useThing",
+    }).length,
+    1,
+  )
+  assert.deepEqual(
+    portableIssues({
+      'src/shared/lib/format.ts':
+        "import { z } from 'zod'; export const s = z.string()",
+      'src/modules/a/queries.ts':
+        "import { queryOptions } from '@tanstack/react-query'; import { s } from '@/shared/lib/format'; export const q = queryOptions({ queryKey: [s] })",
+    }),
+    [],
+  )
+})
+test('portable names cannot be .tsx', () => {
+  assert.equal(
+    portableIssues({ 'src/modules/a/rules.tsx': 'export const a = 1' }).length,
+    1,
+  )
+  assert.equal(isPortable('modules/a/pages/list.tsx'), false)
+  assert.equal(isPortable('modules/a/routes.ts'), false)
+  assert.equal(isPortable('shared/i18n/web.ts'), false)
+  assert.equal(isPortable('shared/i18n/core.ts'), true)
+  assert.equal(isPortable('modules/a/domain/totals.ts'), true)
+})
+test('the demo backend is portable and reads module schemas, never other module files', () => {
+  assert.equal(isPortable('app/demo/kit/storage.ts'), true)
+  assert.equal(isPortable('app/demo/transport.test.ts'), false)
+  assert.equal(isPortable('app/runtime.ts'), false)
+  assert.equal(
+    allowedImport('app/demo/orders/handlers.ts', 'modules/orders/schema.ts'),
+    true,
+  )
+  assert.equal(
+    allowedImport('app/demo/orders/handlers.ts', 'modules/orders/queries.ts'),
+    false,
+  )
+  // public.ts carries routes and icons, so the portable backend cannot use it.
+  assert.equal(
+    allowedImport('app/demo/orders/handlers.ts', 'modules/orders/public.ts'),
+    false,
+  )
+  assert.equal(
+    allowedImport('app/runtime.ts', 'modules/orders/schema.ts'),
+    false,
+  )
+  assert.equal(
+    portableIssues({
+      'src/app/demo/identity.ts':
+        "export const out = () => sessionStorage.getItem('x')",
+    }).length,
+    1,
+  )
+})
+test('a module .ts file must be classified as portable or web-only', () => {
+  assert.equal(
+    portableIssues({ 'src/modules/a/helpers.ts': 'export const a = 1' }).length,
+    1,
+  )
+  assert.deepEqual(
+    portableIssues({
+      'src/modules/a/helpers.ts':
+        '// Web-only: formats for the browser print view.\nexport const a = 1',
+      'src/modules/a/domain/totals.ts': 'export const total = 1',
+      'src/modules/a/routes.ts': 'export {}',
+      'src/modules/a/contract.check.ts': 'export {}',
+      'src/modules/a/view.tsx': 'export const a = 1',
+      'src/modules/a/helpers.test.ts': 'export {}',
+    }),
+    [],
+  )
+})
+
+test('deep reference modules are reached only through their registration, presenter and demo backend', () => {
+  const page = 'modules/ref-counter/pages/sale.tsx'
+  assert.equal(
+    allowedImport(
+      'modules/requests/pages/list.tsx',
+      'modules/ref-counter/public.ts',
+    ),
+    false,
+  )
+  assert.equal(
+    allowedImport(
+      'modules/ref-schedule/pages/day.tsx',
+      'modules/ref-counter/public.ts',
+    ),
+    false,
+  )
+  assert.equal(
+    allowedImport('app/modules.ts', 'modules/ref-counter/public.ts'),
+    false,
+  )
+  assert.equal(
+    allowedImport('app/shell.tsx', 'modules/ref-counter/public.ts'),
+    false,
+  )
+  assert.equal(
+    allowedImport('app/reference.ts', 'modules/ref-counter/public.ts'),
+    true,
+  )
+  assert.equal(
+    allowedImport(
+      'app/presenter/reference.ts',
+      'modules/ref-counter/presenter.ts',
+    ),
+    true,
+  )
+  assert.equal(
+    allowedImport(
+      'app/demo/reference/counter.ts',
+      'modules/ref-counter/schema.ts',
+    ),
+    true,
+  )
+  assert.equal(
+    allowedImport(
+      'app/demo/reference/counter.ts',
+      'modules/ref-counter/rules.ts',
+    ),
+    false,
+  )
+  assert.equal(allowedImport(page, 'modules/ref-counter/rules.ts'), true)
+  assert.equal(allowedImport(page, 'shared/ui/button.tsx'), true)
+  // The registration files load only behind the flag, from one place each.
+  assert.equal(
+    allowedImport('app/modules.ts', 'app/reference.ts', { dynamic: true }),
+    true,
+  )
+  assert.equal(allowedImport('app/router.tsx', 'app/reference.ts'), false)
+  assert.equal(
+    allowedImport('app/runtime.ts', 'app/demo/reference/index.ts', {
+      dynamic: true,
+    }),
+    true,
+  )
+  assert.equal(
+    allowedImport('app/demo/transport.ts', 'app/demo/reference/index.ts'),
+    false,
+  )
+  assert.equal(
+    allowedImport(
+      'app/demo/reference/index.ts',
+      'app/demo/reference/counter.ts',
+    ),
+    true,
+  )
 })

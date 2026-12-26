@@ -40,7 +40,7 @@ import { BreakdownTable } from './breakdown'
 import { ns } from './messages'
 import { permissions } from './permissions'
 import { reportOptions } from './queries'
-import { resolveReportQuery } from './range'
+import { resolveReportQuery } from './domain/range'
 import { exportReport } from './report-export'
 import { reportPresets, type ReportSearch } from './schema'
 import {
@@ -248,9 +248,9 @@ function Dashboard() {
             checked={search.compare}
             onCheckedChange={(compare) => update({ compare })}
           />
-          <Label htmlFor="compare" className="truncate font-normal">
+          <Label htmlFor="compare" className="min-w-0 font-normal">
             <span className="sr-only md:not-sr-only">{t('compare')}</span>
-            <span className="md:hidden">{t('previous')}</span>
+            <span className="truncate md:hidden">{t('previous')}</span>
           </Label>
         </div>
         {search.compare && (
@@ -293,7 +293,9 @@ function Dashboard() {
           )}
           aria-busy={query.isFetching}
         >
-          <Kpis report={report} />
+          <div data-guide="reports.kpis">
+            <Kpis report={report} />
+          </div>
           <div className="grid gap-3 md:grid-cols-3 lg:gap-4">
             <TrendChart
               report={report}

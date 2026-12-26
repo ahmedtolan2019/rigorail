@@ -6,13 +6,13 @@ them. Each recipe names the working reference to copy from; read it with
 [compose a screen](#compose-any-screen) and the
 [authoring guide](composition-authoring.md).
 
-| Screen | Reference implementation | Gallery variants |
-| --- | --- | --- |
-| [List](#list-screen) | [Requests list](../src/modules/requests/pages/list.tsx) | `inline-table`, `expandable-table`, `gallery`, `master-detail` |
-| [Detail](#detail-screen) | [Request detail](../src/modules/requests/pages/detail.tsx) | `record-tabs`, `customer-360`, `asset-detail`, `profile` |
-| [Create and edit form](#create-and-edit-form) | [Request form](../src/modules/requests/pages/form.tsx) | `wizard`, `conditional-form`, `inline-edit`, `line-items` |
-| [Dashboard or report](#dashboard-or-report) | [Reports](../src/modules/reports/page.tsx) | `dashboard`, `custom-dashboard`, `report-builder`, `pivot` |
-| [Settings](#settings-page) | [Account](../src/modules/account/pages/account.tsx), [Appearance](../src/modules/appearance/page.tsx) | `settings`, `notifications-center` |
+| Screen                                        | Reference implementation                                                                              | Gallery variants                                               |
+| --------------------------------------------- | ----------------------------------------------------------------------------------------------------- | -------------------------------------------------------------- |
+| [List](#list-screen)                          | [Requests list](../src/modules/requests/pages/list.tsx)                                               | `inline-table`, `expandable-table`, `gallery`, `master-detail` |
+| [Detail](#detail-screen)                      | [Request detail](../src/modules/requests/pages/detail.tsx)                                            | `record-tabs`, `customer-360`, `asset-detail`, `profile`       |
+| [Create and edit form](#create-and-edit-form) | [Request form](../src/modules/requests/pages/form.tsx)                                                | `wizard`, `conditional-form`, `inline-edit`, `line-items`      |
+| [Dashboard or report](#dashboard-or-report)   | [Reports](../src/modules/reports/page.tsx)                                                            | `dashboard`, `custom-dashboard`, `report-builder`, `pivot`     |
+| [Settings](#settings-page)                    | [Account](../src/modules/account/pages/account.tsx), [Appearance](../src/modules/appearance/page.tsx) | `settings`, `notifications-center`                             |
 
 ## Start a new domain
 
@@ -27,7 +27,12 @@ them. Each recipe names the working reference to copy from; read it with
    start with the module id, plain functions for writes
    (see [requests queries](../src/modules/requests/queries.ts)). Pages never build
    URLs or request bodies.
-5. Build the screens below, then update `contract.md` and the module `AGENTS.md`.
+5. Put business decisions in `rules.ts` with a test next to it: the next workflow
+   step and the permission it needs, editability, save preconditions (see
+   [requests rules](../src/modules/requests/rules.ts)). Pages render; rules and
+   queries decide. Keep `rules.ts`, `queries.ts` and `schema.ts` free of React and
+   browser APIs; `check:architecture` enforces it.
+6. Build the screens below, then update `contract.md` and the module `AGENTS.md`.
 
 ## Compose any screen
 
@@ -41,13 +46,13 @@ Work in this order; each step decides the next.
    `npm run context -- compositions <view>`, and the recipe below if one fits.
 3. **Assign state owners** before writing JSX:
 
-   | State | Owner | Example |
-   | --- | --- | --- |
+   | State                                                                       | Owner                                              | Example                                                        |
+   | --------------------------------------------------------------------------- | -------------------------------------------------- | -------------------------------------------------------------- |
    | Anything shareable or restorable: filters, sort, page, tab, selected record | URL search, validated by a Zod schema on the route | `requestSearch` in [schema](../src/modules/requests/schema.ts) |
-   | Server data | TanStack Query via `queries.ts` | `listOptions`, `detailOptions` |
-   | Unsaved input | React Hook Form in the form component | Request form |
-   | Transient UI: open dialog, hover, drag | `useState` in the smallest component | `ConfirmAction` |
-   | Per-user UI preferences: columns, layouts | `usePersistentState` (never business data) | Requests column pinning |
+   | Server data                                                                 | TanStack Query via `queries.ts`                    | `listOptions`, `detailOptions`                                 |
+   | Unsaved input                                                               | React Hook Form in the form component              | Request form                                                   |
+   | Transient UI: open dialog, hover, drag                                      | `useState` in the smallest component               | `ConfirmAction`                                                |
+   | Per-user UI preferences: columns, layouts                                   | `usePersistentState` (never business data)         | Requests column pinning                                        |
 
 4. **Split into sections** with explicit props and callbacks; the parent owns the
    state and passes values down. Sections never fetch the parent's data again.
@@ -84,7 +89,11 @@ Copy from the [Requests list](../src/modules/requests/pages/list.tsx) and
 7. **Selection and bulk actions**: `useServerSelection` supports "select all N
    matching" across pages; bulk actions use `ConfirmAction` with chips of the
    affected references and report partial failures.
-8. **Extras when useful**: `useShortcut({ keys: '/', ... })` to focus search and
+8. **Phones**: pass `mobileCard` to `DataTable` (a `Link` to the detail with title,
+   amount, reference, owner, date, category and status); it brings select-all and
+   a sort sheet. Status tabs go in a `ScrollFade`; hide `DataTableViewOptions`
+   below `md`.
+9. **Extras when useful**: `useShortcut({ keys: '/', ... })` to focus search and
    `n` to create;
    export through the backend endpoint with the same filters; `refreshOn` topics
    so the list updates live.
@@ -104,13 +113,19 @@ Copy from the [Request detail](../src/modules/requests/pages/detail.tsx).
    steps run directly; final or destructive ones use `ConfirmAction` with details.
    On success invalidate the module keys and toast the result; on 403 call
    `refreshSession()`. Show any failure with `Failure` above the content: a 409
-   explains that the record changed, and its retry reloads it.
+   explains that the record changed, and its retry reloads it. Make predictable
+   state changes optimistic: `onMutate` cancels the detail query, keeps the
+   previous record and writes the expected status; `onError` writes the previous
+   record back; `onSuccess` stores the server's record, then invalidates.
 5. **Body**: main content in two thirds (description, attachments with
    `FileUpload`, workflow), context in one third (summary values, owner, dates).
    For richer records follow `record-tabs`: lifecycle stepper, metric strip,
    tabs with counts.
 6. **Print**: a Print action plus `print:` grid utilities so the record prints on
    one clean page (see the print browser test).
+7. **Phones**: `useScreen({ title: reference, action })` puts the reference in the
+   stack header and secondary actions (edit, print) in one `ActionMenu`; the next
+   workflow step stays a full-width button; summary values come first.
 
 ## Create and edit form
 
@@ -132,10 +147,17 @@ Copy from the [Request form](../src/modules/requests/pages/form.tsx).
 5. **Saving**: `saveRequest`-style write from `queries.ts`; map server field errors
    with `form.setError`; invalidate list and detail keys; toast; navigate to the
    detail with `ignoreBlocker: true`.
-6. **Leave guard**: `useBlocker` with `withResolver` shows an `AlertDialog` while the
-   form is dirty or saving; `enableBeforeUnload` covers closing the tab.
-7. **Long forms**: sections in cards with a sticky save bar; multi-step flows use
-   `wizard` (validate per step, review before submit).
+6. **Leave guard**: `<UnsavedChangesGuard when={dirty || saving} />` asks before
+   in-app navigation and browser back (a sheet on phones) and lets the browser
+   prompt when the tab closes. On phones, back first closes any open sheet.
+7. **Save bar**: end the `<form>` with `FormActions` (status at the start, Cancel
+   and the primary action at the end). It sticks above the tab bar, and above the
+   on-screen keyboard while a field has focus. Multi-step flows use `wizard`
+   (validate per step, review before submit).
+8. **Form in a dialog**: key it with `useOpenKey(open)` (`shared/hooks/use-open-key`)
+   so each opening starts fresh, or reset when it opens; never on close, which
+   empties the dialog while it fades out. `useLastDefined(record)` keeps the closing
+   dialog showing its record.
 
 ## Dashboard or report
 
@@ -167,11 +189,12 @@ Copy from [Account](../src/modules/account/pages/account.tsx) or
 
 ## Test every screen
 
-| Layer | What to cover | Example |
-| --- | --- | --- |
-| Unit (Vitest) | Schemas, search parsing, pure helpers, permission decisions | [requests form test](../src/modules/requests/pages/form.test.tsx) |
-| Browser (Playwright) | The real user flow: filter, open, act, confirm, see the result; failure and recovery | [template spec](../tests/e2e/template.spec.ts) |
-| Accessibility (axe) | Add the route to [accessibility spec](../tests/e2e/accessibility.spec.ts) | Product screens are audited in light and dark |
+| Layer               | What to cover                                                                           | Example                                                           |
+| ------------------- | --------------------------------------------------------------------------------------- | ----------------------------------------------------------------- |
+| Unit (Vitest)       | Schemas, search parsing, pure helpers, permission decisions                             | [requests form test](../src/modules/requests/pages/form.test.tsx) |
+| Browser flow        | Walk the real flow once in the browser pane: filter, open, act, confirm, see the result | CI spec [template.spec.ts](../tests/e2e/template.spec.ts)         |
+| Accessibility (axe) | Add the route to [accessibility spec](../tests/e2e/accessibility.spec.ts)               | Product screens are audited in light and dark                     |
+| Phone               | 375px overflow, sheets, back, save bar with focus: screenshots, not tests               | CI spec [mobile.spec.ts](../tests/e2e/mobile.spec.ts)             |
 
 Name module-owned browser specs `<module>*.spec.ts` so `module:remove` finds them.
 Run `npm run check:fast` while editing and `npm run check` before finishing.
@@ -180,9 +203,12 @@ Run `npm run check:fast` while editing and `npm run check` before finishing.
 
 - [ ] The decision and its consequence are visible; the primary action is obvious.
 - [ ] All API calls live in `queries.ts`; schemas match `contracts/openapi.yaml`.
+- [ ] Business decisions live in `rules.ts` with tests; pages only render them.
 - [ ] URL holds shareable state; reload and back/forward restore the screen.
 - [ ] Loading, empty, no-match, error, denied and partial states exist.
 - [ ] Business references and names only; no internal ids on screen.
 - [ ] Every locale, RTL, dark mode, 375/1000/1280px reviewed in screenshots.
+- [ ] Phones: overlays use `Modal`/`ActionMenu`/`ResponsivePopover`, lists have
+      `mobileCard`, forms end with `FormActions`, details set `useScreen`.
 - [ ] Keyboard path for every action; axe audit passes.
-- [ ] Browser test for the main flow; `npm run check` passes.
+- [ ] Main flow walked once in the browser pane; screenshots reviewed; `npm run check` passes.

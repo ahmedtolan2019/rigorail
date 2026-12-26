@@ -113,6 +113,10 @@ for (const language of ['en', 'ar'] as const) {
       (lang) => localStorage.setItem('rigorail:language', lang),
       language,
     )
+    test.skip(
+      isMobile,
+      'Phones navigate with the tab bar; the sidebar drawer is the mobileNav "sheet" option.',
+    )
     await page.emulateMedia({ reducedMotion: 'reduce' })
     await page.goto('/requests')
     const trigger = page.locator('[data-sidebar="trigger"]')

@@ -22,7 +22,11 @@ import {
 import { Tabs, TabsList, TabsTrigger } from '@/shared/ui/tabs'
 import { ns } from './messages'
 import type { RequestReport } from './schema'
-import { breakdownRows, type Breakdown, type TableRow } from './report-data'
+import {
+  breakdownRows,
+  type Breakdown,
+  type TableRow,
+} from './domain/report-data'
 
 const rate = (row: {
   approved: number

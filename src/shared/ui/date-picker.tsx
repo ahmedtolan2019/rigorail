@@ -5,7 +5,11 @@ import { cn } from '@/shared/lib/utils'
 import { fromIsoDate, toIsoDate } from '@/shared/lib/date-range'
 import { Button } from './button'
 import { Calendar } from './calendar'
-import { Popover, PopoverContent, PopoverTrigger } from './popover'
+import {
+  ResponsivePopover,
+  ResponsivePopoverContent,
+  ResponsivePopoverTrigger,
+} from './responsive-popover'
 
 /**
  * Single-date field: a trigger button showing the localized date and a calendar
@@ -65,8 +69,8 @@ export function DatePicker({
   ]
   return (
     <div className={cn('relative flex w-full items-center', className)}>
-      <Popover open={open} onOpenChange={setOpen}>
-        <PopoverTrigger asChild>
+      <ResponsivePopover open={open} onOpenChange={setOpen}>
+        <ResponsivePopoverTrigger asChild>
           <Button
             id={id}
             type="button"
@@ -87,8 +91,10 @@ export function DatePicker({
             <span className="truncate">{label}</span>
             <ChevronDown aria-hidden="true" className="ms-auto opacity-50" />
           </Button>
-        </PopoverTrigger>
-        <PopoverContent
+        </ResponsivePopoverTrigger>
+        <ResponsivePopoverContent
+          title={ariaLabel ?? placeholder ?? t('pickDate')}
+          sheetClassName="flex flex-col items-center"
           align={align}
           collisionPadding={12}
           className="w-auto p-0"
@@ -134,8 +140,8 @@ export function DatePicker({
               </Button>
             )}
           </div>
-        </PopoverContent>
-      </Popover>
+        </ResponsivePopoverContent>
+      </ResponsivePopover>
       {clearable && selected && !disabled && (
         <Button
           type="button"

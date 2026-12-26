@@ -11,16 +11,12 @@ import {
   type DateRangePreset,
   type DateRangeValue,
 } from '@/shared/ui/date-range-picker'
-import {
-  Drawer,
-  DrawerContent,
-  DrawerDescription,
-  DrawerFooter,
-  DrawerHeader,
-  DrawerTitle,
-} from '@/shared/ui/drawer'
 import { Input } from '@/shared/ui/input'
-import { Popover, PopoverContent, PopoverTrigger } from '@/shared/ui/popover'
+import {
+  ResponsivePopover,
+  ResponsivePopoverContent,
+  ResponsivePopoverTrigger,
+} from '@/shared/ui/responsive-popover'
 import { Spinner } from '@/shared/ui/spinner'
 
 export interface FilterOption {
@@ -70,76 +66,66 @@ export function DataTableFilters({
   onClearAll: () => void
 }) {
   const { t } = useTranslation()
-  const mobile = useIsMobile()
+  const sheet = useIsMobile()
   const [open, setOpen] = useState(false)
   const active = filters.filter(isActive).length
-  const trigger = (
-    <Button
-      variant="outline"
-      className="gap-1.5 px-3"
-      onClick={mobile ? () => setOpen(true) : undefined}
-      aria-label={active ? `${t('filters')} (${active})` : t('filters')}
-    >
-      <ListFilter aria-hidden="true" />
-      <span className="sr-only sm:not-sr-only">{t('filters')}</span>
-      {active > 0 && (
-        <Badge className="h-5 min-w-5 rounded-full px-1.5 tabular-nums">
-          {active}
-        </Badge>
-      )}
-    </Button>
-  )
-  const body = (
-    <div className="grid gap-5">
-      {filters.map((filter) => (
-        <FilterSection key={filter.id} filter={filter} />
-      ))}
-    </div>
-  )
   const clear = (
     <Button variant="ghost" size="sm" disabled={!active} onClick={onClearAll}>
       {t('clearFilters')}
     </Button>
   )
-  if (mobile)
-    return (
-      <>
-        {trigger}
-        <Drawer open={open} onOpenChange={setOpen}>
-          <DrawerContent>
-            <DrawerHeader>
-              <DrawerTitle>{t('filters')}</DrawerTitle>
-              <DrawerDescription className="sr-only">
-                {t('filters')}
-              </DrawerDescription>
-            </DrawerHeader>
-            <div className="max-h-[60vh] overflow-y-auto px-4">{body}</div>
-            <DrawerFooter className="flex-row justify-between">
-              {clear}
-              <Button onClick={() => setOpen(false)}>{t('done')}</Button>
-            </DrawerFooter>
-          </DrawerContent>
-        </Drawer>
-      </>
-    )
+  const done = (
+    <Button size="sm" onClick={() => setOpen(false)}>
+      {t('done')}
+    </Button>
+  )
   return (
-    <Popover open={open} onOpenChange={setOpen}>
-      <PopoverTrigger asChild>{trigger}</PopoverTrigger>
+    <ResponsivePopover open={open} onOpenChange={setOpen}>
+      <ResponsivePopoverTrigger asChild>
+        <Button
+          variant="outline"
+          className="gap-1.5 px-3"
+          aria-label={active ? `${t('filters')} (${active})` : t('filters')}
+        >
+          <ListFilter aria-hidden="true" />
+          <span className="sr-only sm:not-sr-only">{t('filters')}</span>
+          {active > 0 && (
+            <Badge className="h-5 min-w-5 rounded-full px-1.5 tabular-nums">
+              {active}
+            </Badge>
+          )}
+        </Button>
+      </ResponsivePopoverTrigger>
       {/* Body scrolls within the space Radix reports; actions stay visible. */}
-      <PopoverContent
+      <ResponsivePopoverContent
+        title={t('filters')}
+        footer={
+          <>
+            {clear}
+            {done}
+          </>
+        }
         align="start"
         collisionPadding={12}
         className="flex max-h-[min(36rem,var(--radix-popover-content-available-height))] w-80 flex-col p-0"
       >
-        <div className="min-h-0 flex-1 overflow-y-auto p-4">{body}</div>
-        <div className="flex items-center justify-between border-t px-3 py-2">
-          {clear}
-          <Button size="sm" onClick={() => setOpen(false)}>
-            {t('done')}
-          </Button>
+        <div
+          className={
+            sheet ? 'grid gap-5' : 'min-h-0 flex-1 overflow-y-auto p-4'
+          }
+        >
+          {filters.map((filter) => (
+            <FilterSection key={filter.id} filter={filter} />
+          ))}
         </div>
-      </PopoverContent>
-    </Popover>
+        {!sheet && (
+          <div className="flex items-center justify-between border-t px-3 py-2">
+            {clear}
+            {done}
+          </div>
+        )}
+      </ResponsivePopoverContent>
+    </ResponsivePopover>
   )
 }
 

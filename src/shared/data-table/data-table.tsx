@@ -13,12 +13,21 @@ import {
   type Row,
   type Table as TanstackTable,
 } from '@tanstack/react-table'
-import { useVirtualizer } from '@tanstack/react-virtual'
+import { useVirtualizer, useWindowVirtualizer } from '@tanstack/react-virtual'
 import { useTranslation } from 'react-i18next'
-import { ChevronRight } from 'lucide-react'
+import { ArrowUpDown, ChevronRight } from 'lucide-react'
+import { useIsMobile } from '@/shared/hooks/use-mobile'
 import { cn } from '@/shared/lib/utils'
 import { usePreferences } from '@/shared/preferences/store'
-import { rememberColumnLabels } from './column-labels'
+import { columnLabel, rememberColumnLabels } from './column-labels'
+import {
+  ActionMenu,
+  ActionMenuContent,
+  ActionMenuRadioGroup,
+  ActionMenuRadioItem,
+  ActionMenuSeparator,
+  ActionMenuTrigger,
+} from '@/shared/ui/action-menu'
 import { Button } from '@/shared/ui/button'
 import { Checkbox } from '@/shared/ui/checkbox'
 import { Skeleton } from '@/shared/ui/skeleton'
@@ -42,7 +51,9 @@ declare module '@tanstack/react-table' {
  * refetch indicator, clickable rows and optional row virtualization.
  *
  * Server pagination is the default. Use `virtualize` only for measured large
- * client-side datasets; it needs a bounded `height`.
+ * client-side datasets; it needs a bounded `height`. A table paginated in the
+ * browser (`getPaginationRowModel`) sets `autoResetPageIndex: false`, or every
+ * background refresh or live update sends the reader back to page one.
  */
 export function DataTable<TData>({
   table,
@@ -57,6 +68,7 @@ export function DataTable<TData>({
   className,
   fitViewport = false,
   pinHeader,
+  mobileCard,
 }: {
   table: TanstackTable<TData>
   loading?: boolean
@@ -78,15 +90,26 @@ export function DataTable<TData>({
    * page. Defaults to the person's "Table headers" preference.
    */
   pinHeader?: boolean
+  /**
+   * Phones (below `md`) show one card per row instead of the table: a list maps
+   * 1:1 to a native list screen. Render the row's key facts; make the card itself
+   * the link to the record. Selection and column menus are desktop features.
+   */
+  mobileCard?: (row: Row<TData>) => ReactNode
 }) {
+  const phone = useIsMobile()
   const scroller = useRef<HTMLDivElement>(null)
   const tableElement = useRef<HTMLTableElement>(null)
   const head = useRef<HTMLTableSectionElement>(null)
   const edge = useRef<HTMLDivElement>(null)
   const offsets = usePinnedOffsets(table, tableElement)
   // Lets the view menu name a column after it is hidden.
-  useLayoutEffect(() => rememberColumnLabels(table as never, tableElement.current))
-  const preferred = usePreferences((state) => state.value.tableHeader === 'pinned')
+  useLayoutEffect(() =>
+    rememberColumnLabels(table as never, tableElement.current),
+  )
+  const preferred = usePreferences(
+    (state) => state.value.tableHeader === 'pinned',
+  )
   const fitHeight = useViewportFit(scroller, fitViewport && !virtualize)
   // Every table scrolls with the page and pins its header under the app header. A
   // table that fits its width uses native sticky on the header itself. A wider one
@@ -96,7 +119,15 @@ export function DataTable<TData>({
   const wide = useHorizontalOverflow(scroller, tableElement, pin)
   const floating = useRef<HTMLDivElement>(null)
   const floatingTable = useRef<HTMLTableElement>(null)
-  usePinnedHeader({ scroller, head, edge, floating, floatingTable, enabled: pin, wide })
+  usePinnedHeader({
+    scroller,
+    head,
+    edge,
+    floating,
+    floatingTable,
+    enabled: pin,
+    wide,
+  })
   const rows = table.getRowModel().rows
   const resizable = table.options.enableColumnResizing === true
   const virtualizer = useVirtualizer({
@@ -115,6 +146,20 @@ export function DataTable<TData>({
     ? virtualizer.getTotalSize() - (items[items.length - 1]?.end ?? 0)
     : 0
   const columns = table.getVisibleLeafColumns().length
+  if (mobileCard && phone)
+    return (
+      <CardList
+        table={table}
+        rows={rows}
+        render={mobileCard}
+        loading={loading}
+        fetching={fetching}
+        skeletonRows={skeletonRows}
+        caption={caption}
+        empty={empty}
+        className={className}
+      />
+    )
   // The header rows, for the table and for the pinned copy of a wide table.
   const headerRows = (copy: boolean) =>
     table.getHeaderGroups().map((group) => (
@@ -125,13 +170,19 @@ export function DataTable<TData>({
             colSpan={header.colSpan}
             scope="col"
             data-column={header.column.id}
-            data-pin={copy ? (header.column.getIsPinned() || undefined) : undefined}
+            data-pin={
+              copy ? header.column.getIsPinned() || undefined : undefined
+            }
             style={cellStyle(header.column, resizable, offsets)}
             onClick={
               header.column.id === 'select'
                 ? (event) => {
-                    if (!(event.target as HTMLElement).closest('[role=checkbox]'))
-                      table.toggleAllPageRowsSelected(!table.getIsAllPageRowsSelected())
+                    if (
+                      !(event.target as HTMLElement).closest('[role=checkbox]')
+                    )
+                      table.toggleAllPageRowsSelected(
+                        !table.getIsAllPageRowsSelected(),
+                      )
                   }
                 : undefined
             }
@@ -142,8 +193,12 @@ export function DataTable<TData>({
               header.column.columnDef.meta?.className,
             )}
           >
-            {header.isPlaceholder ? null : flexRender(header.column.columnDef.header, header.getContext())}
-            {!copy && resizable && header.column.getCanResize() && <Resizer header={header} />}
+            {header.isPlaceholder
+              ? null
+              : flexRender(header.column.columnDef.header, header.getContext())}
+            {!copy && resizable && header.column.getCanResize() && (
+              <Resizer header={header} />
+            )}
           </th>
         ))}
       </tr>
@@ -212,7 +267,9 @@ export function DataTable<TData>({
         // not scroll while the pointer is over the table.
         className={cn(
           'relative w-full min-w-0',
-          pin && !wide ? 'overflow-x-clip' : 'overflow-auto overscroll-x-contain',
+          pin && !wide
+            ? 'overflow-x-clip'
+            : 'overflow-auto overscroll-x-contain',
         )}
         style={
           virtualize
@@ -240,7 +297,11 @@ export function DataTable<TData>({
             data-slot="data-table-head"
             className={cn(
               'z-20',
-              pin && !wide ? 'sticky top-(--app-header-height)' : !pin || fitHeight ? 'sticky top-0' : undefined,
+              pin && !wide
+                ? 'sticky top-(--app-header-height)'
+                : !pin || fitHeight
+                  ? 'sticky top-0'
+                  : undefined,
             )}
           >
             {headerRows(false)}
@@ -385,6 +446,207 @@ export function DataTable<TData>({
         </table>
       </div>
     </div>
+  )
+}
+
+/** Cards rendered past this many rows are virtualized against the page scroll. */
+const CARD_VIRTUALIZE_AFTER = 100
+
+function CardList<TData>({
+  table,
+  rows,
+  render,
+  loading,
+  fetching,
+  skeletonRows,
+  caption,
+  empty,
+  className,
+}: {
+  table: TanstackTable<TData>
+  rows: Row<TData>[]
+  render: (row: Row<TData>) => ReactNode
+  loading: boolean
+  fetching: boolean
+  skeletonRows: number
+  caption?: string
+  empty?: ReactNode
+  className?: string
+}) {
+  const list = useRef<HTMLUListElement>(null)
+  const virtual = rows.length > CARD_VIRTUALIZE_AFTER
+  const virtualizer = useWindowVirtualizer({
+    count: rows.length,
+    estimateSize: () => 96,
+    overscan: 8,
+    enabled: virtual,
+    scrollMargin: list.current?.offsetTop ?? 0,
+    useFlushSync: false,
+  })
+  const { t } = useTranslation()
+  const items = virtual ? virtualizer.getVirtualItems() : []
+  // getColumn logs an error for a missing id; tables without selection are normal.
+  const selectable = table
+    .getAllLeafColumns()
+    .some((column) => column.id === 'select')
+  const card =
+    'rounded-xl border bg-card text-card-foreground shadow-xs transition-colors'
+  return (
+    <div
+      data-slot="data-table"
+      data-layout="cards"
+      aria-busy={loading || fetching}
+      className={cn('relative min-w-0', className)}
+    >
+      {/* What the table header does on wide screens: select the page, sort. */}
+      <div className="mb-2.5 flex min-h-11 items-center justify-between gap-3 empty:hidden">
+        {selectable && (
+          <label className="flex min-w-0 items-center gap-4 ps-4 text-sm text-muted-foreground">
+            <Checkbox
+              aria-label={t('selectAll')}
+              checked={
+                table.getIsAllPageRowsSelected() ||
+                (table.getIsSomePageRowsSelected() && 'indeterminate')
+              }
+              onCheckedChange={(value) =>
+                table.toggleAllPageRowsSelected(!!value)
+              }
+              disabled={!rows.some((row) => row.getCanSelect())}
+            />
+            <span aria-hidden="true" className="truncate">
+              {t('selectAll')}
+            </span>
+          </label>
+        )}
+        <CardSort table={table} />
+      </div>
+      {fetching && !loading && (
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-x-0 -top-2 z-10 h-0.5 animate-in overflow-clip rounded-full delay-150 duration-300 fill-mode-backwards fade-in-0"
+        >
+          <div className="h-full w-1/3 animate-progress bg-primary" />
+        </div>
+      )}
+      {loading ? (
+        <ul className="grid gap-2.5" aria-label={caption}>
+          {Array.from({ length: Math.min(skeletonRows, 8) }, (_, index) => (
+            <li key={index} className={cn(card, 'grid gap-2.5 p-4')}>
+              <div className="flex justify-between gap-4">
+                <Skeleton className="h-4 w-1/2" />
+                <Skeleton className="h-4 w-16" />
+              </div>
+              <Skeleton className="h-3 w-2/3" />
+              <Skeleton className="h-5 w-20 rounded-full" />
+            </li>
+          ))}
+        </ul>
+      ) : rows.length === 0 ? (
+        <div className={card}>{empty}</div>
+      ) : (
+        <ul
+          ref={list}
+          aria-label={caption}
+          className={cn(
+            'grid gap-2.5 transition-opacity duration-200',
+            fetching && 'opacity-60',
+            virtual && 'relative block',
+          )}
+          style={virtual ? { height: virtualizer.getTotalSize() } : undefined}
+        >
+          {(virtual
+            ? items.map((item) => ({ row: rows[item.index]!, item }))
+            : rows.map((row) => ({ row, item: undefined }))
+          ).map(({ row, item }) => (
+            <li
+              key={row.id}
+              data-index={item?.index}
+              ref={item ? virtualizer.measureElement : undefined}
+              className={item ? 'absolute inset-x-0 top-0 pb-2.5' : undefined}
+              style={
+                item
+                  ? {
+                      transform: `translateY(${item.start - virtualizer.options.scrollMargin}px)`,
+                    }
+                  : undefined
+              }
+            >
+              <div
+                data-state={row.getIsSelected() ? 'selected' : undefined}
+                className={cn(
+                  card,
+                  'has-[a:active]:bg-accent has-[a:focus-visible]:ring-[3px] has-[a:focus-visible]:ring-ring/50 data-[state=selected]:border-primary/60 data-[state=selected]:bg-primary/5',
+                  selectable && 'flex items-start',
+                )}
+              >
+                {selectable && (
+                  <span className="flex shrink-0 py-4.5 ps-4 pe-1">
+                    <Checkbox
+                      aria-label={t('selectRow')}
+                      checked={row.getIsSelected()}
+                      disabled={!row.getCanSelect()}
+                      onCheckedChange={(value) => row.toggleSelected(!!value)}
+                    />
+                  </span>
+                )}
+                <div className="min-w-0 flex-1">{render(row)}</div>
+              </div>
+            </li>
+          ))}
+        </ul>
+      )}
+    </div>
+  )
+}
+
+/** Phone sort control: the sortable columns and the order, in a sheet. */
+function CardSort<TData>({ table }: { table: TanstackTable<TData> }) {
+  const { t } = useTranslation()
+  const columns = table
+    .getAllLeafColumns()
+    .filter((column) => column.getCanSort())
+  if (columns.length === 0) return null
+  const sorted = table.getState().sorting[0]
+  return (
+    <ActionMenu>
+      <ActionMenuTrigger asChild>
+        <Button variant="ghost" size="sm" className="ms-auto">
+          <ArrowUpDown data-icon="inline-start" />
+          {t('sort')}
+        </Button>
+      </ActionMenuTrigger>
+      <ActionMenuContent align="end" title={t('sort')}>
+        <ActionMenuRadioGroup value={sorted?.id ?? ''}>
+          {columns.map((column) => (
+            <ActionMenuRadioItem
+              key={column.id}
+              value={column.id}
+              onSelect={() => column.toggleSorting(sorted?.desc ?? false)}
+            >
+              {columnLabel(table, column)}
+            </ActionMenuRadioItem>
+          ))}
+        </ActionMenuRadioGroup>
+        <ActionMenuSeparator />
+        <ActionMenuRadioGroup
+          value={sorted ? (sorted.desc ? 'desc' : 'asc') : ''}
+        >
+          {(['asc', 'desc'] as const).map((order) => (
+            <ActionMenuRadioItem
+              key={order}
+              value={order}
+              disabled={!sorted}
+              onSelect={() =>
+                sorted &&
+                table.getColumn(sorted.id)?.toggleSorting(order === 'desc')
+              }
+            >
+              {t(order === 'asc' ? 'sortAscending' : 'sortDescending')}
+            </ActionMenuRadioItem>
+          ))}
+        </ActionMenuRadioGroup>
+      </ActionMenuContent>
+    </ActionMenu>
   )
 }
 
@@ -542,7 +804,9 @@ function usePinnedHeader({
     const copy = wide ? floating.current : null
     const copyTable = wide ? floatingTable.current : null
     const rtl = getComputedStyle(box).direction === 'rtl'
-    const appHeader = () => document.querySelector('[data-slot=app-header]')?.getBoundingClientRect().bottom ?? 0
+    const appHeader = () =>
+      document.querySelector('[data-slot=app-header]')?.getBoundingClientRect()
+        .bottom ?? 0
     const syncColumns = () => {
       if (!copyTable) return
       const real = row.closest('table')!
@@ -556,7 +820,9 @@ function usePinnedHeader({
           return col
         }),
       )
-      for (const control of copyTable.querySelectorAll<HTMLElement>('button, a, input, [tabindex]'))
+      for (const control of copyTable.querySelectorAll<HTMLElement>(
+        'button, a, input, [tabindex]',
+      ))
         control.tabIndex = -1
     }
     const syncScroll = () => {
@@ -566,7 +832,10 @@ function usePinnedHeader({
       copyTable.style.transform = `translate3d(${-shift}px, 0, 0)`
       // Pinned columns stay put while the rest slides, as in the real table.
       copyTable.style.setProperty('--pin-start', `${shift}px`)
-      copyTable.style.setProperty('--pin-end', `${shift - (rtl ? -max : max)}px`)
+      copyTable.style.setProperty(
+        '--pin-end',
+        `${shift - (rtl ? -max : max)}px`,
+      )
     }
     const place = () => {
       line.style.top = `calc(var(--app-header-height) + ${row.offsetHeight}px)`
@@ -580,7 +849,8 @@ function usePinnedHeader({
       const tableBox = box.getBoundingClientRect()
       // Stuck while the header row has left the top and the rows still pass under it.
       const stuck = wide
-        ? row.getBoundingClientRect().bottom <= top && tableBox.bottom > top + row.offsetHeight
+        ? row.getBoundingClientRect().bottom <= top &&
+          tableBox.bottom > top + row.offsetHeight
         : row.getBoundingClientRect().top - tableBox.top > 0.5
       line.style.opacity = stuck ? '1' : '0'
       if (copy) copy.style.visibility = stuck ? 'visible' : 'hidden'
@@ -593,7 +863,10 @@ function usePinnedHeader({
     place()
     check()
     // Capture: the page may scroll the window or a layout element.
-    document.addEventListener('scroll', schedule, { capture: true, passive: true })
+    document.addEventListener('scroll', schedule, {
+      capture: true,
+      passive: true,
+    })
     box.addEventListener('scroll', syncScroll, { passive: true })
     const observer = new ResizeObserver(() => {
       place()

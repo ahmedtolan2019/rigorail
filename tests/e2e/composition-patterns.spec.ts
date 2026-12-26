@@ -111,7 +111,8 @@ test('searchable composition navigation reaches an original screen', async ({
   } else {
     await page.getByRole('combobox').first().click()
     await page
-      .locator('[data-slot=popover-content]')
+      // A popover on tablets, a bottom sheet on phones.
+      .locator('[data-slot=popover-content], [data-vaul-drawer]')
       .getByPlaceholder('Find a pattern…')
       .fill('Scenario planner')
     await page.getByRole('option', { name: /Scenario planner/ }).click()

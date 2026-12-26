@@ -1,4 +1,4 @@
-import type { ArabicPlurals } from './index'
+import type { ArabicPlurals } from './core'
 // Strings for shared UI, transport errors, access decisions and the app shell.
 // Domain strings belong in the owning module's i18n.ts namespace.
 export const en = {
@@ -32,6 +32,8 @@ export const en = {
   limitHint: 'Workspace limit: {{amount}}',
   workspace: 'Workspace',
   demo: 'Local demo',
+  demoRole: 'Viewing as',
+  demoRoleHint: 'Demo: see the app as another person.',
   loading: 'Loading…',
   retry: 'Try again',
   error: 'Something went wrong',
@@ -61,6 +63,7 @@ export const en = {
   offline: 'You are offline. Saving requires a connection.',
   skip: 'Skip to content',
   menu: 'Open navigation',
+  sidebar: 'Navigation',
   close: 'Close',
   configure: 'Configure your application',
   configureHint:
@@ -69,6 +72,7 @@ export const en = {
   switchToDark: 'Switch to dark mode',
   navMain: 'Workspace',
   navSystem: 'System',
+  navReference: 'Reference flows',
   search: 'Search',
   searchPlaceholder: 'Search or jump to…',
   commandPlaceholder: 'Type a page or action…',
@@ -78,6 +82,7 @@ export const en = {
   account: 'Account',
   sortedAscending: 'sorted ascending',
   sortedDescending: 'sorted descending',
+  sort: 'Sort',
   sortAscending: 'Sort ascending',
   sortDescending: 'Sort descending',
   hideColumn: 'Hide column',
@@ -109,9 +114,11 @@ export const en = {
   dateRange: 'Date range',
   pickDate: 'Pick a date',
   rowActions: 'Row actions',
-  gridHint: 'Enter moves down and adds a line. Paste rows copied from Excel into any cell.',
+  gridHint:
+    'Enter moves down and adds a line. Paste rows copied from Excel into any cell.',
   searchFailed: 'Search failed.',
-  moreResults: 'Showing the first matches; {{count}} more. Type to narrow the list.',
+  moreResults:
+    'Showing the first matches; {{count}} more. Type to narrow the list.',
   today: 'Today',
   exportPdf: 'PDF document (.pdf)',
   printPreview: 'Print preview',
@@ -120,6 +127,7 @@ export const en = {
   orientation: 'Page orientation',
   portrait: 'Portrait',
   landscape: 'Landscape',
+  receipt: 'Receipt roll',
   printedBy: 'Generated {{date}} by {{name}}',
   amountsIn: 'Amounts in {{currency}}',
   presets: 'Presets',
@@ -194,7 +202,17 @@ export const en = {
   hiddenColumns_one: 'hidden column',
   undo: 'Undo',
   cannotUndo: 'This cannot be undone.',
+  unsavedTitle: 'Discard unsaved changes?',
+  unsavedHint: 'You have unsaved changes. Leave this page and discard them?',
+  keepEditing: 'Keep editing',
+  discardChanges: 'Discard changes',
   moreCount: '+{{count}} more',
+  actions: 'Actions',
+  back: 'Back',
+  settings: 'Settings',
+  language: 'Language',
+  pageShort: '{{page}} / {{pages}}',
+  pageLoaded: '{{title}}, page loaded',
 }
 export const ar: Record<keyof typeof en, string> &
   ArabicPlurals<keyof typeof en> = {
@@ -224,6 +242,8 @@ export const ar: Record<keyof typeof en, string> &
   limitHint: 'الحد الأقصى لمساحة العمل: {{amount}}',
   workspace: 'مساحة العمل',
   demo: 'عرض تجريبي محلي',
+  demoRole: 'العرض بصفة',
+  demoRoleHint: 'عرض تجريبي: شاهد التطبيق بعين شخص آخر.',
   loading: 'جارٍ التحميل…',
   retry: 'حاول مجددًا',
   error: 'حدث خطأ',
@@ -252,6 +272,7 @@ export const ar: Record<keyof typeof en, string> &
   offline: 'أنت غير متصل بالإنترنت. يتطلب الحفظ اتصالًا.',
   skip: 'انتقل إلى المحتوى',
   menu: 'فتح قائمة التنقل',
+  sidebar: 'التنقل',
   close: 'إغلاق',
   configure: 'إعداد التطبيق',
   configureHint:
@@ -260,6 +281,7 @@ export const ar: Record<keyof typeof en, string> &
   switchToDark: 'التبديل إلى الوضع الداكن',
   navMain: 'مساحة العمل',
   navSystem: 'النظام',
+  navReference: 'تدفقات مرجعية',
   search: 'بحث',
   searchPlaceholder: 'ابحث أو انتقل إلى…',
   commandPlaceholder: 'اكتب اسم صفحة أو إجراء…',
@@ -269,6 +291,7 @@ export const ar: Record<keyof typeof en, string> &
   account: 'الحساب',
   sortedAscending: 'ترتيب تصاعدي',
   sortedDescending: 'ترتيب تنازلي',
+  sort: 'ترتيب',
   sortAscending: 'ترتيب تصاعدي',
   sortDescending: 'ترتيب تنازلي',
   hideColumn: 'إخفاء العمود',
@@ -299,7 +322,8 @@ export const ar: Record<keyof typeof en, string> &
   dateRange: 'الفترة',
   pickDate: 'اختر تاريخًا',
   rowActions: 'إجراءات السطر',
-  gridHint: 'زر Enter ينقل للسطر التالي ويضيف سطرًا جديدًا. الصق صفوفًا منسوخة من Excel في أي خانة.',
+  gridHint:
+    'زر Enter ينقل للسطر التالي ويضيف سطرًا جديدًا. الصق صفوفًا منسوخة من Excel في أي خانة.',
   searchFailed: 'تعذر البحث.',
   moreResults: 'تُعرض أول النتائج، وهناك {{count}} أخرى. اكتب لتضييق القائمة.',
   today: 'اليوم',
@@ -310,6 +334,7 @@ export const ar: Record<keyof typeof en, string> &
   orientation: 'اتجاه الصفحة',
   portrait: 'طولي',
   landscape: 'عرضي',
+  receipt: 'لفة إيصالات',
   printedBy: 'أُنشئ في {{date}} بواسطة {{name}}',
   amountsIn: 'المبالغ بـ {{currency}}',
   presets: 'فترات جاهزة',
@@ -385,5 +410,15 @@ export const ar: Record<keyof typeof en, string> &
   hiddenColumns_one: 'عمود مخفي',
   undo: 'تراجع',
   cannotUndo: 'لا يمكن التراجع عن هذا الإجراء.',
+  unsavedTitle: 'تجاهل التغييرات غير المحفوظة؟',
+  unsavedHint: 'لديك تغييرات غير محفوظة. هل تريد مغادرة الصفحة والتخلي عنها؟',
+  keepEditing: 'متابعة التعديل',
+  discardChanges: 'تجاهل التغييرات',
   moreCount: '+{{count}} أخرى',
+  actions: 'الإجراءات',
+  back: 'رجوع',
+  settings: 'الإعدادات',
+  language: 'اللغة',
+  pageShort: '{{page}} من {{pages}}',
+  pageLoaded: 'تم فتح صفحة {{title}}',
 }

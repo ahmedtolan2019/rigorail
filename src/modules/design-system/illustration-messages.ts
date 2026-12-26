@@ -1,4 +1,5 @@
-import { defineTranslations } from '@/shared/i18n'
+// Web-only: names of the web illustration assets in the builder reference.
+import { defineTranslations } from '@/shared/i18n/core'
 import type { IllustrationName } from '@/shared/ui/illustration'
 
 // Every registered asset needs a localized name and a concrete suggested use.

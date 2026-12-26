@@ -105,17 +105,17 @@ Requirements: Node 24 (see `.nvmrc`) and npm 11.
 
 ### What's inside
 
-| Area | Included |
-| --- | --- |
-| **Shell** | Sidebar or top navigation, ⌘K command palette, `?` shortcut help, breadcrumbs, toasts, route progress, light, dark and system themes, two densities |
-| **Data** | TanStack Query and Router, server data table, saved views, export, reports, live updates (Server-Sent Events) |
-| **Forms and records** | React Hook Form + Zod, field components, confirmations, uploads, print mode, concurrency and leave guards |
-| **Account** | Sign-in with two-step verification, password recovery, SSO entry, account page, session expiry and cross-tab sign-out |
-| **Access** | Permission vocabulary per module, record-level checks, feature flags, plans and quotas |
-| **Localization** | i18n with typed keys and plural forms, RTL support, organization time zones |
-| **Platform** | OpenAPI contract with generated types, error reporting, analytics and Web Vitals hooks, stale-deploy recovery, CSRF and request-ID headers |
-| **Agents** | `AGENTS.md`, focused `npm run context`, screen recipes, composition authoring guide, module scaffolding |
-| **Quality** | Architecture audit, contract conformance, catalog check, bundle budget, Vitest, Playwright on Chromium, Firefox and WebKit, axe accessibility audits |
+| Area                  | Included                                                                                                                                             |
+| --------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **Shell**             | Sidebar or top navigation, ⌘K command palette, `?` shortcut help, breadcrumbs, toasts, route progress, light, dark and system themes, two densities  |
+| **Data**              | TanStack Query and Router, server data table, saved views, export, reports, live updates (Server-Sent Events)                                        |
+| **Forms and records** | React Hook Form + Zod, field components, confirmations, uploads, print mode, concurrency and leave guards                                            |
+| **Account**           | Sign-in with two-step verification, password recovery, SSO entry, account page, session expiry and cross-tab sign-out                                |
+| **Access**            | Permission vocabulary per module, record-level checks, feature flags, plans and quotas                                                               |
+| **Localization**      | i18n with typed keys and plural forms, RTL support, organization time zones                                                                          |
+| **Platform**          | OpenAPI contract with generated types, error reporting, analytics and Web Vitals hooks, stale-deploy recovery, CSRF and request-ID headers           |
+| **Agents**            | `AGENTS.md`, focused `npm run context`, screen recipes, composition authoring guide, module scaffolding                                              |
+| **Quality**           | Architecture audit, contract conformance, catalog check, bundle budget, Vitest, Playwright on Chromium, Firefox and WebKit, axe accessibility audits |
 
 ## Architecture
 
@@ -163,14 +163,14 @@ Read more in [architecture](docs/architecture.md) and the
 Guidance tells agents what good looks like; checks make it stick. `npm run check`
 runs all of these, and CI runs them on every pull request.
 
-| Check | Catches |
-| --- | --- |
-| Architecture audit | Imports across module boundaries, unknown layers, cycles |
-| API contract conformance | Schemas that drift from `contracts/openapi.yaml` |
-| Types and lint | Unsafe code and unused or invalid patterns |
-| Catalog and bundle budget | Undocumented components and bundle bloat |
-| Unit and browser tests | Broken behavior across real user flows |
-| Accessibility audits | WCAG 2.2 AA failures in light and dark, desktop and mobile |
+| Check                     | Catches                                                    |
+| ------------------------- | ---------------------------------------------------------- |
+| Architecture audit        | Imports across module boundaries, unknown layers, cycles   |
+| API contract conformance  | Schemas that drift from `contracts/openapi.yaml`           |
+| Types and lint            | Unsafe code and unused or invalid patterns                 |
+| Catalog and bundle budget | Undocumented components and bundle bloat                   |
+| Unit and browser tests    | Broken behavior across real user flows                     |
+| Accessibility audits      | WCAG 2.2 AA failures in light and dark, desktop and mobile |
 
 <br clear="right" />
 
@@ -187,8 +187,8 @@ Set up a new frontend project from the Rigorail template.
 
 1. Run `npm create rigorail@latest <app-name>` and open the new folder.
    If that is not available, clone https://github.com/ahmedtolan2019/rigorail.
-2. Use the Node version in .nvmrc, then run `npm install` and
-   `npx playwright install chromium`.
+2. Use the Node version in .nvmrc, then run `npm ci`. Browsers are installed
+   only in CI; agents never run Playwright.
 3. Run `npm run check` and report the results honestly.
 4. Start `npm run dev`, open http://localhost:5173 and confirm the demo loads.
 5. Read AGENTS.md, then summarize the architecture, the commands I will use daily,
@@ -200,8 +200,9 @@ Set up a new frontend project from the Rigorail template.
 ```text
 Turn this Rigorail project into <product name>.
 Read AGENTS.md and docs/customization-and-ux.md first.
-- Set the name, default currency, locales and brand colors (src/app/config.ts,
-  src/index.css tokens, index.html, public/theme-init.js storage keys).
+- Set the name, description, default currency, locales and brand colors
+  (src/app/config.ts and the src/index.css tokens; the page title, install
+  manifest and storage keys follow config.ts).
 - Run `npm run module:remove -- compositions --dry-run` and the same for the other
   reference modules, then tell me what removing each would affect. Remove only the
   ones I approve.
@@ -232,8 +233,8 @@ Read docs/screen-recipes.md, then:
    copying from the Requests reference.
 4. Cover loading, empty, error and permission states, localization with RTL
    support, and dark mode.
-5. Add browser tests for the main flow and add the screens to the accessibility spec.
-Run `npm run check` and the relevant Playwright tests before you finish.
+5. Walk the main flow once in the browser pane and review screenshots.
+Run `npm run check` before you finish. Agents never run Playwright locally.
 ```
 
 ### 5. Build a screen from a composition
@@ -253,7 +254,7 @@ Review screenshots at 375, 1000 and 1280px, in RTL and dark mode, then run check
 Review the current changes like a senior frontend engineer.
 Check module boundaries, API calls only in queries.ts, permission and failure
 states, no internal ids on screen, localization with RTL support, keyboard access,
-and tests. Run `npm run check` and the affected Playwright specs. Report findings
+and tests. Run `npm run check`; report findings
 by severity with file and line, then fix the ones I approve.
 ```
 
@@ -279,22 +280,25 @@ src/modules/<domain>/      Business modules with AGENTS.md, contract.md, public.
 src/shared/                UI, data table, export, uploads, i18n, auth, API client
 tests/e2e/                 Playwright flows and accessibility audits
 scripts/                   Architecture audit, catalog, scaffolding, API types
-packages/create-rigorail/  The `npm create rigorail` initializer
 ```
+
+The `npm create rigorail` initializer is in the template repository only:
+https://github.com/ahmedtolan2019/rigorail/tree/main/packages/create-rigorail
 
 ## Scripts
 
-| Command | Purpose |
-| --- | --- |
-| `npm run dev` | Start the app with demo data at http://localhost:5173 |
-| `npm run check:fast` | Lint, architecture, catalog, API types and typecheck while editing |
-| `npm run check` | Full gate: everything above plus unit tests, builds and bundle budget |
-| `npm run test:e2e` | Browser flows and accessibility audits (`E2E_ALL_BROWSERS=1` adds Firefox and WebKit) |
-| `npm run context -- <module>` | Print one module's contract, source map and focused checks |
-| `npm run module:create -- <id>` | Scaffold a checked domain module with a browser test |
-| `npm run module:remove -- <id>` | Remove a module and report remaining references |
-| `npm run api:types` | Regenerate types from `contracts/openapi.yaml` |
-| `npm run build` | Production build for your API (`VITE_APP_MODE=api`) |
+| Command                         | Purpose                                                                             |
+| ------------------------------- | ----------------------------------------------------------------------------------- |
+| `npm run dev`                   | Start the app with demo data at http://localhost:5173                               |
+| `npm run check:fast`            | Lint, architecture, catalog, API types and typecheck while editing                  |
+| `npm run check`                 | Full gate: everything above plus unit tests, builds and bundle budget               |
+| `npm run test:e2e`              | Owner or CI only: browser flows and accessibility audits (never run by agents)      |
+| `npm run check:perf`            | Owner only: LCP, CLS and interaction budgets on the demo build (launches a browser) |
+| `npm run context -- <module>`   | Print one module's contract, source map and focused checks                          |
+| `npm run module:create -- <id>` | Scaffold a checked domain module with its contract, screens and demo backend        |
+| `npm run module:remove -- <id>` | Remove a module and report remaining references                                     |
+| `npm run api:types`             | Regenerate types from `contracts/openapi.yaml`                                      |
+| `npm run build`                 | Production build for your API (`VITE_APP_MODE=api`)                                 |
 
 ## Demo accounts
 
@@ -304,18 +308,18 @@ the two-step code `123456`. These exist only in the local demo backend.
 
 ## Documentation
 
-| Topic | Read |
-| --- | --- |
-| Start here for agents | [AGENTS.md](AGENTS.md) |
-| Building list, detail, form, dashboard and settings screens | [Screen recipes](docs/screen-recipes.md) |
-| Composing and creating screens, quality bar | [Composition authoring](docs/composition-authoring.md), [pattern coverage](docs/pattern-coverage.md) |
-| Layers, state ownership, decisions | [Architecture](docs/architecture.md) |
-| API, session, uploads, live updates | [Backend contract](docs/backend-contract.md) |
-| Branding, layout and localization | [Customization and UX](docs/customization-and-ux.md) |
-| Permissions | [Access control](docs/access-control.md) |
-| Loading and failures | [Error handling](docs/error-handling.md) |
-| Components and kits | [Component catalog](docs/component-catalog.md) |
-| Hosting and release | [Deployment](docs/deployment.md) |
+| Topic                                                       | Read                                                                                                 |
+| ----------------------------------------------------------- | ---------------------------------------------------------------------------------------------------- |
+| Start here for agents                                       | [AGENTS.md](AGENTS.md)                                                                               |
+| Building list, detail, form, dashboard and settings screens | [Screen recipes](docs/screen-recipes.md)                                                             |
+| Composing and creating screens, quality bar                 | [Composition authoring](docs/composition-authoring.md), [pattern coverage](docs/pattern-coverage.md) |
+| Layers, state ownership, decisions                          | [Architecture](docs/architecture.md)                                                                 |
+| API, session, uploads, live updates                         | [Backend contract](docs/backend-contract.md)                                                         |
+| Branding, layout and localization                           | [Customization and UX](docs/customization-and-ux.md)                                                 |
+| Permissions                                                 | [Access control](docs/access-control.md)                                                             |
+| Loading and failures                                        | [Error handling](docs/error-handling.md)                                                             |
+| Components and kits                                         | [Component catalog](docs/component-catalog.md)                                                       |
+| Hosting and release                                         | [Deployment](docs/deployment.md)                                                                     |
 
 ## Support Rigorail
 

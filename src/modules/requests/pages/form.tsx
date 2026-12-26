@@ -4,7 +4,6 @@ import {
   useParams,
   useNavigate,
   Link,
-  useBlocker,
 } from '@tanstack/react-router'
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query'
 import { Controller, useForm, useWatch } from 'react-hook-form'
@@ -14,21 +13,14 @@ import { toast } from 'sonner'
 import { ArrowLeft, CircleAlert, RotateCw } from 'lucide-react'
 import { useServices } from '@/shared/api/services'
 import { AccessBoundary } from '@/shared/auth/access'
-import { useConfiguration, selectRequestLimit } from '@/shared/config/business'
+import { selectRequestLimit } from '@/shared/config/business'
+import { useConfiguration } from '@/shared/config/hooks'
 import { ApiError } from '@/shared/api/client'
 import { money, normalizeNumber, getCurrency } from '@/shared/lib/format'
 import { Alert, AlertDescription, AlertTitle } from '@/shared/ui/alert'
-import {
-  AlertDialog,
-  AlertDialogAction,
-  AlertDialogCancel,
-  AlertDialogContent,
-  AlertDialogDescription,
-  AlertDialogFooter,
-  AlertDialogHeader,
-  AlertDialogTitle,
-} from '@/shared/ui/alert-dialog'
 import { Button } from '@/shared/ui/button'
+import { ConfirmAction } from '@/shared/ui/confirm-action'
+import { UnsavedChangesGuard } from '@/shared/ui/unsaved-changes'
 import {
   Card,
   CardContent,
@@ -60,18 +52,19 @@ import {
   FieldGroup,
 } from '@/shared/ui/field'
 import { Failure } from '@/shared/ui/route-feedback'
+import { FormActions } from '@/shared/ui/form-actions'
 import { DetailSkeleton, PageHeader, backLinkClass } from '@/shared/ui/page'
 import { permissions } from '../permissions'
 import { detailOptions, requestKeys, saveRequest } from '../queries'
 import {
   requestCategories,
   requestInput,
-  toMinorUnits,
   type RequestRecord,
   type RequestInput,
 } from '../schema'
 import { AiSuggestion } from '../ai-suggestion'
 import { categoryIcons } from '../categories'
+import { isEditable, saveBlock } from '../rules'
 import { ns } from '../i18n'
 
 // Shared by /requests/new and /requests/$requestId/edit; list search lives on the parent.
@@ -118,9 +111,8 @@ function FormContent({ record }: { record?: RequestRecord }) {
     navigate = useNavigate()
   const search = listRoute.useSearch()
   const limit = useConfiguration(selectRequestLimit)
-  const editable = !record || record.status === 'draft'
+  const editable = isEditable(record)
   const [serverError, setServerError] = useState<unknown>(null)
-  const [confirmReload, setConfirmReload] = useState(false)
   const form = useForm<RequestInput>({
     resolver: zodResolver(requestInput),
     defaultValues: {
@@ -144,26 +136,23 @@ function FormContent({ record }: { record?: RequestRecord }) {
           : undefined,
       ),
   })
-  // In-app navigation asks with an accessible dialog; closing the tab uses the browser prompt.
-  const blocker = useBlocker({
-    shouldBlockFn: () => mutation.isPending || dirty,
-    enableBeforeUnload: () => dirty || mutation.isPending,
-    withResolver: true,
-  })
   async function save(values: RequestInput) {
     setServerError(null)
-    if (!editable) {
-      setServerError(new ApiError('Record changed', 409, 'conflict'))
-      return
-    }
-    if (!limit.isSuccess) {
-      setServerError(new Error('Configuration unavailable'))
-      return
-    }
-    if (toMinorUnits(values.amount) > limit.data) {
-      form.setError('amount', { message: 'limit' }, { shouldFocus: true })
-      return
-    }
+    const block = saveBlock({
+      record,
+      amount: values.amount,
+      limitMinor: limit.data,
+    })
+    if (block === 'locked')
+      return setServerError(new ApiError('Record changed', 409, 'conflict'))
+    if (block === 'configuration')
+      return setServerError(new Error('Configuration unavailable'))
+    if (block === 'limit')
+      return form.setError(
+        'amount',
+        { message: 'limit' },
+        { shouldFocus: true },
+      )
     try {
       const result = await mutation.mutateAsync(values)
       form.reset(values)
@@ -208,15 +197,18 @@ function FormContent({ record }: { record?: RequestRecord }) {
           <div className="flex flex-col gap-3">
             <Failure error={serverError} />
             {serverError instanceof ApiError && serverError.status === 409 && (
-              <Button
-                type="button"
-                variant="outline"
-                className="w-fit"
-                onClick={() => setConfirmReload(true)}
+              <ConfirmAction
+                title={t('reload')}
+                description={t('confirmReload')}
+                confirmLabel={t('reload')}
+                cancelLabel={t('keepEditing')}
+                onConfirm={() => window.location.reload()}
               >
-                <RotateCw data-icon="inline-start" />
-                {t('reload')}
-              </Button>
+                <Button type="button" variant="outline" className="w-fit">
+                  <RotateCw data-icon="inline-start" />
+                  {t('reload')}
+                </Button>
+              </ConfirmAction>
             )}
           </div>
         )}
@@ -243,6 +235,7 @@ function FormContent({ record }: { record?: RequestRecord }) {
                 <FieldLabel htmlFor="request-title">{t('title')}</FieldLabel>
                 <Input
                   id="request-title"
+                  data-guide="requests.title"
                   readOnly={locked}
                   dir="auto"
                   autoComplete="off"
@@ -270,6 +263,7 @@ function FormContent({ record }: { record?: RequestRecord }) {
                       >
                         <SelectTrigger
                           id="request-category"
+                          data-guide="requests.category"
                           className="w-full"
                           onBlur={field.onBlur}
                         >
@@ -290,7 +284,10 @@ function FormContent({ record }: { record?: RequestRecord }) {
                     )}
                   />
                 </Field>
-                <Field data-invalid={Boolean(errors.amount)}>
+                <Field
+                  data-invalid={Boolean(errors.amount)}
+                  data-guide="requests.amount"
+                >
                   <FieldLabel htmlFor="request-amount">
                     {t('amount')}
                   </FieldLabel>
@@ -372,12 +369,9 @@ function FormContent({ record }: { record?: RequestRecord }) {
         {limit.isError && (
           <Failure error={limit.error} retry={() => void limit.refetch()} />
         )}
-        <div className="sticky bottom-0 z-10 -mx-(--page-space) flex flex-wrap items-center justify-between gap-3 border-t bg-background/95 px-(--page-space) py-3 sm:bottom-4 sm:mx-0 sm:rounded-xl sm:border sm:px-4 sm:shadow-lg">
-          <span
-            role="status"
-            className="flex items-center gap-2 text-sm text-muted-foreground"
-          >
-            {dirty && (
+        <FormActions
+          status={
+            dirty && (
               <>
                 <span
                   aria-hidden="true"
@@ -385,62 +379,26 @@ function FormContent({ record }: { record?: RequestRecord }) {
                 />
                 {t('unsavedLabel')}
               </>
-            )}
-          </span>
-          <div className="flex items-center gap-2">
-            <Button variant="ghost" asChild>
-              <Link to="/requests" search={search}>
-                {t('cancel')}
-              </Link>
-            </Button>
-            <Button
-              type="submit"
-              disabled={!editable || mutation.isPending || !limit.isSuccess}
-            >
-              {mutation.isPending && <Spinner data-icon="inline-start" />}
-              {t(mutation.isPending ? 'saving' : 'save')}
-            </Button>
-          </div>
-        </div>
+            )
+          }
+        >
+          <Button variant="ghost" asChild>
+            <Link to="/requests" search={search}>
+              {t('cancel')}
+            </Link>
+          </Button>
+          <Button
+            type="submit"
+            data-guide="requests.save"
+            disabled={!editable || mutation.isPending || !limit.isSuccess}
+          >
+            {mutation.isPending && <Spinner data-icon="inline-start" />}
+            {t(mutation.isPending ? 'saving' : 'save')}
+          </Button>
+        </FormActions>
       </form>
-      <AlertDialog
-        open={blocker.status === 'blocked'}
-        onOpenChange={(open) => !open && blocker.reset?.()}
-      >
-        <AlertDialogContent>
-          <AlertDialogHeader>
-            <AlertDialogTitle>{t('leaveTitle')}</AlertDialogTitle>
-            <AlertDialogDescription>{t('unsaved')}</AlertDialogDescription>
-          </AlertDialogHeader>
-          <AlertDialogFooter>
-            <AlertDialogCancel onClick={() => blocker.reset?.()}>
-              {t('stay')}
-            </AlertDialogCancel>
-            <AlertDialogAction
-              variant="destructive"
-              onClick={() => blocker.proceed?.()}
-            >
-              {t('leave')}
-            </AlertDialogAction>
-          </AlertDialogFooter>
-        </AlertDialogContent>
-      </AlertDialog>
-      <AlertDialog open={confirmReload} onOpenChange={setConfirmReload}>
-        <AlertDialogContent>
-          <AlertDialogHeader>
-            <AlertDialogTitle>{t('reload')}</AlertDialogTitle>
-            <AlertDialogDescription>
-              {t('confirmReload')}
-            </AlertDialogDescription>
-          </AlertDialogHeader>
-          <AlertDialogFooter>
-            <AlertDialogCancel>{t('stay')}</AlertDialogCancel>
-            <AlertDialogAction onClick={() => window.location.reload()}>
-              {t('reload')}
-            </AlertDialogAction>
-          </AlertDialogFooter>
-        </AlertDialogContent>
-      </AlertDialog>
+      {/* Asks before in-app navigation, browser back or closing the tab. */}
+      <UnsavedChangesGuard when={dirty || mutation.isPending} />
     </>
   )
 }

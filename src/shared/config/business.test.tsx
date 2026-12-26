@@ -3,7 +3,8 @@ import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { expect, test } from 'vitest'
 import { ServicesContext, type Services } from '../api/services'
 import { ApiClient } from '../api/client'
-import { useConfiguration, selectRequestLimit } from './business'
+import { selectRequestLimit } from './business'
+import { useConfiguration } from './hooks'
 
 test('only rerenders a limit consumer when its selected value changes', async () => {
   const client = new QueryClient({

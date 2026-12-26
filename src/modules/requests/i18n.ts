@@ -1,4 +1,4 @@
-import { defineTranslations } from '@/shared/i18n'
+import { defineTranslations } from '@/shared/i18n/core'
 
 // Module-owned strings. Use t('key') with useTranslation(ns); common keys fall back automatically.
 export const ns = defineTranslations(
@@ -51,7 +51,6 @@ export const ns = defineTranslations(
     actions: 'Actions',
     reload: 'Load latest version',
     confirmReload: 'Reloading will discard your unsaved changes. Continue?',
-    unsaved: 'You have unsaved changes. Leave this page and discard them?',
     unsavedLabel: 'Unsaved changes',
     version: 'Version {{version}}',
     aiTitle: 'Writing assistant',
@@ -105,9 +104,6 @@ export const ns = defineTranslations(
     stepPending: 'In review',
     stepApproved: 'Approved',
     reference: 'Reference',
-    leaveTitle: 'Discard unsaved changes?',
-    stay: 'Keep editing',
-    leave: 'Discard changes',
     confirmBulkSubmit: 'Submit {{count}} requests for approval?',
     confirmBulkSubmit_one: 'Submit 1 request for approval?',
     confirmBulkApprove: 'Approve {{count}} requests?',
@@ -175,7 +171,6 @@ export const ns = defineTranslations(
     reload: 'تحميل أحدث نسخة',
     confirmReload:
       'سيؤدي التحميل إلى فقدان التغييرات غير المحفوظة. هل تريد المتابعة؟',
-    unsaved: 'لديك تغييرات غير محفوظة. هل تريد مغادرة الصفحة والتخلي عنها؟',
     unsavedLabel: 'تغييرات غير محفوظة',
     version: 'النسخة {{version}}',
     aiTitle: 'مساعد الكتابة',
@@ -227,9 +222,6 @@ export const ns = defineTranslations(
     stepPending: 'قيد المراجعة',
     stepApproved: 'معتمد',
     reference: 'الرقم المرجعي',
-    leaveTitle: 'تجاهل التغييرات غير المحفوظة؟',
-    stay: 'متابعة التعديل',
-    leave: 'تجاهل التغييرات',
     confirmBulkSubmit: 'إرسال الطلبات للمراجعة؟ ({{count}})',
     confirmBulkSubmit_one: 'إرسال طلب واحد للمراجعة؟',
     confirmBulkApprove: 'اعتماد الطلبات؟ ({{count}})',

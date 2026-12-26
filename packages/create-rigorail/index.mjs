@@ -73,12 +73,13 @@ export function personalizePackage(manifest, name) {
     'keywords',
   ])
     delete next[key]
-  // The initializer is removed from new projects, so drop its test from the gate.
+  // packages/ holds only the initializer and is removed from new projects, so drop it
+  // from every script: a formatter or test run on a missing path fails the gate.
   if (next.scripts)
     next.scripts = Object.fromEntries(
       Object.entries(next.scripts).map(([key, value]) => [
         key,
-        value.replace(/\s+packages\/create-rigorail\/\S+/g, ''),
+        value.replace(/\s+packages(\/\S*)?(?=\s|$)/g, ''),
       ]),
     )
   return next

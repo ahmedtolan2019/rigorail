@@ -10,7 +10,31 @@ export async function createRuntime() {
   // Keep this condition statically replaceable so API builds omit the demo module.
   if (import.meta.env.VITE_APP_MODE === 'demo') {
     const { createDemoTransport } = await import('./demo/transport')
-    const demo = createDemoTransport(permissionCatalog)
+    const { demoDomains } = await import('./demo/registry')
+    // Reference modules' demo backends exist only where the modules do; the inline
+    // condition lets builds without the flag drop them.
+    const reference =
+      import.meta.env.VITE_REFERENCE_SCREENS === 'true'
+        ? (await import('./demo/reference')).referenceDomains
+        : []
+    // Browser storage, when the page may use it (blocked in some private modes).
+    const storage = (get: () => Storage) => {
+      try {
+        return get()
+      } catch {
+        return undefined
+      }
+    }
+    const demo = createDemoTransport(permissionCatalog, {
+      storage: {
+        local: storage(() => localStorage),
+        session: storage(() => sessionStorage),
+      },
+      appId: appConfig.id,
+      domains: [...demoDomains, ...reference],
+      // Simulated teammates stay quiet under browser automation.
+      simulateActivity: !navigator.webdriver,
+    })
     return {
       mode: 'demo' as const,
       aiEnabled: true,

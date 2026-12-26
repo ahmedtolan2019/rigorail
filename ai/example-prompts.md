@@ -19,7 +19,7 @@ Read AGENTS.md and the owning module's AGENTS.md and contract.md before implemen
 [API contract]. Include loading, empty, error, success, and applicable permission
 states, plus localization and RTL behavior. Use the shared error/loading patterns
 and capability checks. Acceptance criteria: [observable list]. Reuse existing UI conventions,
-cover the meaningful behavior with tests, run focused tests and npm run check; use browser tests when the workflow risk warrants them, and document any unmet contract requirements.
+cover the meaningful behavior with tests, run focused tests and npm run check; walk a risky flow once in the browser pane, check screens with pictures, and document any unmet contract requirements.
 
 ## Fix a bug
 

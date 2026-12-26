@@ -1,11 +1,17 @@
 import { spawnSync } from 'node:child_process'
-import { mkdtempSync, symlinkSync } from 'node:fs'
+import { mkdtempSync, readdirSync, readFileSync, symlinkSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import path from 'node:path'
 import { test } from 'node:test'
 import { fileURLToPath } from 'node:url'
 import assert from 'node:assert/strict'
-import { parseArgs, personalizePackage, toPackageName } from './index.mjs'
+import {
+  MAINTAINER_FILES,
+  parseArgs,
+  personalizePackage,
+  toPackageName,
+} from './index.mjs'
+import { namedPaths } from '../../scripts/check-docs.mjs'
 
 test('arguments: directory, ref, install and git flags', () => {
   assert.deepEqual(
@@ -39,6 +45,7 @@ test('the manifest drops template identity and keeps scripts and dependencies', 
       repository: {},
       scripts: {
         dev: 'vite',
+        'format:check': 'prettier --check src packages docs',
         'check:tooling':
           'node --test scripts/a.test.mjs packages/create-rigorail/index.test.mjs',
       },
@@ -52,9 +59,38 @@ test('the manifest drops template identity and keeps scripts and dependencies', 
   assert.equal(next.author, undefined)
   assert.deepEqual(next.scripts, {
     dev: 'vite',
+    'format:check': 'prettier --check src docs',
     'check:tooling': 'node --test scripts/a.test.mjs',
   })
   assert.deepEqual(next.dependencies, { react: '^19' })
+})
+
+test('a new project names none of the files the initializer removes', () => {
+  const root = fileURLToPath(new URL('../../', import.meta.url))
+  const read = (file) => readFileSync(path.join(root, file), 'utf8')
+  const removed = (named) =>
+    MAINTAINER_FILES.some(
+      (file) => named === file || named.startsWith(`${file}/`),
+    )
+
+  const { scripts } = personalizePackage(
+    JSON.parse(read('package.json')),
+    'my-app',
+  )
+  for (const [name, command] of Object.entries(scripts))
+    assert.doesNotMatch(command, /\bpackages\b/, `script ${name}`)
+
+  const guides = ['', 'docs/', 'ai/'].flatMap((dir) =>
+    readdirSync(path.join(root, dir))
+      .filter((name) => name.endsWith('.md'))
+      .map((name) => dir + name),
+  )
+  for (const file of guides.filter((name) => !removed(name)))
+    assert.deepEqual(
+      namedPaths(path.join(root, file), read(file)).filter(removed),
+      [],
+      file,
+    )
 })
 
 test('runs when npm starts it through a node_modules/.bin symlink', () => {

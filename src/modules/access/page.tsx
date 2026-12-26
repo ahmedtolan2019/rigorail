@@ -5,7 +5,7 @@ import { CircleCheck, CircleMinus, FileLock2, RefreshCw } from 'lucide-react'
 import { Failure } from '@/shared/ui/route-feedback'
 import { useCapabilities } from '@/shared/capabilities/hooks'
 import { useServices } from '@/shared/api/services'
-import { useConfiguration } from '@/shared/config/business'
+import { useConfiguration } from '@/shared/config/hooks'
 import { money } from '@/shared/lib/format'
 import { cn } from '@/shared/lib/utils'
 import { Badge } from '@/shared/ui/badge'
@@ -39,7 +39,7 @@ import {
 import { ns } from './i18n'
 
 export default function Access() {
-  const { t } = useTranslation(ns),
+  const { t, i18n } = useTranslation(ns),
     services = useServices(),
     configuration = useConfiguration((value) => value),
     capabilities = useCapabilities((value) => value),
@@ -57,7 +57,13 @@ export default function Access() {
           label: t('persona'),
           value: demo.persona,
           set: demo.setPersona,
-          options: ['manager', 'editor', 'viewer'],
+          options: demo.personas.map((persona) => persona.id),
+          labels: Object.fromEntries(
+            demo.personas.map((persona) => [
+              persona.id,
+              i18n.language === 'ar' ? persona.name.ar : persona.name.en,
+            ]),
+          ) as Record<string, string>,
         },
         {
           id: 'workspace',

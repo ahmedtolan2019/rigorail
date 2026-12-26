@@ -53,7 +53,12 @@ if (
     if (existsSync(path.join(modules, dependency, 'contract.md')))
       console.log(`Public dependency: src/modules/${dependency}/contract.md`)
   console.log(
-    `\nStart with src/modules/${name}/public.ts. For public-contract changes, start a consumer search with:\nrg -n '${name}/public' src/app src/modules\n\nFocused checks: npm run check:fast`,
+    existsSync(path.join(base, 'presenter.ts'))
+      ? `\nPresenter notes: src/modules/${name}/presenter.ts (docs/presenter.md). Update them with the screens; check with npm run check:presenter.`
+      : '\nPresenter notes: none. Add presenter.ts (docs/presenter.md) or keep the routes in exemptRoutes (src/app/presenter/registry.ts).',
+  )
+  console.log(
+    `\nStart with src/modules/${name}/public.ts. For public-contract changes, start a consumer search with:\nrg -n '${name}/public' src/app src/modules\n\nA field or endpoint changes in all of these: contracts/openapi.yaml (then npm run api:types), schema.ts, the demo answer (rg -n "/${name}" src/app/demo), the screens, presenter.ts and i18n.ts in both languages.\n\nFocused checks: npm run check:fast`,
   )
   if (
     files.some(
@@ -62,7 +67,7 @@ if (
   )
     console.log(`npm test -- src/modules/${name}`)
   console.log(
-    'UI workflows: docs/pattern-coverage.md and docs/composition-authoring.md; use npm run context -- compositions <view> for a reference.\nUse the contract for additional affected tests. Browser tests are risk-based.\nUpdate ai/plan.md with the handoff; do not load the entire source tree.',
+    'UI workflows: docs/pattern-coverage.md and docs/composition-authoring.md; use npm run context -- compositions <view> for a reference.\nUse the contract for additional affected tests. Check screens with pictures and walk the flow once in the browser pane (never Playwright).\nUpdate ai/plan.md with the handoff; do not load the entire source tree.',
   )
 }
 

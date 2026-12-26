@@ -38,9 +38,20 @@ export default defineConfig({
         ]
       : []),
   ],
-  webServer: {
-    command: 'npm run dev -- --host 127.0.0.1 --port 4173 --strictPort',
-    url: 'http://127.0.0.1:4173',
-    reuseExistingServer: false,
-  },
+  webServer: [
+    {
+      command: 'npm run dev -- --host 127.0.0.1 --port 4173 --strictPort',
+      url: 'http://127.0.0.1:4173',
+      reuseExistingServer: false,
+    },
+    // The reference server (VITE_REFERENCE_SCREENS=true) for the deep reference
+    // modules; specs opt in with `test.use({ baseURL: referenceURL })`
+    // (tests/e2e/reference.ts).
+    {
+      command:
+        'npm run dev:reference -- --host 127.0.0.1 --port 4174 --strictPort',
+      url: 'http://127.0.0.1:4174',
+      reuseExistingServer: false,
+    },
+  ],
 })

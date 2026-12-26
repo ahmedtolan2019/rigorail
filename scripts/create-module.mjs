@@ -4,8 +4,10 @@ import { fileURLToPath } from 'node:url'
 import * as prettier from 'prettier'
 
 // Scaffolds a domain module the template's way: contract, public API, permissions,
-// eager and lazy strings, schema, queries, a lazy list page and a browser smoke test.
-// The result passes every check; replace the placeholder schema and endpoint next.
+// eager and lazy strings, schema, queries, a lazy list page, presenter notes, a
+// demo backend (src/app/demo/<id>/handlers.ts) and a browser smoke test.
+// The result passes the checks except the presenter note, which still says TODO until
+// someone writes it; replace the placeholder schema, endpoint and note next.
 
 const camel = (id) => id.replace(/-([a-z])/g, (_, c) => c.toUpperCase())
 const pascal = (id) => camel(id).replace(/^./, (c) => c.toUpperCase())
@@ -23,8 +25,8 @@ Read \`contract.md\` before source. Build screens with \`docs/screen-recipes.md\
 (list, detail, form) and keep ${label.toLowerCase()} business rules here;
 other modules consume only \`public.ts\`. Before building screens, find the nearest
 pattern in \`docs/pattern-coverage.md\` and follow \`docs/composition-authoring.md\`.
-Keep translation keys in sync across locales. Focused checks: \`npm test -- src/modules/${id}\`
-and \`npx playwright test tests/e2e/${id}.spec.ts\`.
+Keep translation keys in sync across locales. Focused checks: \`npm test -- src/modules/${id}\`.
+Check screens with pictures and walk the main flow once in the browser pane; never run Playwright.
 `,
     'contract.md': `# ${label} contract
 
@@ -50,7 +52,7 @@ export const ${name}Permissions: readonly PermissionDefinition[] = [
   { action: permissions.read, labelKey: '${id}:permissionRead' },
 ]
 `,
-    'i18n.ts': `import { defineTranslations } from '@/shared/i18n'
+    'i18n.ts': `import { defineTranslations } from '@/shared/i18n/core'
 
 // Eager strings: navigation only. Page strings live in messages.ts.
 export const ns = defineTranslations(
@@ -63,7 +65,7 @@ export const ns = defineTranslations(
   },
 )
 `,
-    'permission-labels.ts': `import { defineTranslations } from '@/shared/i18n'
+    'permission-labels.ts': `import { defineTranslations } from '@/shared/i18n/core'
 
 // Permission labels, read only on the access screens; they load with them, not at startup.
 defineTranslations(
@@ -76,7 +78,7 @@ defineTranslations(
   },
 )
 `,
-    'messages.ts': `import { defineTranslations } from '@/shared/i18n'
+    'messages.ts': `import { defineTranslations } from '@/shared/i18n/core'
 
 // Page strings, loaded with the lazy page. Translate the Arabic values.
 export const ns = defineTranslations(
@@ -92,6 +94,12 @@ export const ns = defineTranslations(
     emptyHint: 'تظهر السجلات هنا عندما يعيدها الخادم.',
   },
 )
+`,
+    'rules.ts': `// Business decisions: what a record allows next and what blocks a save.
+// Pages render; rules and queries decide. Plain TypeScript with no React or
+// browser APIs, so a native app copies it unchanged (docs/porting-to-expo.md).
+// Test every rule in rules.test.ts.
+export {}
 `,
     'schema.ts': `import { z } from 'zod'
 
@@ -139,6 +147,14 @@ export const ${name}Routes = [
   }),
 ] as const
 `,
+    'public.test.ts': `import { expect, test } from 'vitest'
+import { ${name}Module, ${name}Routes } from './public'
+
+test('${id} is registered with its routes and navigation', () => {
+  expect(${name}Module.id).toBe('${id}')
+  expect(${name}Routes.length).toBeGreaterThan(0)
+})
+`,
     'public.ts': `import { linkOptions } from '@tanstack/react-router'
 import { LayoutGrid } from 'lucide-react'
 import type { ModuleDefinition } from '@/shared/routing/module'
@@ -159,6 +175,29 @@ export const ${name}Module = {
   permissionLabels: () => import('./permission-labels'),
   refreshOn: ['${id}'],
 } satisfies ModuleDefinition
+`,
+    'presenter.ts': `import { definePresenter } from '@/shared/presenter/model'
+
+// Presenter notes for client demos (docs/presenter.md). A feature is not done until
+// its screen has a note; raise the tier to 'hero' once a cycle shows it.
+export default definePresenter({
+  module: '${id}',
+  screens: [
+    {
+      route: '/${id}',
+      tier: 'safe',
+      title: { en: '${label}', ar: '${label}' },
+      does: {
+        en: 'TODO: describe what this screen does, in the client’s words.',
+        ar: 'TODO: صف ما تفعله هذه الشاشة بكلمات العميل.',
+      },
+      value: {
+        en: 'TODO: name the client problem this screen solves.',
+        ar: 'TODO: اذكر مشكلة العميل التي تحلها هذه الشاشة.',
+      },
+    },
+  ],
+})
 `,
     'pages/list.tsx': `import { useTranslation } from 'react-i18next'
 import { AccessBoundary } from '@/shared/auth/access'
@@ -200,6 +239,76 @@ function Content() {
   }
 }
 
+/**
+ * The module's part of the demo backend: answers its placeholder endpoint from data
+ * kept in the browser, so screens work in demo builds before the real API exists.
+ */
+export function demoHandlers(id) {
+  const name = camel(id),
+    Name = pascal(id),
+    label = title(id),
+    prefix = id
+      .replace(/[^a-z]/g, '')
+      .slice(0, 3)
+      .toUpperCase()
+  return `import { z } from 'zod'
+import { ${name}Schema, type ${Name}Record } from '@/modules/${id}/schema'
+import type { DemoDomainFactory } from '../kit/domain'
+import { fail, forbidden, json } from '../kit/http'
+import { persisted } from '../kit/storage'
+
+// Demo backend for ${label.toLowerCase()}: answers the agreed endpoints from data kept
+// in this browser, standing in for the real API (docs/demo-playbook.md). Raise the
+// key version whenever the seed or the record shape changes.
+export const createHandlers: DemoDomainFactory = ({ storage, key }) => {
+  const seed = (): ${Name}Record[] =>
+    Array.from({ length: 12 }, (_, index) => ({
+      id: \`${id}-\${index + 1}\`,
+      reference: \`${prefix}-\${1001 + index}\`,
+      name: \`${label} \${index + 1}\`,
+    }))
+  const store = persisted({
+    storage,
+    key: key('${id}', 1),
+    seed,
+    schema: z.array(${name}Schema),
+  })
+  let records = store.load()
+  return {
+    handle(request, url, _actor, allowed) {
+      if (url.pathname !== '/${id}') return undefined
+      if (!allowed('${id}.read')) return forbidden()
+      if (request.method !== 'GET')
+        return fail(405, 'method', 'Method not allowed.')
+      return json({ items: records, total: records.length })
+    },
+    reset() {
+      records = store.reset()
+    },
+  }
+}
+`
+}
+
+/** Adds a module's demo backend to src/app/demo/registry.ts source text. */
+export function registerDemoHandlers(source, id) {
+  const name = `${camel(id)}Handlers`
+  const anchor = "import type { DemoDomainFactory } from './kit/domain'\n"
+  const list = /(export const demoDomains: readonly DemoDomainFactory\[\] = \[)/
+  if (
+    !source.includes(anchor) ||
+    !list.test(source) ||
+    source.includes(`'./${id}/handlers'`)
+  )
+    return null
+  return source
+    .replace(
+      anchor,
+      `${anchor}import { createHandlers as ${name} } from './${id}/handlers'\n`,
+    )
+    .replace(list, `$1\n  ${name},`)
+}
+
 export function registerModule(source, id) {
   const name = camel(id)
   const anchor =
@@ -216,6 +325,26 @@ export function registerModule(source, id) {
       `$1  ${name}Module,\n`,
     )
     .replace(/(export const moduleRoutes = \[\n)/, `$1  ...${name}Routes,\n`)
+}
+
+/** Adds a module's presenter to src/app/presenter/registry.ts source text. */
+export function registerPresenter(source, id) {
+  const name = `${camel(id)}Presenter`
+  const anchor =
+    "import type { ModulePresenter } from '@/shared/presenter/model'\n"
+  const list = /(export const presenters: readonly ModulePresenter\[\] = \[)/
+  if (
+    !source.includes(anchor) ||
+    !list.test(source) ||
+    source.includes(`'@/modules/${id}/presenter'`)
+  )
+    return null
+  return source
+    .replace(
+      anchor,
+      `${anchor}import ${name} from '@/modules/${id}/presenter'\n`,
+    )
+    .replace(list, `$1\n  ${name},`)
 }
 
 async function write(file, content) {
@@ -246,27 +375,42 @@ async function main() {
     process.exitCode = 1
     return
   }
+  const presenterRegistry = 'src/app/presenter/registry.ts'
+  const presenter = registerPresenter(
+    readFileSync(presenterRegistry, 'utf8'),
+    id,
+  )
+  if (!presenter) {
+    console.error(
+      `Could not register ${id} in ${presenterRegistry}; edit it by hand.`,
+    )
+    process.exitCode = 1
+    return
+  }
+  const demoRegistry = 'src/app/demo/registry.ts'
+  const demo = registerDemoHandlers(readFileSync(demoRegistry, 'utf8'), id)
+  if (!demo) {
+    console.error(
+      `Could not register ${id} in ${demoRegistry}; edit it by hand.`,
+    )
+    process.exitCode = 1
+    return
+  }
   for (const [file, content] of Object.entries(moduleFiles(id))) {
     const target = path.join(dir, file)
     mkdirSync(path.dirname(target), { recursive: true })
     await write(target, content)
   }
   await write(registry, registered)
-  await write(
-    `tests/e2e/${id}.spec.ts`,
-    `import { expect, test } from '@playwright/test'
-
-test('${id} opens from navigation', async ({ page }) => {
-  await page.goto('/${id}')
-  await expect(page.getByRole('heading', { level: 1 })).toBeVisible()
-})
-`,
-  )
+  await write(presenterRegistry, presenter)
+  mkdirSync(`src/app/demo/${id}`, { recursive: true })
+  await write(`src/app/demo/${id}/handlers.ts`, demoHandlers(id))
+  await write(demoRegistry, demo)
   console.log(
-    `Created src/modules/${id}, registered it and added tests/e2e/${id}.spec.ts.\n` +
+    `Created src/modules/${id}, registered it (modules, presenter notes and the demo backend in src/app/demo/${id}/handlers.ts) and added src/modules/${id}/public.test.ts.\n` +
       'Next: agree the API, update schema.ts/contract.md and contracts/openapi.yaml,\n' +
       'then follow docs/screen-recipes.md for the list, detail and form screens.\n' +
-      'Run npm run check:fast while editing.',
+      'Write the presenter note (it says TODO until then), then run npm run check:fast while editing.',
   )
 }
 

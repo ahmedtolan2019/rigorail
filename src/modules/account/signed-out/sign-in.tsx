@@ -13,12 +13,16 @@ import { Input } from '@/shared/ui/input'
 import { InputOTP, InputOTPGroup, InputOTPSlot } from '@/shared/ui/input-otp'
 import { Label } from '@/shared/ui/label'
 import { Spinner } from '@/shared/ui/spinner'
-import { signIn, verifyMfa } from '../api'
+import { signIn, verifyMfa } from '../queries'
 import { PasswordInput } from '../components/password-input'
 import { ns } from '../messages'
 import { authPaths, signInInput, type SignInInput } from '../schema'
 import { AuthHeader, AuthLink, AuthMessage } from './shared'
-import { authErrorMessage, type Go, type Notice } from './navigation'
+import {
+  authErrorMessage,
+  type Go,
+  type Notice,
+} from '../domain/auth-navigation'
 
 export interface DemoHints {
   password: string

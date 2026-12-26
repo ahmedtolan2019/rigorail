@@ -1,4 +1,4 @@
-import { defineTranslations } from '@/shared/i18n'
+import { defineTranslations } from '@/shared/i18n/core'
 
 // Strings for the lazy sign-in screens and account page (see i18n.ts for eager labels).
 export const ns = defineTranslations(

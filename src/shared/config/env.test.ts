@@ -23,3 +23,14 @@ test('rejects API base URLs that cannot be safely joined to endpoint paths', () 
   ])
     expect(() => parseEnvironment({ VITE_API_BASE_URL: url })).toThrow()
 })
+
+test('presenter notes default on and accept only on or off', () => {
+  expect(parseEnvironment({ VITE_APP_MODE: 'demo' }).VITE_PRESENTER).toBe('on')
+  expect(
+    parseEnvironment({ VITE_APP_MODE: 'demo', VITE_PRESENTER: 'off' })
+      .VITE_PRESENTER,
+  ).toBe('off')
+  expect(() =>
+    parseEnvironment({ VITE_APP_MODE: 'demo', VITE_PRESENTER: 'yes' }),
+  ).toThrow()
+})

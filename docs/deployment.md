@@ -24,6 +24,10 @@ serve a runtime config file if you need one artifact for several environments.
 - `index.html`, `theme-init.js` and `favicon.svg`: `Cache-Control: no-cache`, so a
   release is picked up on the next visit. Tabs left open on an old release reload
   once when a lazy chunk is gone (`shared/observability/stale-deploy.ts`).
+- Client demo builds: `npm run build:demo` (demo transport, no backend). They
+  include [presenter mode](presenter.md) unless built with `VITE_PRESENTER=off`,
+  for a demo handed to the client without presenter notes. API builds never
+  include it, whatever `VITE_PRESENTER` says.
 - Subpath hosting: build with `VITE_BASE_PATH=/your-path/`. Vite's `base`, the
   router `basepath` and the sign-in screens all follow it (`shared/routing/base.ts`).
 - GitHub Pages: `.github/workflows/pages.yml` publishes the demo to
@@ -69,7 +73,8 @@ Both include `release`. Load analytics only after consent where the law requires
 
 - `npm run check` and the browser suite pass in CI (Chromium, Firefox, WebKit).
 - `npm run check:dependencies` has no moderate or higher advisories.
-- Environment values reviewed; no demo mode in production builds.
+- Environment values reviewed; no demo mode or presenter code in production builds
+  (`check:production` asserts both).
 - Headers above verified on the deployed host; a deep link and a missing asset
   return the right status codes.
 - Error and analytics sinks receive events tagged with the new release.

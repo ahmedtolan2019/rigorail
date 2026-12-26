@@ -12,7 +12,11 @@ import {
   CommandItem,
   CommandList,
 } from './command'
-import { Popover, PopoverContent, PopoverTrigger } from './popover'
+import {
+  ResponsivePopover,
+  ResponsivePopoverContent,
+  ResponsivePopoverTrigger,
+} from './responsive-popover'
 
 export interface ComboboxOption {
   value: string
@@ -73,8 +77,8 @@ function Combobox(props: Props) {
     }
   }
   return (
-    <Popover open={open} onOpenChange={setOpen}>
-      <PopoverTrigger asChild>
+    <ResponsivePopover open={open} onOpenChange={setOpen}>
+      <ResponsivePopoverTrigger asChild>
         <Button
           id={props.id}
           type="button"
@@ -124,14 +128,18 @@ function Combobox(props: Props) {
                   React.createElement(chosen[0]!.icon, {
                     className: 'size-4 shrink-0 text-muted-foreground',
                   })}
-                <span className="truncate" title={chosen[0]!.label}>{chosen[0]!.label}</span>
+                <span className="truncate" title={chosen[0]!.label}>
+                  {chosen[0]!.label}
+                </span>
               </span>
             )}
           </span>
           <ChevronsUpDown className="size-4 shrink-0 opacity-50" />
         </Button>
-      </PopoverTrigger>
-      <PopoverContent
+      </ResponsivePopoverTrigger>
+      <ResponsivePopoverContent
+        title={props['aria-label'] ?? props.placeholder ?? t('selectOption')}
+        sheetClassName="px-2"
         className="w-(--radix-popover-trigger-width) min-w-56 p-0"
         align="start"
       >
@@ -172,8 +180,8 @@ function Combobox(props: Props) {
             </CommandGroup>
           </CommandList>
         </Command>
-      </PopoverContent>
-    </Popover>
+      </ResponsivePopoverContent>
+    </ResponsivePopover>
   )
 }
 

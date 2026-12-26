@@ -37,7 +37,10 @@ for (const route of routes)
           )
         )
       })
-      const groups = new Map<number, { name: string; height: number; top: number }[]>()
+      const groups = new Map<
+        number,
+        { name: string; height: number; top: number }[]
+      >()
       for (const element of controls) {
         const box = element.getBoundingClientRect()
         const key = Math.round((box.top + box.bottom) / 2 / 16)

@@ -8,17 +8,25 @@ import {
   toMinorUnits,
   type RequestFilter,
   type RequestRecord,
-} from '@/modules/requests/public'
+} from '@/modules/requests/schema'
 import {
   createGrantAdapter,
   type PermissionDefinition,
+  type Resource,
   type Session,
 } from '@/shared/auth/model'
 import type { Transport } from '@/shared/api/client'
+import type { DemoPersona } from '@/shared/api/services-model'
 import type { Attachment, PutFile } from '@/shared/uploads/model'
 import type { RealtimeEvent, RealtimeSource } from '@/shared/realtime/events'
 import { createDemoIdentity, DEMO_MFA_CODE, DEMO_PASSWORD } from './identity'
 import { createDemoViews } from './views'
+import { demoDomains } from './registry'
+import { createClock, type DemoClock } from './kit/clock'
+import type { DemoDomainFactory } from './kit/domain'
+import { delay } from './kit/http'
+import { seededRandom } from './kit/random'
+import { demoKey, memoryStore, type KeyValueStore } from './kit/storage'
 
 const catalogTitles: Record<(typeof requestCategories)[number], string[]> = {
   equipment: [
@@ -98,22 +106,25 @@ const people = [
   })),
 ]
 /** Top facet values returned with the list; the rest are found with owner search. */
+/** The permission each bulk command needs, written out so the catalog test reads them. */
+const bulkPermission = {
+  submit: 'requests.submit',
+  approve: 'requests.approve',
+} as const
+/** The permission a record action needs; `edit` is the default for a plain save. */
+function recordPermission(action: string) {
+  if (action === 'submit') return 'requests.submit'
+  if (action === 'approve') return 'requests.approve'
+  return 'requests.edit'
+}
 const OWNER_FACETS = 8
 const DAY = 86_400_000
-/** Seeded data is anchored to the current hour so relative dates stay natural. */
-export const DEMO_NOW = Math.floor(Date.now() / 3_600_000) * 3_600_000
-
-/** Deterministic pseudo-random sequence (mulberry32). */
-function random(seed: number) {
-  return () => {
-    seed = (seed + 0x6d2b79f5) | 0
-    let value = Math.imul(seed ^ (seed >>> 15), 1 | seed)
-    value = (value + Math.imul(value ^ (value >>> 7), 61 | value)) ^ value
-    return ((value ^ (value >>> 14)) >>> 0) / 4294967296
-  }
-}
-function seedRecords(workspaceId: string, count: number): RequestRecord[] {
-  const next = random(workspaceId === 'north' ? 7 : 13)
+function seedRecords(
+  workspaceId: string,
+  count: number,
+  seededAt: number,
+): RequestRecord[] {
+  const next = seededRandom(workspaceId === 'north' ? 7 : 13)
   const pick = <T>(items: readonly T[]) =>
     items[Math.floor(next() * items.length)]!
   return Array.from({ length: count }, (_, index) => {
@@ -135,14 +146,14 @@ function seedRecords(workspaceId: string, count: number): RequestRecord[] {
     const age = index < 2 ? index : Math.floor(next() * 360)
     const created =
       index < 2
-        ? DEMO_NOW - (index + 1) * 3_600_000
-        : DEMO_NOW - age * DAY - Math.floor(next() * DAY)
+        ? seededAt - (index + 1) * 3_600_000
+        : seededAt - age * DAY - Math.floor(next() * DAY)
     // Reference records are always the most recently updated.
     const updated =
       index < 2
-        ? DEMO_NOW - index * 60_000
+        ? seededAt - index * 60_000
         : Math.min(
-            DEMO_NOW - 10 * 60_000,
+            seededAt - 10 * 60_000,
             created + Math.floor(next() * 14) * DAY,
           )
     const status =
@@ -192,39 +203,61 @@ const response = (body: unknown, status = 200) =>
 function matches(
   item: RequestRecord,
   filter: RequestFilter,
-  skip?: keyof RequestFilter,
+  ...skips: (keyof RequestFilter)[]
 ) {
+  const skip = (key: keyof RequestFilter) => skips.includes(key)
   const q = filter.q.toLowerCase()
   return (
     (!q ||
       item.title.toLowerCase().includes(q) ||
       item.reference.toLowerCase().includes(q) ||
       item.description.toLowerCase().includes(q)) &&
-    (skip === 'status' ||
+    (skip('status') ||
       !filter.status.length ||
       filter.status.includes(item.status)) &&
-    (skip === 'category' ||
+    (skip('category') ||
       !filter.category.length ||
       filter.category.includes(item.category)) &&
-    (skip === 'owner' ||
+    (skip('owner') ||
       !filter.owner.length ||
       filter.owner.includes(item.ownerId)) &&
     (!filter.from || item.createdAt.slice(0, 10) >= filter.from) &&
     (!filter.to || item.createdAt.slice(0, 10) <= filter.to)
   )
 }
-function ownerCounts(scoped: RequestRecord[], filter: RequestFilter) {
-  return people
-    .map((person) => ({
-      ...person,
-      count: scoped.filter(
-        (item) => item.ownerId === person.id && matches(item, filter, 'owner'),
-      ).length,
-    }))
-    .sort((a, b) => b.count - a.count || a.name.localeCompare(b.name))
+/**
+ * One pass over the workspace: the matching records plus each facet's counts
+ * (a facet ignores its own filter, so its options show what choosing them gives).
+ */
+function tally(scoped: RequestRecord[], filter: RequestFilter) {
+  const status = new Map<string, number>()
+  const category = new Map<string, number>()
+  const owner = new Map<string, number>()
+  const filtered: RequestRecord[] = []
+  const add = (counts: Map<string, number>, key: string) =>
+    counts.set(key, (counts.get(key) ?? 0) + 1)
+  for (const item of scoped) {
+    if (!matches(item, filter, 'status', 'category', 'owner')) continue
+    const byStatus =
+      !filter.status.length || filter.status.includes(item.status)
+    const byCategory =
+      !filter.category.length || filter.category.includes(item.category)
+    const byOwner = !filter.owner.length || filter.owner.includes(item.ownerId)
+    if (byCategory && byOwner) add(status, item.status)
+    if (byStatus && byOwner) add(category, item.category)
+    if (byStatus && byCategory) add(owner, item.ownerId)
+    if (byStatus && byCategory && byOwner) filtered.push(item)
+  }
+  return { filtered, status, category, owner }
 }
-function ownerFacets(scoped: RequestRecord[], filter: RequestFilter) {
-  const counts = ownerCounts(scoped, filter).filter(
+const collator = new Intl.Collator()
+function ownerCounts(counts: Map<string, number>) {
+  return people
+    .map((person) => ({ ...person, count: counts.get(person.id) ?? 0 }))
+    .sort((a, b) => b.count - a.count || collator.compare(a.name, b.name))
+}
+function ownerFacets(counted: Map<string, number>, filter: RequestFilter) {
+  const counts = ownerCounts(counted).filter(
     (person) => person.count > 0 || filter.owner.includes(person.id),
   )
   const top = counts.slice(0, OWNER_FACETS)
@@ -238,36 +271,109 @@ function ownerFacets(scoped: RequestRecord[], filter: RequestFilter) {
     ownerTotal: counts.length,
   }
 }
-export function createDemoTransport(catalog: readonly PermissionDefinition[]) {
-  let persona = 'manager',
+/** Who the demo can be seen as: the header role switch and presenter cycles use it. */
+export const demoPersonas = [
+  {
+    id: 'manager',
+    name: { en: 'Manager', ar: 'مدير' },
+    hint: {
+      en: 'Approves and manages every request',
+      ar: 'يعتمد الطلبات ويديرها كلها',
+    },
+  },
+  {
+    id: 'editor',
+    name: { en: 'Editor', ar: 'محرر' },
+    hint: {
+      en: 'Creates requests, edits own drafts',
+      ar: 'ينشئ الطلبات ويعدل مسوداته',
+    },
+  },
+  {
+    id: 'viewer',
+    name: { en: 'Viewer', ar: 'مشاهد' },
+    hint: {
+      en: 'Reads requests and reports',
+      ar: 'يطلع على الطلبات والتقارير',
+    },
+  },
+] as const satisfies readonly DemoPersona[]
+
+export interface DemoTransportOptions {
+  /** Seeded requests per workspace; larger sizes exercise handler performance. */
+  sizes?: { north: number; south: number }
+  /** Simulated network latency per request. */
+  latencyMs?: number
+  /**
+   * Where the demo keeps data between visits: `local` outlives the tab, `session`
+   * (sign-out) lasts for the tab. Memory when omitted, so tests start clean.
+   */
+  storage?: { local?: KeyValueStore; session?: KeyValueStore }
+  /** Prefix of every storage key (`appConfig.id`), so two demos never collide. */
+  appId?: string
+  /** Simulated activity by other users; turned off under browser automation. */
+  simulateActivity?: boolean
+  /** Pinned in tests so seeds and timestamps are identical on every run. */
+  clock?: DemoClock
+  /** Product domains asked before the reference handlers (default: `registry.ts`). */
+  domains?: readonly DemoDomainFactory[]
+}
+
+export function createDemoTransport(
+  catalog: readonly PermissionDefinition[],
+  {
+    sizes = { north: 240, south: 180 },
+    latencyMs = 140,
+    storage = {},
+    appId = 'demo',
+    simulateActivity = true,
+    clock = createClock(),
+    domains: factories = demoDomains,
+  }: DemoTransportOptions = {},
+) {
+  let persona: string = 'manager',
     workspace = 'north',
     plan = 'pro',
     requestsEnabled = true
-  const records: RequestRecord[] = [
-    ...seedRecords('north', 240),
-    ...seedRecords('south', 180),
+  const seed = () => [
+    ...seedRecords('north', sizes.north, clock.seededAt),
+    ...seedRecords('south', sizes.south, clock.seededAt),
   ]
-  const identity = createDemoIdentity()
+  const records: RequestRecord[] = seed()
+  const local = storage.local ?? memoryStore()
+  const identity = createDemoIdentity(storage.session)
   const uploads = new Map<string, Attachment>()
   // Live updates: a teammate occasionally approves a pending request in this
   // workspace, as another user would. Off under automation so tests stay stable.
   const listeners = new Set<(event: RealtimeEvent) => void>()
+  const notify = (event: RealtimeEvent) => {
+    for (const listener of listeners) listener(event)
+  }
+  const domains = factories.map((create) =>
+    create({
+      storage: local,
+      key: (name, version) => demoKey(appId, name, version),
+      clock,
+      notify,
+    }),
+  )
   let teammate: ReturnType<typeof setInterval> | undefined
+  // The presenter pauses the simulated teammate while a guided cycle runs.
+  let simulation = true
   function approveAsTeammate() {
-    if (!identity.signedIn) return
+    if (!identity.signedIn || !simulation) return
     const pending = records.find(
       (item) => item.workspaceId === workspace && item.status === 'pending',
     )
     if (!pending) return
     pending.status = 'approved'
     pending.version++
-    pending.updatedAt = new Date().toISOString()
-    for (const notify of listeners)
-      notify({ topic: 'requests', ids: [pending.id] })
+    pending.updatedAt = new Date(clock.now()).toISOString()
+    notify({ topic: 'requests', ids: [pending.id] })
   }
   const events: RealtimeSource = (listener) => {
     listeners.add(listener)
-    if (!teammate && !navigator.webdriver)
+    if (!teammate && simulateActivity)
       teammate = setInterval(approveAsTeammate, 45_000)
     return () => {
       listeners.delete(listener)
@@ -278,7 +384,7 @@ export function createDemoTransport(catalog: readonly PermissionDefinition[]) {
     }
   }
 
-  const savedViews = createDemoViews()
+  let savedViews = createDemoViews()
   function session(): Session {
     const actions =
       persona === 'viewer'
@@ -293,6 +399,10 @@ export function createDemoTransport(catalog: readonly PermissionDefinition[]) {
               'reports.read',
             ]
           : catalog.map((item) => item.action)
+    // Domains grant their own actions to the other personas (kit/domain.ts).
+    if (persona !== 'manager')
+      for (const domain of domains)
+        actions.push(...(domain.grants?.[persona] ?? []))
     return {
       user: { id: 'sam', ...identity.user },
       workspace: {
@@ -311,21 +421,7 @@ export function createDemoTransport(catalog: readonly PermissionDefinition[]) {
     }
   }
   const transport: Transport = async (request) => {
-    await new Promise<void>((resolve, reject) => {
-      if (request.signal.aborted) {
-        reject(request.signal.reason)
-        return
-      }
-      const abort = () => {
-        clearTimeout(timer)
-        reject(request.signal.reason)
-      }
-      const timer = setTimeout(() => {
-        request.signal.removeEventListener('abort', abort)
-        resolve()
-      }, 140)
-      request.signal.addEventListener('abort', abort, { once: true })
-    })
+    await delay(latencyMs, request.signal)
     request.signal.throwIfAborted()
     const url = new URL(request.url),
       path = url.pathname
@@ -340,7 +436,7 @@ export function createDemoTransport(catalog: readonly PermissionDefinition[]) {
     const viewResponse = await savedViews.handle(request, url, actor)
     if (viewResponse) return viewResponse
     const access = createGrantAdapter(actor, catalog)
-    const allowed = (action: string, resource?: RequestRecord) =>
+    const allowed = (action: string, resource?: Resource) =>
       access.decide(action, resource).status === 'allowed'
     const denied = () =>
       response(
@@ -351,12 +447,17 @@ export function createDemoTransport(catalog: readonly PermissionDefinition[]) {
         403,
       )
     if (path === '/session') return response(actor)
+    // Product domains first (registry.ts); the reference handlers below stay as they are.
+    for (const domain of domains) {
+      const answer = await domain.handle(request, url, actor, allowed)
+      if (answer) return answer
+    }
     const requestLimit = actor.workspace.id === 'north' ? 500000 : 250000
     // Rolling 30-day creation quota; the starter plan is deliberately at its limit.
     const used = records.filter(
       (item) =>
         item.workspaceId === actor.workspace.id &&
-        Date.parse(item.createdAt) > DEMO_NOW - 30 * DAY,
+        Date.parse(item.createdAt) > clock.seededAt - 30 * DAY,
     ).length
     const quotaLimit = plan === 'pro' ? null : Math.min(used, 10)
     if (path === '/capabilities')
@@ -436,7 +537,7 @@ export function createDemoTransport(catalog: readonly PermissionDefinition[]) {
         (item) => item.workspaceId === actor.workspace.id,
       )
       return response({
-        items: ownerCounts(scoped, filter)
+        items: ownerCounts(tally(scoped, filter).owner)
           .filter((person) => person.name.toLowerCase().includes(name))
           .slice(0, 20),
       })
@@ -450,7 +551,7 @@ export function createDemoTransport(catalog: readonly PermissionDefinition[]) {
       const scoped = records.filter(
         (item) => item.workspaceId === actor.workspace.id,
       )
-      const filtered = scoped.filter((item) => matches(item, search))
+      const { filtered, ...counts } = tally(scoped, search)
       const key = (item: RequestRecord) =>
         search.sort === 'title'
           ? item.title
@@ -463,28 +564,27 @@ export function createDemoTransport(catalog: readonly PermissionDefinition[]) {
                 : search.sort === 'created'
                   ? item.createdAt
                   : item.updatedAt
+      // Names and titles sort by language; ISO dates, ids and codes by code unit.
+      const text = search.sort === 'title' || search.sort === 'owner'
+      const compare = (left: string, right: string) =>
+        left < right ? -1 : left > right ? 1 : 0
       filtered.sort((a, b) => {
         const left = key(a),
           right = key(b)
         const order =
           typeof left === 'number' && typeof right === 'number'
             ? left - right
-            : String(left).localeCompare(String(right))
-        return (
-          (search.dir === 'asc' ? order : -order) || a.id.localeCompare(b.id)
-        )
+            : text
+              ? collator.compare(String(left), String(right))
+              : compare(String(left), String(right))
+        return (search.dir === 'asc' ? order : -order) || compare(a.id, b.id)
       })
       const facet = <K extends 'status' | 'category'>(
         field: K,
         keys: readonly RequestRecord[K][],
       ) =>
         Object.fromEntries(
-          keys.map((value) => [
-            value,
-            scoped.filter(
-              (item) => item[field] === value && matches(item, search, field),
-            ).length,
-          ]),
+          keys.map((value) => [value, counts[field].get(value) ?? 0]),
         )
       if (path === '/requests/export')
         return response({
@@ -501,7 +601,7 @@ export function createDemoTransport(catalog: readonly PermissionDefinition[]) {
         facets: {
           status: facet('status', ['draft', 'pending', 'approved']),
           category: facet('category', requestCategories),
-          ...ownerFacets(scoped, search),
+          ...ownerFacets(counts.owner, search),
         },
       })
     }
@@ -688,14 +788,14 @@ export function createDemoTransport(catalog: readonly PermissionDefinition[]) {
       for (const id of ids) {
         const item = scoped.find((record) => record.id === id)
         if (!item) failed.push({ id, code: 'not_found' })
-        else if (!allowed(`requests.${action}`, item))
+        else if (!allowed(bulkPermission[action], item))
           failed.push({ id, code: 'forbidden' })
         else if (item.status !== (action === 'approve' ? 'pending' : 'draft'))
           failed.push({ id, code: 'conflict' })
         else {
           item.status = action === 'approve' ? 'approved' : 'pending'
           item.version++
-          item.updatedAt = new Date().toISOString()
+          item.updatedAt = new Date(clock.now()).toISOString()
           succeeded.push(id)
         }
       }
@@ -737,8 +837,8 @@ export function createDemoTransport(catalog: readonly PermissionDefinition[]) {
         ownerName: actor.user.name,
         workspaceId: actor.workspace.id,
         version: 1,
-        createdAt: new Date().toISOString(),
-        updatedAt: new Date().toISOString(),
+        createdAt: new Date(clock.now()).toISOString(),
+        updatedAt: new Date(clock.now()).toISOString(),
         attachments: [],
       })
       records.unshift(item)
@@ -792,7 +892,7 @@ export function createDemoTransport(catalog: readonly PermissionDefinition[]) {
         )
       } else
         return response({ message: 'Method not allowed.', code: 'method' }, 405)
-      item.updatedAt = new Date().toISOString()
+      item.updatedAt = new Date(clock.now()).toISOString()
       return response(item)
     }
     const match = path.match(/^\/requests\/([^/]+)(?:\/(submit|approve))?$/)
@@ -810,7 +910,7 @@ export function createDemoTransport(catalog: readonly PermissionDefinition[]) {
       if (request.method === 'GET')
         return allowed('requests.read', item) ? response(item) : denied()
       const action = match[2] ?? 'edit'
-      if (!allowed(`requests.${action}`, item)) return denied()
+      if (!allowed(recordPermission(action), item)) return denied()
       const body: unknown = await request.json()
       if (
         typeof body !== 'object' ||
@@ -864,7 +964,7 @@ export function createDemoTransport(catalog: readonly PermissionDefinition[]) {
       else
         return response({ message: 'Method not allowed.', code: 'method' }, 405)
       item.version++
-      item.updatedAt = new Date().toISOString()
+      item.updatedAt = new Date(clock.now()).toISOString()
       return response(item)
     }
     return response({ message: 'Endpoint not found.', code: 'not_found' }, 404)
@@ -911,11 +1011,27 @@ export function createDemoTransport(catalog: readonly PermissionDefinition[]) {
     get persona() {
       return persona
     },
+    /** Restores the seeded records, uploads and saved views; sign-in and persona stay. */
+    reset() {
+      records.splice(0, records.length, ...seed())
+      for (const domain of domains) domain.reset()
+      uploads.clear()
+      savedViews = createDemoViews()
+    },
+    /** Pauses (false) or resumes the simulated teammate approvals. */
+    setSimulation(on: boolean) {
+      simulation = on
+    },
+    get simulation() {
+      return simulation
+    },
     get workspace() {
       return workspace
     },
+    /** The personas the demo can switch to, in the order the role switch lists them. */
+    personas: demoPersonas,
     setPersona(value: string) {
-      persona = ['manager', 'editor', 'viewer'].includes(value)
+      persona = demoPersonas.some((item) => item.id === value)
         ? value
         : 'viewer'
     },

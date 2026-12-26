@@ -1,6 +1,10 @@
 import { useState } from 'react'
 import { getCurrency } from '@/shared/lib/format'
-import { PrintDocument, PrintSignatures, PrintTable } from '@/shared/print/print-document'
+import {
+  PrintDocument,
+  PrintSignatures,
+  PrintTable,
+} from '@/shared/print/print-document'
 import { PrintPreview } from '@/shared/print/print-preview'
 import { useTranslation } from 'react-i18next'
 import { toast } from 'sonner'
@@ -27,11 +31,11 @@ import { Button } from '@/shared/ui/button'
 import { Card, CardContent, CardHeader, CardTitle } from '@/shared/ui/card'
 import { ConfirmAction } from '@/shared/ui/confirm-action'
 import {
-  DropdownMenu,
-  DropdownMenuContent,
-  DropdownMenuItem,
-  DropdownMenuTrigger,
-} from '@/shared/ui/dropdown-menu'
+  ActionMenu,
+  ActionMenuContent,
+  ActionMenuItem,
+  ActionMenuTrigger,
+} from '@/shared/ui/action-menu'
 import {
   Table,
   TableBody,
@@ -268,8 +272,8 @@ export default function RecordTabs() {
         }
         actions={
           <>
-            <DropdownMenu>
-              <DropdownMenuTrigger asChild>
+            <ActionMenu>
+              <ActionMenuTrigger asChild>
                 <Button
                   size="icon"
                   variant="outline"
@@ -278,18 +282,18 @@ export default function RecordTabs() {
                 >
                   <MoreHorizontal />
                 </Button>
-              </DropdownMenuTrigger>
-              <DropdownMenuContent align="end">
-                <DropdownMenuItem onClick={() => setPrinting(true)}>
+              </ActionMenuTrigger>
+              <ActionMenuContent align="end">
+                <ActionMenuItem onClick={() => setPrinting(true)}>
                   <Printer />
                   {t('print')}
-                </DropdownMenuItem>
-                <DropdownMenuItem onClick={exportCsv}>
+                </ActionMenuItem>
+                <ActionMenuItem onClick={exportCsv}>
                   <Download />
                   {t('rtExport')}
-                </DropdownMenuItem>
-              </DropdownMenuContent>
-            </DropdownMenu>
+                </ActionMenuItem>
+              </ActionMenuContent>
+            </ActionMenu>
             {!approved ? (
               <ConfirmAction
                 tone="default"
@@ -768,13 +772,27 @@ export default function RecordTabs() {
                 totalsLabel: t('rtTotalWithTax'),
                 columns: [
                   { header: t('rtItem'), value: (line) => line.item },
-                  { header: t('rtQuantity'), value: (line) => line.quantity, format: 'integer' },
-                  { header: t('rtUnitPrice'), value: (line) => line.price / 100, format: 'money' },
-                  { header: t('rtLineTotal'), value: (line) => (line.quantity * line.price) / 100, format: 'money' },
+                  {
+                    header: t('rtQuantity'),
+                    value: (line) => line.quantity,
+                    format: 'integer',
+                  },
+                  {
+                    header: t('rtUnitPrice'),
+                    value: (line) => line.price / 100,
+                    format: 'money',
+                  },
+                  {
+                    header: t('rtLineTotal'),
+                    value: (line) => (line.quantity * line.price) / 100,
+                    format: 'money',
+                  },
                 ],
               }}
             />
-            <PrintSignatures roles={[t('rtRequestedBy'), t('rtApprovedBy'), t('rtReceivedBy')]} />
+            <PrintSignatures
+              roles={[t('rtRequestedBy'), t('rtApprovedBy'), t('rtReceivedBy')]}
+            />
           </PrintDocument>
         </PrintPreview>
       )}

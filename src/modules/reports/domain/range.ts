@@ -1,5 +1,5 @@
 import { fromIsoDate, presetRanges, toIsoDate } from '@/shared/lib/date-range'
-import type { ReportQuery, ReportSearch } from './schema'
+import type { ReportQuery, ReportSearch } from '../schema'
 
 /** Resolves presets to concrete dates; only these fields affect the server query. */
 export function resolveReportQuery(search: ReportSearch): ReportQuery {

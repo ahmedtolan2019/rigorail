@@ -5,14 +5,14 @@ only tool-specific loading instructions. `npm run context -- <module>` gives
 the same scoped handoff to any file-aware agent. Compatibility means documented discovery
 and common shell commands, not a guarantee that every model follows instructions.
 
-| Tool | Entry | Verification status |
-| --- | --- | --- |
-| Codex | Root `AGENTS.md` | Official discovery documentation checked; repo instructions used in this session |
-| Claude Code | `CLAUDE.md` imports `@AGENTS.md` | Local Claude project transcripts and resulting changes reviewed on 2026-11-05; this does not prove every hook/client behavior |
-| Cursor | Root `AGENTS.md` | Official native support checked; no live Cursor task run |
-| GitHub Copilot | `.github/copilot-instructions.md` links to `AGENTS.md` | Repository instructions documented; no live Copilot task run |
-| Gemini CLI | `GEMINI.md` imports `@./AGENTS.md` | Official import syntax checked; CLI not installed/tested here |
-| Other file-aware agents | Explicitly ask the agent to read `AGENTS.md` | Manual fallback; native discovery varies by tool/version |
+| Tool                    | Entry                                                  | Verification status                                                                                                           |
+| ----------------------- | ------------------------------------------------------ | ----------------------------------------------------------------------------------------------------------------------------- |
+| Codex                   | Root `AGENTS.md`                                       | Official discovery documentation checked; repo instructions used in this session                                              |
+| Claude Code             | `CLAUDE.md` imports `@AGENTS.md`                       | Local Claude project transcripts and resulting changes reviewed on 2026-11-05; this does not prove every hook/client behavior |
+| Cursor                  | Root `AGENTS.md`                                       | Official native support checked; no live Cursor task run                                                                      |
+| GitHub Copilot          | `.github/copilot-instructions.md` links to `AGENTS.md` | Repository instructions documented; no live Copilot task run                                                                  |
+| Gemini CLI              | `GEMINI.md` imports `@./AGENTS.md`                     | Official import syntax checked; CLI not installed/tested here                                                                 |
+| Other file-aware agents | Explicitly ask the agent to read `AGENTS.md`           | Manual fallback; native discovery varies by tool/version                                                                      |
 
 ## Start a session
 

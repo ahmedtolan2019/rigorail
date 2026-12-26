@@ -13,14 +13,14 @@ import { useServices } from '@/shared/api/services'
 import { Avatar, AvatarFallback } from '@/shared/ui/avatar'
 import { Button } from '@/shared/ui/button'
 import {
-  DropdownMenu,
-  DropdownMenuContent,
-  DropdownMenuGroup,
-  DropdownMenuItem,
-  DropdownMenuLabel,
-  DropdownMenuSeparator,
-  DropdownMenuTrigger,
-} from '@/shared/ui/dropdown-menu'
+  ActionMenu,
+  ActionMenuContent,
+  ActionMenuGroup,
+  ActionMenuItem,
+  ActionMenuLabel,
+  ActionMenuSeparator,
+  ActionMenuTrigger,
+} from '@/shared/ui/action-menu'
 import {
   SidebarMenu,
   SidebarMenuButton,
@@ -39,7 +39,7 @@ function initials(name: string) {
 /** Account menu: profile, settings shortcuts and sign-out. */
 export function UserMenu({ compact = false }: { compact?: boolean }) {
   const { t } = useTranslation()
-  const { session, mode, signOut } = useServices()
+  const { session, signOut } = useServices()
   const [signingOut, setSigningOut] = useState(false)
   const avatar = (
     <Avatar className="size-8 rounded-lg">
@@ -48,13 +48,10 @@ export function UserMenu({ compact = false }: { compact?: boolean }) {
       </AvatarFallback>
     </Avatar>
   )
-  const workspace =
-    mode === 'demo'
-      ? t(session.workspace.id === 'north' ? 'north' : 'south')
-      : session.workspace.name
+  const workspace = session.workspace.name
   const content = (
-    <DropdownMenuContent align="end" className="w-60" sideOffset={8}>
-      <DropdownMenuLabel className="flex items-center gap-2 font-normal">
+    <ActionMenuContent align="end" className="w-60" sideOffset={8}>
+      <ActionMenuLabel className="flex items-center gap-2 font-normal">
         {avatar}
         <span className="grid min-w-0 leading-tight">
           <span className="truncate font-medium">{session.user.name}</span>
@@ -62,30 +59,30 @@ export function UserMenu({ compact = false }: { compact?: boolean }) {
             {session.user.email ?? workspace}
           </span>
         </span>
-      </DropdownMenuLabel>
-      <DropdownMenuSeparator />
-      <DropdownMenuGroup>
-        <DropdownMenuItem asChild>
+      </ActionMenuLabel>
+      <ActionMenuSeparator />
+      <ActionMenuGroup>
+        <ActionMenuItem asChild>
           <Link to="/account">
             <UserRound />
             {t('account:navigation')}
           </Link>
-        </DropdownMenuItem>
-        <DropdownMenuItem asChild>
+        </ActionMenuItem>
+        <ActionMenuItem asChild>
           <Link to="/appearance">
             <Palette />
             {t('appearance:navigation')}
           </Link>
-        </DropdownMenuItem>
-        <DropdownMenuItem asChild>
+        </ActionMenuItem>
+        <ActionMenuItem asChild>
           <Link to="/access">
             <ShieldCheck />
             {t('access:navigation')}
           </Link>
-        </DropdownMenuItem>
-      </DropdownMenuGroup>
-      <DropdownMenuSeparator />
-      <DropdownMenuItem
+        </ActionMenuItem>
+      </ActionMenuGroup>
+      <ActionMenuSeparator />
+      <ActionMenuItem
         disabled={signingOut}
         onSelect={async () => {
           setSigningOut(true)
@@ -99,13 +96,13 @@ export function UserMenu({ compact = false }: { compact?: boolean }) {
       >
         <LogOut />
         {t('account:signOut')}
-      </DropdownMenuItem>
-    </DropdownMenuContent>
+      </ActionMenuItem>
+    </ActionMenuContent>
   )
   if (compact)
     return (
-      <DropdownMenu>
-        <DropdownMenuTrigger asChild>
+      <ActionMenu>
+        <ActionMenuTrigger asChild>
           <Button
             variant="ghost"
             size="icon"
@@ -114,15 +111,15 @@ export function UserMenu({ compact = false }: { compact?: boolean }) {
           >
             {avatar}
           </Button>
-        </DropdownMenuTrigger>
+        </ActionMenuTrigger>
         {content}
-      </DropdownMenu>
+      </ActionMenu>
     )
   return (
     <SidebarMenu>
       <SidebarMenuItem>
-        <DropdownMenu>
-          <DropdownMenuTrigger asChild>
+        <ActionMenu>
+          <ActionMenuTrigger asChild>
             <SidebarMenuButton
               size="lg"
               className="data-[state=open]:bg-sidebar-accent"
@@ -139,9 +136,9 @@ export function UserMenu({ compact = false }: { compact?: boolean }) {
               </span>
               <ChevronsUpDown className="ms-auto size-4 text-muted-foreground" />
             </SidebarMenuButton>
-          </DropdownMenuTrigger>
+          </ActionMenuTrigger>
           {content}
-        </DropdownMenu>
+        </ActionMenu>
       </SidebarMenuItem>
     </SidebarMenu>
   )

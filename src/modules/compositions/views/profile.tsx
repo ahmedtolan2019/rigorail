@@ -17,13 +17,13 @@ import { Badge } from '@/shared/ui/badge'
 import { Button } from '@/shared/ui/button'
 import { Card, CardContent, CardHeader, CardTitle } from '@/shared/ui/card'
 import {
-  Dialog,
-  DialogContent,
-  DialogDescription,
-  DialogHeader,
-  DialogTitle,
-  DialogTrigger,
-} from '@/shared/ui/dialog'
+  Modal,
+  ModalContent,
+  ModalDescription,
+  ModalHeader,
+  ModalTitle,
+  ModalTrigger,
+} from '@/shared/ui/modal'
 import { Label } from '@/shared/ui/label'
 import { Textarea } from '@/shared/ui/textarea'
 import { ns } from '../messages'
@@ -216,20 +216,20 @@ export default function Profile() {
                 {t('sendEmail')}
               </a>
             </Button>
-            <Dialog open={open} onOpenChange={setOpen}>
-              <DialogTrigger asChild>
+            <Modal open={open} onOpenChange={setOpen}>
+              <ModalTrigger asChild>
                 <Button className="flex-1 sm:flex-none">
                   <MessageSquare data-icon="inline-start" />
                   {t('message')}
                 </Button>
-              </DialogTrigger>
-              <DialogContent>
-                <DialogHeader>
-                  <DialogTitle>
+              </ModalTrigger>
+              <ModalContent>
+                <ModalHeader>
+                  <ModalTitle>
                     {t('profileDraft')} · {person.name}
-                  </DialogTitle>
-                  <DialogDescription>{t('profileDraftHint')}</DialogDescription>
-                </DialogHeader>
+                  </ModalTitle>
+                  <ModalDescription>{t('profileDraftHint')}</ModalDescription>
+                </ModalHeader>
                 <Label htmlFor="profile-message">{t('profileDraft')}</Label>
                 <Textarea
                   id="profile-message"
@@ -246,8 +246,8 @@ export default function Profile() {
                 >
                   {t('profileSave')}
                 </Button>
-              </DialogContent>
-            </Dialog>
+              </ModalContent>
+            </Modal>
           </>
         }
       />

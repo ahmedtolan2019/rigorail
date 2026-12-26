@@ -202,7 +202,10 @@ export function FileUpload({
         </>
       )}
       {(value.length > 0 || pending.length > 0) && (
-        <ul className="grid gap-2 sm:grid-cols-2 print:grid-cols-1" aria-label={label}>
+        <ul
+          className="grid gap-2 sm:grid-cols-2 print:grid-cols-1"
+          aria-label={label}
+        >
           {value.map((item) => {
             const Icon = fileIcon(item.type)
             return (

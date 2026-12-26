@@ -1,6 +1,5 @@
 import { afterEach, expect, test } from 'vitest'
-import '@/shared/i18n'
-import i18n from '@/shared/i18n'
+import i18n from '@/shared/i18n/core'
 import { configureTimeZone, date, dateTime, getTimeZone, money } from './format'
 
 afterEach(() => configureTimeZone(undefined))

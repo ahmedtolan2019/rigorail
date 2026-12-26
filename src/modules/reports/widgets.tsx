@@ -39,7 +39,12 @@ import { Progress } from '@/shared/ui/progress'
 import { ToggleGroup, ToggleGroupItem } from '@/shared/ui/toggle-group'
 import { ns } from './messages'
 import type { RequestReport } from './schema'
-import { change } from './range'
+import { change } from './domain/range'
+
+// Series draw in briefly; reduced motion (and print) shows them at once.
+const animate =
+  typeof window === 'undefined' ||
+  !window.matchMedia('(prefers-reduced-motion: reduce)').matches
 
 const percent = (value: number, digits = 0) =>
   new Intl.NumberFormat(undefined, {
@@ -327,6 +332,7 @@ export function TrendChart({
               stroke="var(--color-created)"
               strokeWidth={2}
               animationDuration={500}
+              isAnimationActive={animate}
             />
             <Area
               dataKey="approved"
@@ -335,6 +341,7 @@ export function TrendChart({
               stroke="var(--color-approved)"
               strokeWidth={2}
               animationDuration={500}
+              isAnimationActive={animate}
             />
             {report.previous && (
               <Line
@@ -345,6 +352,7 @@ export function TrendChart({
                 strokeWidth={1.5}
                 dot={false}
                 animationDuration={500}
+                isAnimationActive={animate}
               />
             )}
             <ChartLegend content={<ChartLegendContent />} />
@@ -390,6 +398,7 @@ export function StatusChart({ report }: { report: RequestReport }) {
               strokeWidth={3}
               stroke="var(--card)"
               animationDuration={500}
+              isAnimationActive={animate}
             >
               {data.map((item) => (
                 <Cell key={item.status} fill={item.fill} />
@@ -526,6 +535,7 @@ export function CategoryChart({
               className="cursor-pointer"
               onClick={(_, index) => onSelect(data[index]!.key)}
               animationDuration={500}
+              isAnimationActive={animate}
             />
             <Bar
               dataKey="approved"
@@ -534,6 +544,7 @@ export function CategoryChart({
               className="cursor-pointer"
               onClick={(_, index) => onSelect(data[index]!.key)}
               animationDuration={500}
+              isAnimationActive={animate}
             />
           </BarChart>
         </ChartContainer>

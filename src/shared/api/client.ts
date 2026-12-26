@@ -100,12 +100,19 @@ export class ApiClient {
       )
     }
     const result = schema.safeParse(value)
-    if (!result.success)
+    if (!result.success) {
+      // The message stays generic for users; the developer sees which field broke.
+      if (import.meta.env.DEV)
+        console.error(
+          `Response from ${path} does not match its schema:`,
+          result.error.issues,
+        )
       throw new ApiError(
         'The service response did not match its contract.',
         response.status,
         'invalid_response',
       )
+    }
     return result.data
   }
 }

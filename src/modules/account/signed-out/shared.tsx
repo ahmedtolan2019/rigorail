@@ -2,7 +2,7 @@ import type { ReactNode } from 'react'
 import { CircleAlert, CircleCheck, Info } from 'lucide-react'
 import { cn } from '@/shared/lib/utils'
 import { withBase } from '@/shared/routing/base'
-import type { AuthPath, Go } from './navigation'
+import type { AuthPath, Go } from '../domain/auth-navigation'
 
 export function AuthHeader({
   icon,

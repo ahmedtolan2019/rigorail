@@ -3,6 +3,17 @@ import { compositionViews } from '../../src/modules/compositions/views'
 
 // Compositions-owned browser coverage. Removing the module removes this file.
 
+/**
+ * Phones pin a tab bar over the bottom of the page and Playwright's own scrolling
+ * ignores scroll-padding, so it can press a button half hidden under the bar.
+ * Scroll it fully into view first, as a person would.
+ */
+async function submitVendor(page: Page) {
+  const button = page.getByRole('button', { name: 'Submit vendor' })
+  await button.evaluate((node) => node.scrollIntoView({ block: 'center' }))
+  await button.click()
+}
+
 /** Picks an option in a Radix Select identified by its label. */
 async function choose(page: Page, label: string, option: string | RegExp) {
   await page.getByLabel(label, { exact: true }).click()
@@ -39,7 +50,7 @@ test.describe('compositions', () => {
   }) => {
     await page.goto('/compositions?view=conditional-form')
     await page.getByLabel('Company name', { exact: true }).fill('Acme Supplies')
-    await page.getByRole('button', { name: 'Submit vendor' }).click()
+    await submitVendor(page)
     await expect(
       page.getByLabel('Commercial registration', { exact: true }),
     ).toHaveAttribute('aria-invalid', 'true')
@@ -54,12 +65,12 @@ test.describe('compositions', () => {
     await page.getByLabel('Role', { exact: true }).fill('Buyer')
     await page.getByRole('button', { name: 'Add contact' }).click()
     await expect(page.getByLabel('Name', { exact: true })).toHaveCount(2)
-    await page.getByRole('button', { name: 'Submit vendor' }).click()
+    await submitVendor(page)
     await expect(
       page.getByLabel('Name', { exact: true }).nth(1),
     ).toHaveAttribute('aria-invalid', 'true')
     await page.getByRole('button', { name: 'Remove contact 2' }).click()
-    await page.getByRole('button', { name: 'Submit vendor' }).click()
+    await submitVendor(page)
     await expect(page.getByText('Vendor submitted for review.')).toBeVisible()
     await expect(page.getByLabel('Company name', { exact: true })).toHaveValue(
       '',

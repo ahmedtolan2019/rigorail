@@ -1,5 +1,5 @@
 // @vitest-environment node
-import { expect, test } from 'vitest'
+import { expect, test, vi } from 'vitest'
 import { z } from 'zod'
 import { ApiClient } from '@/shared/api/client'
 import { requestPermissions, requestSchema } from '@/modules/requests/public'
@@ -8,6 +8,10 @@ import {
   requestReportSchema,
 } from '@/modules/reports/public'
 import { createDemoTransport } from './transport'
+import { createClock } from './kit/clock'
+import type { DemoDomainFactory } from './kit/domain'
+import { fail, json } from './kit/http'
+import { memoryStore, persisted } from './kit/storage'
 
 const list = z.object({
   items: z.array(requestSchema),
@@ -222,4 +226,152 @@ test('owner facets stay small and owner search scales to large rosters', async (
   expect(found.items.every((item) => /karim/i.test(item.name))).toBe(true)
   const counts = found.items.map((item) => item.count)
   expect(counts).toEqual([...counts].sort((a, b) => b - a))
+})
+
+test('reset restores the seeded records and saved views', async () => {
+  const { demo, api } = setup()
+  const total = async () => (await api.request('/requests?size=10', list)).total
+  const before = await total()
+  const item = await api.request('/requests', requestSchema, {
+    method: 'POST',
+    body: JSON.stringify({
+      title: 'Temporary',
+      category: 'training',
+      description: '',
+      amount: '10',
+    }),
+  })
+  const reference = await api.request('/requests?size=10', list)
+  const seeded = reference.items.find(
+    (record) => record.status === 'draft' && record.id !== item.id,
+  )!
+  await api.request(`/requests/${seeded.id}`, requestSchema, {
+    method: 'PATCH',
+    body: JSON.stringify({
+      title: 'Changed',
+      category: seeded.category,
+      description: '',
+      amount: '1',
+      version: seeded.version,
+    }),
+  })
+  expect(await total()).toBe(before + 1)
+  demo.reset()
+  expect(await total()).toBe(before)
+  await expect(
+    api.request(`/requests/${item.id}`, requestSchema),
+  ).rejects.toMatchObject({ status: 404 })
+  expect(
+    (await api.request(`/requests/${seeded.id}`, requestSchema)).title,
+  ).not.toBe('Changed')
+})
+
+test('the simulated teammate approves only while simulation is on', async () => {
+  vi.useFakeTimers()
+  try {
+    const { demo } = setup()
+    const events: unknown[] = []
+    const stop = demo.events((event) => events.push(event))
+    demo.setSimulation(false)
+    expect(demo.simulation).toBe(false)
+    await vi.advanceTimersByTimeAsync(46_000)
+    expect(events).toEqual([])
+    demo.setSimulation(true)
+    await vi.advanceTimersByTimeAsync(46_000)
+    expect(events).toEqual([{ topic: 'requests', ids: [expect.any(String)] }])
+    stop()
+  } finally {
+    vi.useRealTimers()
+  }
+})
+
+test('the list handler answers within 100 ms at 5,000 records', async () => {
+  const demo = createDemoTransport(
+    [...requestPermissions, ...reportPermissions],
+    // Handler time only: no simulated network latency.
+    { sizes: { north: 5000, south: 0 }, latencyMs: 0 },
+  )
+  const api = new ApiClient('https://demo.local', demo.transport)
+  const queries = [
+    '/requests?page=1&size=50',
+    '/requests?status=pending&category=equipment&sort=amount&dir=desc&size=50',
+    '/requests?q=equipment&sort=title&dir=asc&page=3&size=20',
+  ]
+  // Warm up once (JIT), then take the slowest of several rounds.
+  for (const path of queries) await api.request(path, list)
+  let slowest = 0
+  for (let round = 0; round < 3; round++)
+    for (const path of queries) {
+      const started = performance.now()
+      const page = await api.request(path, list)
+      slowest = Math.max(slowest, performance.now() - started)
+      expect(page.total).toBeGreaterThan(0)
+    }
+  expect(slowest).toBeLessThanOrEqual(100)
+})
+
+test('registered demo domains answer first, persist through the given storage and reset with the demo', async () => {
+  const local = memoryStore()
+  const counter = z.object({ count: z.number(), actor: z.string() })
+  const orders: DemoDomainFactory = ({ storage, key, clock, notify }) => {
+    const store = persisted({
+      storage,
+      key: key('orders', 1),
+      seed: () => ({ count: 0, at: clock.seededAt }),
+    })
+    let data = store.load()
+    return {
+      handle(request, url, actor, allowed) {
+        if (url.pathname !== '/orders') return undefined
+        if (!allowed('requests.create')) return fail(403, 'forbidden', 'No.')
+        if (request.method === 'POST') {
+          data.count++
+          store.save(data)
+          notify({ topic: 'orders', ids: [] })
+        }
+        return json({ count: data.count, actor: actor.user.id })
+      },
+      reset() {
+        data = store.reset()
+      },
+    }
+  }
+  const options = {
+    storage: { local },
+    appId: 'shop',
+    clock: createClock({ pinned: Date.UTC(2026, 0, 5) }),
+    domains: [orders],
+    latencyMs: 0,
+  }
+  const demo = createDemoTransport(requestPermissions, options)
+  const api = new ApiClient('https://demo.local', demo.transport)
+  const heard: string[] = []
+  const stop = demo.events((event) => heard.push(event.topic))
+  await api.request('/orders', counter, { method: 'POST' })
+  expect(await api.request('/orders', counter)).toEqual({
+    count: 1,
+    actor: 'sam',
+  })
+  expect(heard).toEqual(['orders'])
+  stop()
+  expect(local.getItem('shop:demo:orders:v1')).toContain('"count":1')
+  // A reload reads the saved data; unknown paths still reach the reference handlers.
+  const reloaded = createDemoTransport(requestPermissions, options)
+  const again = new ApiClient('https://demo.local', reloaded.transport)
+  expect((await again.request('/orders', counter)).count).toBe(1)
+  await expect(again.request('/nothing', z.unknown())).rejects.toMatchObject({
+    status: 404,
+  })
+  reloaded.setPersona('viewer')
+  await expect(again.request('/orders', counter)).rejects.toMatchObject({
+    status: 403,
+  })
+  reloaded.reset()
+  reloaded.setPersona('manager')
+  expect((await again.request('/orders', counter)).count).toBe(0)
+  expect(reloaded.personas.map((item) => item.id)).toEqual([
+    'manager',
+    'editor',
+    'viewer',
+  ])
 })

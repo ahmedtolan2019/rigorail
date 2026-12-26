@@ -5,6 +5,7 @@ import { configureFormatting, configureTimeZone } from '@/shared/lib/format'
 import { BrandMark } from '@/shared/brand/brand-mark'
 import { useTranslation } from 'react-i18next'
 import {
+  lazy,
   Suspense,
   useCallback,
   useEffect,
@@ -51,7 +52,7 @@ function SessionScope({
   refreshSession: () => Promise<unknown>
   signOut: () => Promise<void>
   switchDemo: (
-    kind: 'persona' | 'workspace' | 'plan' | 'flag',
+    kind: 'persona' | 'workspace' | 'plan' | 'flag' | 'reset',
     value: string,
   ) => void
 }) {
@@ -101,7 +102,10 @@ function SessionScope({
       session,
       access: createGrantAdapter(session, permissionCatalog),
       catalog: permissionCatalog,
-      loadPermissionLabels: () => Promise.all(modules.map((module) => module.permissionLabels?.())).then(() => undefined),
+      loadPermissionLabels: () =>
+        Promise.all(modules.map((module) => module.permissionLabels?.())).then(
+          () => undefined,
+        ),
       mode: runtime.mode,
       aiEnabled: runtime.aiEnabled,
       refreshSession,
@@ -118,9 +122,12 @@ function SessionScope({
               requestsEnabled: runtime.demo.requestsEnabled,
               setRequestsEnabled: (value) => switchDemo('flag', String(value)),
               persona: runtime.demo.persona,
+              personas: runtime.demo.personas,
               workspace: runtime.demo.workspace,
               setPersona: (value) => switchDemo('persona', value),
               setWorkspace: (value) => switchDemo('workspace', value),
+              reset: () => switchDemo('reset', ''),
+              setSimulation: (on) => runtime.demo.setSimulation(on),
             }
           : undefined,
     }),
@@ -173,7 +180,7 @@ function SessionLoader({ runtime }: { runtime: Runtime }) {
     await refetch()
   }, [runtime, refetch])
   async function switchDemo(
-    kind: 'persona' | 'workspace' | 'plan' | 'flag',
+    kind: 'persona' | 'workspace' | 'plan' | 'flag' | 'reset',
     value: string,
   ) {
     if (runtime.mode !== 'demo') return
@@ -181,7 +188,11 @@ function SessionLoader({ runtime }: { runtime: Runtime }) {
     if (kind === 'persona') runtime.demo.setPersona(value)
     else if (kind === 'workspace') runtime.demo.setWorkspace(value)
     else if (kind === 'plan') runtime.demo.setPlan(value)
-    else runtime.demo.setRequestsEnabled(value === 'true')
+    else if (kind === 'reset') {
+      runtime.demo.reset()
+      // A new generation mounts a fresh scope, so the old query cache is cleared.
+      setGeneration((current) => current + 1)
+    } else runtime.demo.setRequestsEnabled(value === 'true')
     await query.refetch()
     setSwitching(false)
   }
@@ -263,7 +274,28 @@ function SessionLoader({ runtime }: { runtime: Runtime }) {
     </>
   )
 }
+// Presenter notes window (?presenter=notes, docs/presenter.md), demo builds only.
+// Keep the condition inline so API builds replace it statically and drop the chunk.
+const NotesWindow =
+  import.meta.env.VITE_APP_MODE === 'demo' &&
+  import.meta.env.VITE_PRESENTER !== 'off' &&
+  new URLSearchParams(window.location.search).get('presenter') === 'notes'
+    ? lazy(() => import('./presenter/notes-window'))
+    : null
+
 export function Bootstrap() {
+  if (NotesWindow)
+    return (
+      <ThemeProvider defaultTheme="light" storageKey={`${appConfig.id}:theme`}>
+        <Suspense fallback={<Splash />}>
+          <NotesWindow />
+        </Suspense>
+      </ThemeProvider>
+    )
+  return <App />
+}
+
+function App() {
   const { t } = useTranslation()
   const [state, setState] = useState<{ runtime?: Runtime; error?: string }>({})
   const [client] = useState(() => new QueryClient())

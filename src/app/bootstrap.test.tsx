@@ -1,7 +1,6 @@
 import { fireEvent, render, screen, waitFor } from '@testing-library/react'
 import { beforeEach, expect, test, vi } from 'vitest'
 import { useServices } from '@/shared/api/services'
-import '@/shared/i18n'
 import { Bootstrap } from './bootstrap'
 const state = vi.hoisted(() => ({ status: 200, workspace: 'north' }))
 vi.mock('./runtime', async () => {

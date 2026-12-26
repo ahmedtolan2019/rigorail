@@ -20,7 +20,8 @@ export function accounting(
 }
 
 /** `group` is a sub-heading inside a section, such as "Current assets". */
-export type StatementRowKind = 'section' | 'group' | 'line' | 'subtotal' | 'total'
+export type StatementRowKind =
+  'section' | 'group' | 'line' | 'subtotal' | 'total'
 export interface StatementRow {
   id: string
   /** Plain label, also used by exports and the printed copy. */

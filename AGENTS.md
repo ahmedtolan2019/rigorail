@@ -25,27 +25,33 @@ Use Node from `.nvmrc` and npm with the committed `package-lock.json`.
 ```sh
 npm ci
 npm run dev                 # localhost:5173
+npm run dev:reference       # also lists /design-system and /compositions in navigation
 npm run context -- requests # owning module contract, source map and checks
 npm run context -- compositions master-detail # one pattern source and guidance
 npm run api:types           # regenerate API types after editing contracts/openapi.yaml
 npm run module:create -- <id>  # scaffold a new domain module the template's way
 npm run module:remove -- <module> --dry-run # preview removing a module
 npm run check:fast           # lint, boundaries, catalog and types while editing
+npm run check:presenter     # presenter notes cover every routed screen
 npm run check               # full gate, demo/API builds and bundle budget
-npm run test:e2e            # browser tests; starts its own local Vite server
 npm run test:watch          # component tests during implementation
 npm run preview             # inspect the production build
 ```
 
-Before the first browser run: `npx playwright install chromium`.
 Use risk-based verification. During edits, run lint/typecheck and focused tests
 for changed behavior. Run `npm run check` once when a cohesive change is ready.
-Use a targeted browser test for a meaningful user-flow change; use the full browser
-suite before a release or broad routing/auth/UI change. Documentation-only edits
-need link/consistency review, not the app suite. Do not reinstall browsers or rerun
-passed checks without a changed input or unresolved concern. Bound investigation
-of unrelated flaky infrastructure and report the limitation instead of looping.
-Report commands actually run and remaining gaps. Never hide failures.
+Documentation-only edits need link/consistency review, not the app suite. Do not
+rerun passed checks without a changed input or unresolved concern. Bound
+investigation of unrelated flaky infrastructure and report the limitation instead
+of looping. Report commands actually run and remaining gaps. Never hide failures.
+
+**Never run Playwright here, in any form** (project rule): `npm run test:e2e`,
+`npm run check:perf`, `npx playwright ...`, or a script of your own that launches a
+browser. It loads the developer's computer. CI runs the browser suite on every pull
+request. Check a screen with pictures: a helper takes screenshots (the browser pane
+tools or a helper agent) and a reviewer reads them for layout, overflow, contrast
+and use. Walk each changed user flow once in the browser pane. Cover behavior with
+Vitest component and rule tests.
 
 ## Working agreements
 
@@ -65,8 +71,8 @@ Report commands actually run and remaining gaps. Never hide failures.
 - Keep secrets out of source, logs, and `VITE_*` variables. Vite values reach browsers.
 - Frontend route guards are UX only. The external backend enforces authorization.
 - Use accessible controls, visible focus, and loading/error/empty/success states.
-  Keep the axe audits (`tests/e2e/*accessibility.spec.ts`) passing; the authoring
-  guide lists the recurring fixes.
+  The axe audits (`tests/e2e/*accessibility.spec.ts`) run in CI; the authoring
+  guide lists the recurring fixes. Check focus and contrast in the screenshots.
 - Before implementing UI workflows, consult `docs/pattern-coverage.md` and
   `docs/composition-authoring.md`. Agents may reuse, adapt, combine or create
   patterns needed by the assigned task; the catalog is not a fixed limit.
@@ -84,27 +90,48 @@ Report commands actually run and remaining gaps. Never hide failures.
 - Do not claim mocks are live backend integrations or generated types are runtime validation.
 - Use Conventional Commits when a commit is requested. Do not publish by default.
 
+## Client demos
+
+Demo builds carry presenter mode: notes for every screen and guided cycles through
+the real UI, authored in each module's `presenter.ts`. Building a client demo
+follows `docs/demo-playbook.md` (write `ai/domain.md` first); authoring notes and
+cycles follows `docs/presenter.md`. A screen is not done until it has a note;
+`npm run check:presenter` and `await window.__presenter.check()` verify them.
+
+Controls to reuse before writing new ones:
+
+- `DatePicker`, `DateRangePicker` (`shared/ui`): never native date inputs; lint
+  rejects `type="date"` in modules.
+- `RemoteCombobox` (`shared/ui/remote-combobox`): server-searched pickers.
+- `ConfirmAction` (`shared/ui/confirm-action`): destructive or final actions.
+- `DataTable` (`shared/data-table`): every list, with filters and saved views.
+- `UnsavedChangesGuard` (`shared/ui/unsaved-changes`): every form that can hold
+  unsaved work; it also covers browser back and closing the tab.
+
 ## Context map
 
-| Need | Read |
-| --- | --- |
-| Existing structure, React and styling rules | `docs/architecture.md` |
-| Product requirements and backend contract inputs | `ai/prd.md` |
-| Completed work, next steps, task handoff | `ai/plan.md` |
-| Enterprise extension guide and agent scaling | `docs/enterprise-architecture.md` |
-| Branding, layout customization, navigation and user feedback | `docs/customization-and-ux.md` |
-| Permission vocabulary, action checks and replaceable authorization | `docs/access-control.md` |
-| Tool setup and compatibility limits | `docs/agent-compatibility.md` |
-| Loading, failures and recovery patterns | `docs/error-handling.md` |
-| External API, session, AI and hosting contract | `docs/backend-contract.md` |
-| Build, caching, security headers and release checklist | `docs/deployment.md` |
-| Installed component source and exports | `docs/component-catalog.md` |
-| UI patterns to copy (tokens, data tables, filters, exports, screens) | `/design-system`, `/compositions` routes and their module source |
-| Reusable artwork, ambient decoration and adding new illustrations | `/design-system?tab=illustrations`, `docs/illustrations.md` |
-| Composition inventory, find-by-need index and backend adaptation | `docs/pattern-coverage.md` |
-| Step-by-step list, detail, form, dashboard and settings screens | `docs/screen-recipes.md` |
-| Building a screen the template's way, quality bar, combining sections | `docs/composition-authoring.md` |
-| Task prompts and acceptance checklist | `ai/example-prompts.md` |
+| Need                                                                  | Read                                                             |
+| --------------------------------------------------------------------- | ---------------------------------------------------------------- |
+| Existing structure, React and styling rules                           | `docs/architecture.md`                                           |
+| Product requirements and backend contract inputs                      | `ai/prd.md`                                                      |
+| Completed work, next steps, task handoff                              | `ai/plan.md`                                                     |
+| Enterprise extension guide and agent scaling                          | `docs/enterprise-architecture.md`                                |
+| Branding, layout customization, navigation and user feedback          | `docs/customization-and-ux.md`                                   |
+| Permission vocabulary, action checks and replaceable authorization    | `docs/access-control.md`                                         |
+| Tool setup and compatibility limits                                   | `docs/agent-compatibility.md`                                    |
+| Loading, failures and recovery patterns                               | `docs/error-handling.md`                                         |
+| External API, session, AI and hosting contract                        | `docs/backend-contract.md`                                       |
+| Build, caching, security headers and release checklist                | `docs/deployment.md`                                             |
+| Building and presenting a client demo                                 | `docs/demo-playbook.md`                                          |
+| Presenter notes, cycles and their checks                              | `docs/presenter.md`                                              |
+| Portable core, business rules and building a native (Expo) app        | `docs/porting-to-expo.md`                                        |
+| Installed component source and exports                                | `docs/component-catalog.md`                                      |
+| UI patterns to copy (tokens, data tables, filters, exports, screens)  | `/design-system`, `/compositions` routes and their module source |
+| Reusable artwork, ambient decoration and adding new illustrations     | `/design-system?tab=illustrations`, `docs/illustrations.md`      |
+| Composition inventory, find-by-need index and backend adaptation      | `docs/pattern-coverage.md`                                       |
+| Step-by-step list, detail, form, dashboard and settings screens       | `docs/screen-recipes.md`                                         |
+| Building a screen the template's way, quality bar, combining sections | `docs/composition-authoring.md`                                  |
+| Task prompts and acceptance checklist                                 | `ai/example-prompts.md`                                          |
 
 Do not load all skills or copy this map into every adapter. Source and runnable
 checks establish current behavior; update stale documentation when it disagrees.

@@ -112,7 +112,9 @@ export default function Appearance() {
             <Segmented
               labelledBy={labelledBy}
               value={value.tableHeader}
-              onChange={(tableHeader) => set({ tableHeader } as Partial<Preferences>)}
+              onChange={(tableHeader) =>
+                set({ tableHeader } as Partial<Preferences>)
+              }
               options={[
                 { value: 'pinned', label: t('pinned'), icon: Pin },
                 { value: 'scroll', label: t('scrollAway'), icon: PinOff },
@@ -125,7 +127,9 @@ export default function Appearance() {
             <Segmented
               labelledBy={labelledBy}
               value={value.tablePagination}
-              onChange={(tablePagination) => set({ tablePagination } as Partial<Preferences>)}
+              onChange={(tablePagination) =>
+                set({ tablePagination } as Partial<Preferences>)
+              }
               options={[
                 { value: 'pinned', label: t('pinned'), icon: Pin },
                 { value: 'scroll', label: t('scrollAway'), icon: PinOff },

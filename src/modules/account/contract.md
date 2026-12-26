@@ -1,8 +1,8 @@
 # Account contract
 
 `public.ts` exports `accountModule`, `accountRoutes`, the lazy `SignedOutApp`,
-`signOutRequest`, `safeRedirect` and `loadAccountContract` for loading the contract
-schemas on demand. Strings: eager `i18n.ts` (account menu),
+`signOutRequest` and `safeRedirect`. The demo identity backend reads the contract
+schemas from `schema.ts` directly (the demo backend may import module schemas). Strings: eager `i18n.ts` (account menu),
 lazy `messages.ts` (screens).
 
 ## Signed out

@@ -1,4 +1,4 @@
-import { defineTranslations } from '@/shared/i18n'
+import { defineTranslations } from '@/shared/i18n/core'
 
 // Eager strings used by the account menu. Page and sign-in strings live in messages.ts.
 export const ns = defineTranslations(

@@ -65,12 +65,12 @@ import type { SavedViewState } from '@/shared/data-table/saved-views-model'
 import { Button } from '@/shared/ui/button'
 import { ConfirmAction } from '@/shared/ui/confirm-action'
 import {
-  DropdownMenu,
-  DropdownMenuContent,
-  DropdownMenuItem,
-  DropdownMenuSeparator,
-  DropdownMenuTrigger,
-} from '@/shared/ui/dropdown-menu'
+  ActionMenu,
+  ActionMenuContent,
+  ActionMenuItem,
+  ActionMenuSeparator,
+  ActionMenuTrigger,
+} from '@/shared/ui/action-menu'
 import {
   Empty,
   EmptyContent,
@@ -82,6 +82,7 @@ import {
 import { Failure } from '@/shared/ui/route-feedback'
 import { Illustration } from '@/shared/ui/illustration'
 import { PageHeader } from '@/shared/ui/page'
+import { ScrollFade } from '@/shared/ui/scroll-fade'
 import { Tabs, TabsList, TabsTrigger } from '@/shared/ui/tabs'
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/shared/ui/tooltip'
 import { permissions } from '../permissions'
@@ -158,7 +159,9 @@ function ListContent() {
   })
   // A filter change updates the URL at once but keeps the previous rows until the
   // route loader settles; treat that window as loading so nothing acts on stale rows.
-  const navigating = useRouterState({ select: (state) => state.status === 'pending' })
+  const navigating = useRouterState({
+    select: (state) => state.status === 'pending',
+  })
   const stale = query.isPlaceholderData || navigating
   const items = useMemo(() => query.data?.items ?? [], [query.data])
   // References of rows seen on any page, so confirmations can name selected records.
@@ -570,7 +573,7 @@ function ListContent() {
   )
   const newRequest = (
     <Button asChild>
-      <Link to="/requests/new" search={search}>
+      <Link to="/requests/new" search={search} data-guide="requests.new">
         <Plus data-icon="inline-start" />
         {t('newRequest')}
       </Link>
@@ -609,24 +612,27 @@ function ListContent() {
         }
         className="mb-4"
       >
-        <TabsList className="max-w-full justify-start overflow-x-auto">
-          {(['all', ...requestStatuses] as const).map((status) => (
-            <TabsTrigger
-              key={status}
-              value={status}
-              // Every status tab filters the same results panel below.
-              aria-controls="requests-results"
-              className="gap-1.5 px-3"
-            >
-              {t(status === 'all' ? 'viewAll' : status)}
-              {facets && (
-                <span className="rounded-full bg-muted px-1.5 text-xs leading-5 font-normal text-muted-foreground tabular-nums">
-                  {status === 'all' ? statusTotal : facets.status[status]}
-                </span>
-              )}
-            </TabsTrigger>
-          ))}
-        </TabsList>
+        {/* One line that scrolls sideways with faded edges on narrow screens. */}
+        <ScrollFade className="-mx-1">
+          <TabsList className="w-max justify-start">
+            {(['all', ...requestStatuses] as const).map((status) => (
+              <TabsTrigger
+                key={status}
+                value={status}
+                // Every status tab filters the same results panel below.
+                aria-controls="requests-results"
+                className="gap-1.5 px-3"
+              >
+                {t(status === 'all' ? 'viewAll' : status)}
+                {facets && (
+                  <span className="rounded-full bg-muted px-1.5 text-xs leading-5 font-normal text-muted-foreground tabular-nums">
+                    {status === 'all' ? statusTotal : facets.status[status]}
+                  </span>
+                )}
+              </TabsTrigger>
+            ))}
+          </TabsList>
+        </ScrollFade>
       </Tabs>
       <div className="mb-3 flex items-center gap-2">
         <SavedViews
@@ -646,7 +652,10 @@ function ListContent() {
           onClearAll={() => update(cleared)}
         />
         <div className="ms-auto flex items-center gap-2">
-          <DataTableViewOptions table={table} />
+          {/* Columns are a table setting; phones show cards. */}
+          <div className="contents max-md:hidden">
+            <DataTableViewOptions table={table} />
+          </div>
           <ExportMenu
             disabled={!total}
             onExport={(kind) => exportRequests(kind)}
@@ -677,7 +686,12 @@ function ListContent() {
           }
         />
       </div>
-      <div id="requests-results" role="tabpanel" aria-label={t('navigation')}>
+      <div
+        id="requests-results"
+        role="tabpanel"
+        aria-label={t('navigation')}
+        data-guide="requests.results"
+      >
         {query.isError && !query.data ? (
           <Failure
             error={query.error}
@@ -691,6 +705,7 @@ function ListContent() {
             fetching={query.isFetching || navigating}
             skeletonRows={Math.min(search.size, 12)}
             caption={t('navigation')}
+            mobileCard={(row) => <RequestCard record={row.original} />}
             onRowClick={(row) =>
               void navigate({
                 to: '/requests/$requestId',
@@ -766,6 +781,7 @@ function ListContent() {
               t(selection.allMatching ? 'scopeAll' : 'scopeSelected'),
             ],
           ]}
+          pending={bulk.isPending}
           onConfirm={() => bulk.mutate('submit')}
         >
           <Button
@@ -794,6 +810,7 @@ function ListContent() {
               t(selection.allMatching ? 'scopeAll' : 'scopeSelected'),
             ],
           ]}
+          pending={bulk.isPending}
           onConfirm={() => bulk.mutate('approve')}
         >
           <Button size="sm" className="h-8" disabled={bulk.isPending}>
@@ -830,8 +847,8 @@ function RowActions({ record }: { record: RequestRecord }) {
     record.status === 'draft' &&
     access.decide(permissions.edit, record).status === 'allowed'
   return (
-    <DropdownMenu>
-      <DropdownMenuTrigger asChild>
+    <ActionMenu>
+      <ActionMenuTrigger asChild>
         <Button
           variant="ghost"
           size="icon"
@@ -840,9 +857,9 @@ function RowActions({ record }: { record: RequestRecord }) {
         >
           <MoreHorizontal />
         </Button>
-      </DropdownMenuTrigger>
-      <DropdownMenuContent align="end" className="w-44">
-        <DropdownMenuItem asChild>
+      </ActionMenuTrigger>
+      <ActionMenuContent align="end" className="w-44" title={record.title}>
+        <ActionMenuItem asChild>
           <Link
             to="/requests/$requestId"
             params={{ requestId: record.id }}
@@ -851,9 +868,9 @@ function RowActions({ record }: { record: RequestRecord }) {
             <Eye />
             {t('open')}
           </Link>
-        </DropdownMenuItem>
+        </ActionMenuItem>
         {editable && (
-          <DropdownMenuItem asChild>
+          <ActionMenuItem asChild>
             <Link
               to="/requests/$requestId/edit"
               params={{ requestId: record.id }}
@@ -862,10 +879,10 @@ function RowActions({ record }: { record: RequestRecord }) {
               <Pencil />
               {t('edit')}
             </Link>
-          </DropdownMenuItem>
+          </ActionMenuItem>
         )}
-        <DropdownMenuSeparator />
-        <DropdownMenuItem
+        <ActionMenuSeparator />
+        <ActionMenuItem
           onClick={() =>
             void navigator.clipboard
               ?.writeText(record.reference)
@@ -874,9 +891,9 @@ function RowActions({ record }: { record: RequestRecord }) {
         >
           <Copy />
           {t('copyReference')}
-        </DropdownMenuItem>
-      </DropdownMenuContent>
-    </DropdownMenu>
+        </ActionMenuItem>
+      </ActionMenuContent>
+    </ActionMenu>
   )
 }
 
@@ -905,6 +922,44 @@ function TitleCell({ record }: { record: RequestRecord }) {
         <span dir="auto" className="min-w-0 truncate">
           {record.description}
         </span>
+      </span>
+    </Link>
+  )
+}
+
+/** Phone list row: the whole card opens the request. */
+function RequestCard({ record }: { record: RequestRecord }) {
+  const search = route.useSearch()
+  return (
+    <Link
+      to="/requests/$requestId"
+      params={{ requestId: record.id }}
+      search={search}
+      data-guide="requests.card"
+      className="grid gap-2 rounded-xl p-4 outline-none"
+    >
+      <span className="flex items-start justify-between gap-3">
+        <span dir="auto" className="min-w-0 font-medium leading-snug">
+          {record.title}
+        </span>
+        <bdi className="shrink-0 font-semibold tabular-nums">
+          {money(record.amountMinor)}
+        </bdi>
+      </span>
+      <span className="flex min-w-0 items-center gap-1.5 text-xs text-muted-foreground">
+        <span dir="ltr" className="shrink-0 font-medium tabular-nums">
+          {record.reference}
+        </span>
+        <span aria-hidden="true">·</span>
+        <span className="min-w-0 truncate">{record.ownerName}</span>
+        <span aria-hidden="true">·</span>
+        <time dateTime={record.updatedAt} className="shrink-0">
+          {relativeDate(record.updatedAt)}
+        </time>
+      </span>
+      <span className="flex items-center justify-between gap-3">
+        <CategoryLabel category={record.category} />
+        <StatusBadge status={record.status} />
       </span>
     </Link>
   )

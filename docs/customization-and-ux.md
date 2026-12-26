@@ -2,9 +2,14 @@
 
 ## Application identity
 
-Edit `src/app/config.ts` for app ID, name, two-decimal currency and initial visual
-preferences. The app ID namespaces theme, locale and preference persistence.
-Edit `index.html` metadata and `package.json` when creating a new project.
+Edit `src/app/config.ts` for app ID, name, description, two-decimal currency and
+initial visual preferences, and `package.json` when creating a new project. The
+app ID namespaces theme, locale, preference and demo data persistence. The name
+lives only there: `vite.config.ts` fills `%APP_NAME%`, `%APP_DESCRIPTION%` and
+`%APP_ID%` in `index.html` (title, install metadata, the `theme-init.js` storage
+keys) and generates `manifest.webmanifest`, whose theme color is the default
+brand's `--primary` token. Replace the icons in `public/` (`icon-192.png`,
+`icon-512.png`, `apple-touch-icon.png`, `favicon.svg`) with your own.
 
 `src/index.css` owns semantic colors, density tokens, light/dark brand presets and
 the Tailwind/shadcn token mapping. Add a brand at the tokens and validated
@@ -24,7 +29,10 @@ consumers before removal. Account is also wired into bootstrap and the user menu
 
 The lazy shell (`src/app/shell.tsx`) is the shadcn Sidebar: collapsible icon rail, mobile
 sheet, sticky header with breadcrumb, a ⌘K command palette (lazy, prefetched when
-idle), language and theme toggles and an account menu. Modules add entries through
+idle), language and theme toggles and an account menu. On phones it becomes a
+bottom tab bar (the first four main sections plus More) and a stack header with
+back; set `defaults.mobileNav: 'sheet'` in `config.ts` to keep the sidebar sheet
+instead. Modules add entries through
 `ModuleDefinition.navigation` (`section: 'main' | 'system'`); empty sections hide.
 Fonts are self-hosted variable Inter and Noto Sans Arabic in one stack (`index.css`).
 The 24 illustrations in `src/shared/assets/illustrations` are neutral transparent
@@ -35,7 +43,9 @@ below navigation, hidden in the icon rail and at short heights. See
 
 ## Composing screens from shadcn blocks
 
-`components.json` sends block composites to `src/shared/blocks/<block>/` for review.
+`components.json` sends block composites to the `@/shared/blocks` alias for review; the
+folder appears with the first block.
+
 1. Preview with `npx shadcn@latest add <block> --dry-run` and read the files.
 2. Decline overwrites of `src/shared/ui/*`: those files carry RTL, locale and theme
    adaptations. Add missing primitives individually.
@@ -46,8 +56,10 @@ below navigation, hidden in the icon rail and at short heights. See
 
 ## English, Arabic and RTL
 
-`shared/i18n` owns shared strings and language persistence; each module owns its
-namespace. The shell supplies the Radix direction provider, and document lang/dir change together.
+`shared/i18n` owns shared strings: `core.ts` is the platform-agnostic i18next
+instance and `defineTranslations`, `web.ts` binds it to React and owns document
+lang/dir and language persistence (imported once, by `main.tsx`). Each module owns
+its namespace and imports only `core`. The shell supplies the Radix direction provider, and document lang/dir change together.
 Registry styles were migrated with the shadcn CLI. Calendar locale/direction,
 pagination arrows, carousel direction, sidebar offsets and common accessible
 labels have local adaptations. Keep these changes when refreshing registry files.

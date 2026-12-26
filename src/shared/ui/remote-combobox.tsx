@@ -13,7 +13,11 @@ import {
   CommandItem,
   CommandList,
 } from './command'
-import { Popover, PopoverContent, PopoverTrigger } from './popover'
+import {
+  ResponsivePopover,
+  ResponsivePopoverContent,
+  ResponsivePopoverTrigger,
+} from './responsive-popover'
 import { Spinner } from './spinner'
 
 export interface RemoteSearchResult {
@@ -91,7 +95,9 @@ export function RemoteCombobox({
     placeholderData: keepPreviousData,
     staleTime: 30_000,
   })
-  const inResults = results.data?.options.find((option) => option.value === value)
+  const inResults = results.data?.options.find(
+    (option) => option.value === value,
+  )
   const selected = useQuery({
     queryKey: [...queryKey, 'option', value],
     queryFn: ({ signal }) => lookup(value!, signal),
@@ -130,8 +136,8 @@ export function RemoteCombobox({
     setOpen(next)
   }
   return (
-    <Popover open={open} onOpenChange={toggle}>
-      <PopoverTrigger asChild>
+    <ResponsivePopover open={open} onOpenChange={toggle}>
+      <ResponsivePopoverTrigger asChild>
         <Button
           id={id}
           type="button"
@@ -151,8 +157,10 @@ export function RemoteCombobox({
           <span className="min-w-0 truncate">{label}</span>
           <ChevronsUpDown className="size-4 shrink-0 opacity-50" />
         </Button>
-      </PopoverTrigger>
-      <PopoverContent
+      </ResponsivePopoverTrigger>
+      <ResponsivePopoverContent
+        title={ariaLabel ?? placeholder ?? t('selectOption')}
+        sheetClassName="px-2"
         className="w-(--radix-popover-trigger-width) min-w-80 p-0"
         align="start"
       >
@@ -172,7 +180,11 @@ export function RemoteCombobox({
             ) : results.isError ? (
               <div className="grid justify-items-center gap-2 py-5 text-sm">
                 <p className="text-muted-foreground">{t('searchFailed')}</p>
-                <Button size="sm" variant="outline" onClick={() => void results.refetch()}>
+                <Button
+                  size="sm"
+                  variant="outline"
+                  onClick={() => void results.refetch()}
+                >
                   {t('retry')}
                 </Button>
               </div>
@@ -181,9 +193,18 @@ export function RemoteCombobox({
                 <CommandEmpty>{emptyText ?? t('commandEmpty')}</CommandEmpty>
                 <CommandGroup>
                   {allOption && !query && (
-                    <CommandItem value="__all" onSelect={() => choose(null)} data-checked={!value}>
+                    <CommandItem
+                      value="__all"
+                      onSelect={() => choose(null)}
+                      data-checked={!value}
+                    >
                       <span className="truncate">{allOption.label}</span>
-                      <Check className={cn('ms-auto', value ? 'opacity-0' : 'opacity-100')} />
+                      <Check
+                        className={cn(
+                          'ms-auto',
+                          value ? 'opacity-0' : 'opacity-100',
+                        )}
+                      />
                     </CommandItem>
                   )}
                   {options.map((option) => (
@@ -203,26 +224,37 @@ export function RemoteCombobox({
                         )}
                       </span>
                       <Check
-                        className={cn('ms-auto', option.value === value ? 'opacity-100' : 'opacity-0')}
+                        className={cn(
+                          'ms-auto',
+                          option.value === value ? 'opacity-100' : 'opacity-0',
+                        )}
                       />
                     </CommandItem>
                   ))}
                 </CommandGroup>
-                {onCreate && text.trim() && !options.some((option) => option.label.trim().toLowerCase() === text.trim().toLowerCase()) && (
-                  <CommandGroup className="border-t">
-                    <CommandItem
-                      value="__create"
-                      onSelect={() => {
-                        const typed = text.trim()
-                        setOpen(false)
-                        onCreate(typed)
-                      }}
-                    >
-                      <Plus className="text-primary" />
-                      <span className="truncate font-medium">{createLabel ? createLabel(text.trim()) : text.trim()}</span>
-                    </CommandItem>
-                  </CommandGroup>
-                )}
+                {onCreate &&
+                  text.trim() &&
+                  !options.some(
+                    (option) =>
+                      option.label.trim().toLowerCase() ===
+                      text.trim().toLowerCase(),
+                  ) && (
+                    <CommandGroup className="border-t">
+                      <CommandItem
+                        value="__create"
+                        onSelect={() => {
+                          const typed = text.trim()
+                          setOpen(false)
+                          onCreate(typed)
+                        }}
+                      >
+                        <Plus className="text-primary" />
+                        <span className="truncate font-medium">
+                          {createLabel ? createLabel(text.trim()) : text.trim()}
+                        </span>
+                      </CommandItem>
+                    </CommandGroup>
+                  )}
                 {more > 0 && (
                   <p className="border-t px-3 py-2 text-xs text-muted-foreground">
                     {t('moreResults', { count: more })}
@@ -232,7 +264,7 @@ export function RemoteCombobox({
             )}
           </CommandList>
         </Command>
-      </PopoverContent>
-    </Popover>
+      </ResponsivePopoverContent>
+    </ResponsivePopover>
   )
 }

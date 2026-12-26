@@ -1,4 +1,4 @@
-import { defineTranslations } from '@/shared/i18n'
+import { defineTranslations } from '@/shared/i18n/core'
 
 // Module-owned strings. Use t('key') with useTranslation(ns); common keys fall back automatically.
 export const ns = defineTranslations(
@@ -27,9 +27,6 @@ export const ns = defineTranslations(
     permission: 'Permission',
     decision: 'Decision',
     refresh: 'Refresh access',
-    manager: 'Manager',
-    editor: 'Editor · own drafts',
-    viewer: 'Viewer · read only',
     starter: 'Starter',
     pro: 'Pro',
     none: 'No subscription',
@@ -67,9 +64,6 @@ export const ns = defineTranslations(
     permission: 'الصلاحية',
     decision: 'القرار',
     refresh: 'تحديث الصلاحيات',
-    manager: 'مدير',
-    editor: 'محرر · مسوداته فقط',
-    viewer: 'مشاهد · قراءة فقط',
     starter: 'أساسي',
     pro: 'احترافي',
     none: 'بدون اشتراك',

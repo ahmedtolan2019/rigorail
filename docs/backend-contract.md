@@ -110,17 +110,17 @@ latest rules atomically on writes, even when the frontend snapshot is stale.
 Schemas, search defaults and query serialization are in `src/modules/requests/schema.ts`.
 List parameters repeat for multiple values (`status=draft&status=pending`); defaults are omitted.
 
-| Endpoint | Purpose |
-| --- | --- |
-| `GET /requests?q=&status=&category=&owner=&from=&to=&sort=updated&dir=desc&page=1&size=10` | `{items, total, facets}`; `size` is 10, 20 or 50; `from`/`to` filter created date (yyyy-mm-dd, inclusive) |
-| `GET /requests/owners?<other active filters>&name=` | `{items: [{id, name, count}]}` for debounced owner lookup; ignore the active owner filter when computing counts |
-| `GET /requests/export?<same filters>&sort=&dir=` | `{items, total, truncated}` with every matching record up to 5,000; larger exports belong in a backend job |
-| `GET /requests/:id` | One validated record |
-| `POST /requests` | `{title, category, description, amount}` -> new draft, HTTP 201 |
-| `PATCH /requests/:id` | Same input plus `version` -> updated draft |
-| `POST /requests/:id/submit` | `{version}` -> pending |
-| `POST /requests/:id/approve` | `{version}` -> approved |
-| `POST /requests/bulk` | `{action: submit or approve, target}` -> `{succeeded: id[], failed: [{id, code}]}` |
+| Endpoint                                                                                   | Purpose                                                                                                         |
+| ------------------------------------------------------------------------------------------ | --------------------------------------------------------------------------------------------------------------- |
+| `GET /requests?q=&status=&category=&owner=&from=&to=&sort=updated&dir=desc&page=1&size=10` | `{items, total, facets}`; `size` is 10, 20 or 50; `from`/`to` filter created date (yyyy-mm-dd, inclusive)       |
+| `GET /requests/owners?<other active filters>&name=`                                        | `{items: [{id, name, count}]}` for debounced owner lookup; ignore the active owner filter when computing counts |
+| `GET /requests/export?<same filters>&sort=&dir=`                                           | `{items, total, truncated}` with every matching record up to 5,000; larger exports belong in a backend job      |
+| `GET /requests/:id`                                                                        | One validated record                                                                                            |
+| `POST /requests`                                                                           | `{title, category, description, amount}` -> new draft, HTTP 201                                                 |
+| `PATCH /requests/:id`                                                                      | Same input plus `version` -> updated draft                                                                      |
+| `POST /requests/:id/submit`                                                                | `{version}` -> pending                                                                                          |
+| `POST /requests/:id/approve`                                                               | `{version}` -> approved                                                                                         |
+| `POST /requests/bulk`                                                                      | `{action: submit or approve, target}` -> `{succeeded: id[], failed: [{id, code}]}`                              |
 
 `facets` counts each status, category and owner with every other active filter applied
 (a facet ignores its own filter), so filter options stay discoverable. `facets.owner`

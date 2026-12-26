@@ -66,6 +66,7 @@ import { Switch } from '@/shared/ui/switch'
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/shared/ui/tooltip'
 import { ns } from '../messages'
 import { ApplicationComponents } from './app-components'
+import { FlowComponents } from './flow-components'
 import { Showcase } from './section'
 
 const people = [
@@ -351,6 +352,7 @@ export default function Components() {
         </div>
       </Showcase>
       <ApplicationComponents />
+      <FlowComponents />
     </div>
   )
 }

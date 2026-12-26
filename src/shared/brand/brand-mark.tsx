@@ -13,6 +13,11 @@ export function BrandMark({ className }: { className?: string }) {
         src={logoUrl}
         alt=""
         aria-hidden="true"
+        // In the header on every screen: sized to avoid layout shift, loaded
+        // eagerly (lazy would delay the first paint of the header).
+        width={32}
+        height={32}
+        decoding="async"
         className={cn('size-8 shrink-0 rounded-lg object-contain', className)}
       />
     )

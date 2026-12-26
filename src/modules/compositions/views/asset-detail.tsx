@@ -29,12 +29,12 @@ import {
 } from '@/shared/ui/chart'
 import { ConfirmAction } from '@/shared/ui/confirm-action'
 import {
-  DropdownMenu,
-  DropdownMenuContent,
-  DropdownMenuItem,
-  DropdownMenuLabel,
-  DropdownMenuTrigger,
-} from '@/shared/ui/dropdown-menu'
+  ActionMenu,
+  ActionMenuContent,
+  ActionMenuItem,
+  ActionMenuLabel,
+  ActionMenuTrigger,
+} from '@/shared/ui/action-menu'
 import { ns } from '../messages'
 import { registerCopy } from '../example-utils'
 import { Metric, RecordHeader, Stepper } from '../sections/record'
@@ -180,25 +180,25 @@ export default function AssetDetail() {
         meta={t('adMeta')}
         actions={
           <>
-            <DropdownMenu>
-              <DropdownMenuTrigger asChild>
+            <ActionMenu>
+              <ActionMenuTrigger asChild>
                 <Button variant="outline" className="flex-1 sm:flex-none">
                   <ArrowLeftRight data-icon="inline-start" />
                   {t('adTransfer')}
                 </Button>
-              </DropdownMenuTrigger>
-              <DropdownMenuContent align="end">
-                <DropdownMenuLabel>{t('adTransferTo')}</DropdownMenuLabel>
+              </ActionMenuTrigger>
+              <ActionMenuContent align="end">
+                <ActionMenuLabel>{t('adTransferTo')}</ActionMenuLabel>
                 {places.map((place) => (
-                  <DropdownMenuItem
+                  <ActionMenuItem
                     key={place}
                     onClick={() => toast.success(t('adTransferred', { place }))}
                   >
                     {place}
-                  </DropdownMenuItem>
+                  </ActionMenuItem>
                 ))}
-              </DropdownMenuContent>
-            </DropdownMenu>
+              </ActionMenuContent>
+            </ActionMenu>
             {!disposal && (
               <ConfirmAction
                 tone="destructive"

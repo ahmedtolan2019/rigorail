@@ -1,3 +1,4 @@
+// Web-only: builder reference gallery catalog; never part of a product or a native app.
 // Composition catalog. Each view is a lazy chunk registered in page.tsx.
 export const compositionGroups = [
   {

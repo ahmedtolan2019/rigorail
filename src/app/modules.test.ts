@@ -1,5 +1,5 @@
 import { expect, test } from 'vitest'
-import i18n from '@/shared/i18n'
+import i18n from '@/shared/i18n/core'
 import { router } from './router'
 import { modules, permissionCatalog } from './modules'
 

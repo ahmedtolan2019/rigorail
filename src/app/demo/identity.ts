@@ -1,7 +1,14 @@
 import {
-  loadAccountContract,
+  forgotInput,
+  mfaInput,
+  passwordChangeInput,
+  profileInput,
+  resetInput,
+  signInInput,
   type AccountSession,
-} from '@/modules/account/public'
+} from '@/modules/account/schema'
+import { json, empty, fail } from './kit/http'
+import { memoryStore, type KeyValueStore } from './kit/storage'
 
 /**
  * In-memory stand-in for the external identity backend. It exists so the sign-in,
@@ -14,32 +21,23 @@ const STORAGE_KEY = 'demo:signed-out'
 const MAX_ATTEMPTS = 5
 const HOUR = 3_600_000
 
-const json = (body: unknown, status = 200) => Response.json(body, { status })
-const empty = () => new Response(null, { status: 204 })
-const fail = (
-  status: number,
-  code: string,
-  message: string,
-  fields?: Record<string, string>,
-) => json({ message, code, ...(fields ? { fields } : {}) }, status)
-
-function readSignedIn() {
-  try {
-    return sessionStorage.getItem(STORAGE_KEY) !== '1'
-  } catch {
-    return true
+/** `storage` keeps a sign-out for the tab (the web build passes sessionStorage). */
+export function createDemoIdentity(storage: KeyValueStore = memoryStore()) {
+  function readSignedIn() {
+    try {
+      return storage.getItem(STORAGE_KEY) !== '1'
+    } catch {
+      return true
+    }
   }
-}
-function persist(signedIn: boolean) {
-  try {
-    if (signedIn) sessionStorage.removeItem(STORAGE_KEY)
-    else sessionStorage.setItem(STORAGE_KEY, '1')
-  } catch {
-    /* The demo still works for this page load. */
+  function persist(signedIn: boolean) {
+    try {
+      if (signedIn) storage.removeItem(STORAGE_KEY)
+      else storage.setItem(STORAGE_KEY, '1')
+    } catch {
+      /* The demo still works for this page load. */
+    }
   }
-}
-
-export function createDemoIdentity() {
   // Signed in by default so the demo opens on the workspace; sign out to try the flows.
   let signedIn = readSignedIn(),
     mfaPending = false,
@@ -91,14 +89,6 @@ export function createDemoIdentity() {
     path: string,
   ): Promise<Response | null> {
     if (!path.startsWith('/auth/') && !path.startsWith('/account')) return null
-    const {
-      forgotInput,
-      mfaInput,
-      passwordChangeInput,
-      profileInput,
-      resetInput,
-      signInInput,
-    } = await loadAccountContract()
     const method = request.method
     if (path === '/auth/sign-in' && method === 'POST') {
       if (failures >= MAX_ATTEMPTS)

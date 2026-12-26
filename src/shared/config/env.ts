@@ -4,6 +4,10 @@ const schema = z
   .object({
     VITE_ENABLE_AI: z.enum(['true', 'false']).default('false'),
     VITE_APP_MODE: z.enum(['demo', 'api']).default('api'),
+    /** Demo builds only: 'off' builds a hand-over demo without presenter notes. */
+    VITE_PRESENTER: z.enum(['on', 'off']).default('on'),
+    /** Lists the builder reference screens in navigation (`npm run dev:reference`). */
+    VITE_REFERENCE_SCREENS: z.enum(['true', 'false']).default('false'),
     VITE_API_BASE_URL: z
       .string()
       .url()

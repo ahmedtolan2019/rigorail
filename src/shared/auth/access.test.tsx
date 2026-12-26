@@ -2,7 +2,6 @@ import { fireEvent, render, screen } from '@testing-library/react'
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { expect, test, vi } from 'vitest'
 import type { Decision } from './model'
-import '../i18n'
 import { AccessBoundary } from './access'
 const mock = vi.hoisted(() => ({ decision: { status: 'allowed' } as Decision }))
 vi.mock('../capabilities/hooks', () => ({ useCapability: () => mock.decision }))

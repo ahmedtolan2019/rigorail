@@ -4,14 +4,14 @@ import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { expect, test, vi } from 'vitest'
 import { ServicesContext, type Services } from '@/shared/api/services'
 import { ApiClient } from '@/shared/api/client'
-import '@/shared/i18n'
 import { requestKeys } from '../queries'
 import RequestForm from './form'
 vi.mock('@tanstack/react-router', () => ({
   useParams: () => ({ requestId: 'record-1' }),
   useNavigate: () => vi.fn(),
   getRouteApi: () => ({ useSearch: () => ({}) }),
-  useBlocker: () => ({ status: 'idle' }),
+  // The leave guard registers a history blocker (shared/ui/unsaved-changes.tsx).
+  useRouter: () => ({ history: { block: () => () => undefined } }),
   Link: ({ children }: { children: ReactNode }) => <a>{children}</a>,
 }))
 vi.mock('@/shared/auth/access', () => ({

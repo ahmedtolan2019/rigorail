@@ -1,10 +1,11 @@
 import i18n from 'i18next'
-import { initReactI18next } from 'react-i18next'
 import { en, ar } from './common'
 import { bidiFormatter } from './formatter'
 
-let storageKey = 'rigorail:language'
-void i18n.use(initReactI18next).use(bidiFormatter()).init({
+// Platform-agnostic i18n: the i18next instance, dictionaries and the bidi
+// formatter. No DOM, storage or React here, so a native app can copy it
+// unchanged; the web binding (React, <html lang/dir>, saved language) is web.ts.
+void i18n.use(bidiFormatter()).init({
   resources: { en: { common: en }, ar: { common: ar } },
   lng: 'en',
   fallbackLng: 'en',
@@ -55,31 +56,4 @@ export function defineTranslations<
   return namespace
 }
 
-function applyLanguage(value: string) {
-  document.documentElement.lang = value
-  document.documentElement.dir = i18n.dir(value)
-  try {
-    localStorage.setItem(storageKey, value)
-  } catch {
-    /* Session language still works. */
-  }
-}
-i18n.on('languageChanged', applyLanguage)
 export default i18n
-
-export function configureLocale(appId: string) {
-  storageKey = `${appId}:language`
-  let saved: string | null = null
-  try {
-    saved = localStorage.getItem(storageKey)
-  } catch {
-    /* Storage is optional. */
-  }
-  const language =
-    saved === 'en' || saved === 'ar'
-      ? saved
-      : navigator.language.startsWith('ar')
-        ? 'ar'
-        : 'en'
-  void i18n.changeLanguage(language)
-}

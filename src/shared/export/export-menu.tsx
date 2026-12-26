@@ -4,11 +4,11 @@ import { toast } from 'sonner'
 import { Download, FileSpreadsheet, FileText, FileType } from 'lucide-react'
 import { Button } from '@/shared/ui/button'
 import {
-  DropdownMenu,
-  DropdownMenuContent,
-  DropdownMenuItem,
-  DropdownMenuTrigger,
-} from '@/shared/ui/dropdown-menu'
+  ActionMenu,
+  ActionMenuContent,
+  ActionMenuItem,
+  ActionMenuTrigger,
+} from '@/shared/ui/action-menu'
 import { Spinner } from '@/shared/ui/spinner'
 
 export type ExportKind = 'xlsx' | 'csv'
@@ -42,8 +42,8 @@ export function ExportMenu({
     })
   }
   return (
-    <DropdownMenu>
-      <DropdownMenuTrigger asChild>
+    <ActionMenu>
+      <ActionMenuTrigger asChild>
         <Button
           variant="outline"
           size={size}
@@ -57,27 +57,27 @@ export function ExportMenu({
           )}
           <span className="sr-only sm:not-sr-only">{t('export')}</span>
         </Button>
-      </DropdownMenuTrigger>
-      <DropdownMenuContent align="end" className="w-52">
+      </ActionMenuTrigger>
+      <ActionMenuContent align="end" className="w-52" title={t('export')}>
         {formats.includes('xlsx') && (
-          <DropdownMenuItem onClick={() => run('xlsx')}>
+          <ActionMenuItem onClick={() => run('xlsx')}>
             <FileSpreadsheet />
             {t('exportExcel')}
-          </DropdownMenuItem>
+          </ActionMenuItem>
         )}
         {formats.includes('csv') && (
-          <DropdownMenuItem onClick={() => run('csv')}>
+          <ActionMenuItem onClick={() => run('csv')}>
             <FileText />
             {t('exportCsv')}
-          </DropdownMenuItem>
+          </ActionMenuItem>
         )}
         {onPdf && (
-          <DropdownMenuItem onClick={onPdf}>
+          <ActionMenuItem onClick={onPdf}>
             <FileType />
             {t('exportPdf')}
-          </DropdownMenuItem>
+          </ActionMenuItem>
         )}
-      </DropdownMenuContent>
-    </DropdownMenu>
+      </ActionMenuContent>
+    </ActionMenu>
   )
 }

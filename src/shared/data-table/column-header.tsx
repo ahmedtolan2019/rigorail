@@ -11,12 +11,12 @@ import {
 import { cn } from '@/shared/lib/utils'
 import { Button } from '@/shared/ui/button'
 import {
-  DropdownMenu,
-  DropdownMenuContent,
-  DropdownMenuItem,
-  DropdownMenuSeparator,
-  DropdownMenuTrigger,
-} from '@/shared/ui/dropdown-menu'
+  ActionMenu,
+  ActionMenuContent,
+  ActionMenuItem,
+  ActionMenuSeparator,
+  ActionMenuTrigger,
+} from '@/shared/ui/action-menu'
 
 /** Header with sort and hide actions. Falls back to plain text for fixed columns. */
 export function DataTableColumnHeader<TData, TValue>({
@@ -34,8 +34,8 @@ export function DataTableColumnHeader<TData, TValue>({
   const pinned = column.getIsPinned()
   const sorted = column.getIsSorted()
   return (
-    <DropdownMenu>
-      <DropdownMenuTrigger asChild>
+    <ActionMenu>
+      <ActionMenuTrigger asChild>
         <Button
           variant="ghost"
           size="sm"
@@ -62,53 +62,53 @@ export function DataTableColumnHeader<TData, TValue>({
             <ChevronsUpDown aria-hidden="true" className="opacity-50" />
           )}
         </Button>
-      </DropdownMenuTrigger>
-      <DropdownMenuContent align="start">
+      </ActionMenuTrigger>
+      <ActionMenuContent align="start">
         {column.getCanSort() && (
           <>
-            <DropdownMenuItem onClick={() => column.toggleSorting(false)}>
+            <ActionMenuItem onClick={() => column.toggleSorting(false)}>
               <ArrowUp />
               {t('sortAscending')}
-            </DropdownMenuItem>
-            <DropdownMenuItem onClick={() => column.toggleSorting(true)}>
+            </ActionMenuItem>
+            <ActionMenuItem onClick={() => column.toggleSorting(true)}>
               <ArrowDown />
               {t('sortDescending')}
-            </DropdownMenuItem>
+            </ActionMenuItem>
           </>
         )}
         {column.getCanPin() && (
           <>
-            {column.getCanSort() && <DropdownMenuSeparator />}
+            {column.getCanSort() && <ActionMenuSeparator />}
             {pinned !== 'left' && (
-              <DropdownMenuItem onClick={() => column.pin('left')}>
+              <ActionMenuItem onClick={() => column.pin('left')}>
                 <Pin />
                 {t('pinStart')}
-              </DropdownMenuItem>
+              </ActionMenuItem>
             )}
             {pinned !== 'right' && (
-              <DropdownMenuItem onClick={() => column.pin('right')}>
+              <ActionMenuItem onClick={() => column.pin('right')}>
                 <Pin className="-scale-x-100" />
                 {t('pinEnd')}
-              </DropdownMenuItem>
+              </ActionMenuItem>
             )}
             {pinned && (
-              <DropdownMenuItem onClick={() => column.pin(false)}>
+              <ActionMenuItem onClick={() => column.pin(false)}>
                 <PinOff />
                 {t('unpin')}
-              </DropdownMenuItem>
+              </ActionMenuItem>
             )}
           </>
         )}
         {(column.getCanSort() || column.getCanPin()) && column.getCanHide() && (
-          <DropdownMenuSeparator />
+          <ActionMenuSeparator />
         )}
         {column.getCanHide() && (
-          <DropdownMenuItem onClick={() => column.toggleVisibility(false)}>
+          <ActionMenuItem onClick={() => column.toggleVisibility(false)}>
             <EyeOff />
             {t('hideColumn')}
-          </DropdownMenuItem>
+          </ActionMenuItem>
         )}
-      </DropdownMenuContent>
-    </DropdownMenu>
+      </ActionMenuContent>
+    </ActionMenu>
   )
 }
