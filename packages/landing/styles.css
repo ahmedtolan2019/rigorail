@@ -1303,9 +1303,7 @@ html:not(.moving) .beam {
 }
 
 .prompt pre {
-  max-height: 330px;
   margin-block: 22px 18px;
-  overflow-y: auto;
   color: #dbe7e4;
   font-size: 14px;
 }

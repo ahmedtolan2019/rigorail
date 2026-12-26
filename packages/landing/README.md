@@ -24,16 +24,16 @@ node --test packages/landing/build.test.mjs
 
 ## Files
 
-| File              | Purpose                                                                                        |
-| ----------------- | ---------------------------------------------------------------------------------------------- |
-| `index.html`      | The page, its text and the small script that follows the scroll                                |
-| `content.mjs`     | The lists on the page as data: the checks and their messages, the flows, the files of a module |
-| `styles.css`      | Placed inside the page at build time                                                           |
-| `public/scene.js` | The opening: 1,000 pictures in WebGL, no library                                               |
-| `redirect.js`     | Runs in `404.html`: opens demo links, moves links from before the demo had its own path        |
-| `not-found.html`  | What a wrong address shows                                                                     |
-| `public/`         | Copied as it is: pictures, font, `sitemap.xml`, `og.png`                                       |
-| `build.test.mjs`  | Compares every number, check name, message and link on the page with the repository            |
+| File             | Purpose                                                                                        |
+| ---------------- | ---------------------------------------------------------------------------------------------- |
+| `index.html`     | The page, its text and the small script that follows the scroll                                |
+| `content.mjs`    | The lists on the page as data: the checks and their messages, the flows, the files of a module |
+| `styles.css`     | Placed inside the page at build time                                                           |
+| `scene.js`       | In the `public` folder. The opening: 1,000 pictures in WebGL, no library                       |
+| `redirect.js`    | Runs in `404.html`: opens demo links, moves links from before the demo had its own path        |
+| `not-found.html` | What a wrong address shows                                                                     |
+| `public/`        | Copied as it is: pictures, font, `sitemap.xml`, `og.png`                                       |
+| `build.test.mjs` | Compares every number, check name, message and link on the page with the repository            |
 
 ## Motion
 
@@ -59,10 +59,10 @@ node --test packages/landing/build.test.mjs
 ## When the app changes
 
 - A composition added or removed changes the list of names by itself, and the
-  tests ask for the new count in the text. `public/img/screens.webp` holds all 42
+  tests ask for the new count in the text. `packages/landing/public/img/screens.webp` holds all 42
   pictures of the opening, seven in a row at 292 x 182.
 - A new step in `npm run check`, or a changed message, fails the tests until the
   page says the same. The red messages are real output: break a copy, run the
   check, paste what it prints.
-- `og.png`, `public/img/wave-wide.webp` and `wave-tall.webp` are pictures of the
+- `og.png`, `packages/landing/public/img/wave-wide.webp` and `wave-tall.webp` are pictures of the
   finished opening. Take them again when it changes.
