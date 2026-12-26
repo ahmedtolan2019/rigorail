@@ -903,14 +903,19 @@ html:not(.moving) .beam {
   display: none;
 }
 
+/* The whole picture takes over as the last slices land, so no seam stays. */
 .moving .built picture {
-  visibility: hidden;
+  position: relative;
+  z-index: 1;
+  display: block;
+  opacity: clamp(0, (var(--p) - 0.93) * 25, 1);
 }
 
 .moving .parts {
   position: absolute;
   inset: 0;
   display: block;
+  opacity: clamp(0, (1 - var(--p)) * 40, 1);
 }
 
 .parts i {
@@ -1356,7 +1361,9 @@ footer nav {
   .moving .flow {
     position: sticky;
     top: calc(7vh + var(--i) * 18px);
-    box-shadow: 0 -18px 50px -30px #04110f8c;
+    box-shadow:
+      0 0 0 1px var(--line),
+      0 -18px 50px -30px #04110f8c;
   }
 }
 
