@@ -495,11 +495,17 @@ test('reports: date range, drill-down and Excel export', async ({ page }) => {
   expect(errors).toEqual([])
 })
 
+// index.html sets `interactive-widget` for Chromium's soft keyboard. WebKit does not
+// know the key, ignores it and says so as a console error; nothing else is excused.
+const webkitViewportNotice =
+  'Viewport argument key "interactive-widget" not recognized and ignored.'
+
 test('design system grid and command palette', async ({ page }) => {
   const errors: string[] = []
   page.on('pageerror', (error) => errors.push(error.message))
   page.on('console', (message) => {
-    if (message.type() === 'error') errors.push(message.text())
+    if (message.type() === 'error' && message.text() !== webkitViewportNotice)
+      errors.push(message.text())
   })
   await page.goto('/design-system?tab=patterns')
   await expect(page.getByText(/10,000 rows/)).toBeVisible()
