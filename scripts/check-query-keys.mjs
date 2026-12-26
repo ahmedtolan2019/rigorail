@@ -30,6 +30,15 @@ const definesQuery = (property) => {
   return DEFINERS.has(callee)
 }
 
+/** `dayKeys.today` (a key array) or `dayKeys.days(from)` (a function returning one). */
+const isKeysMember = (node) => {
+  const access = ts.isCallExpression(node) ? node.expression : node
+  return (
+    ts.isPropertyAccessExpression(access) &&
+    /Keys$/.test(access.expression.getText())
+  )
+}
+
 const firstWord = (array) => {
   const [first] = array.elements
   return first && ts.isStringLiteralLike(first) ? first.text : undefined
@@ -47,9 +56,17 @@ export function keyProblems(id, file, text) {
   const problems = []
   const where = (node) =>
     `${file}:${source.getLineAndCharacterOfPosition(node.getStart()).line + 1}`
+  // A key kept outside its module on purpose says so on the line above, with the reason:
+  // `// query-key: outside the module, <why>`. Only that comment exempts a key.
+  const optedOut = (node) => {
+    const line = source.getLineAndCharacterOfPosition(node.getStart()).line
+    return /\/\/\s*query-key:\s*outside the module,\s*\S/.test(
+      source.text.split('\n')[line - 1] ?? '',
+    )
+  }
   const wrongFirst = (node, array) => {
     const word = firstWord(array)
-    if (word !== id)
+    if (word !== id && !optedOut(node))
       problems.push(
         `${where(node)} query key starts with ${word === undefined ? 'something other than a text' : `"${word}"`}; it must start with "${id}" so the module's invalidation reaches it`,
       )
@@ -64,11 +81,14 @@ export function keyProblems(id, file, text) {
     )
       for (const property of node.initializer.properties) {
         if (!ts.isPropertyAssignment(property)) continue
+        // A member is a key array (`today: ['day', 'today']`) or a function returning one.
         const fn = property.initializer
-        if (!ts.isArrowFunction(fn) && !ts.isFunctionExpression(fn)) continue
-        const body = ts.isBlock(fn.body)
-          ? fn.body.statements.find(ts.isReturnStatement)?.expression
-          : fn.body
+        const isFunction = ts.isArrowFunction(fn) || ts.isFunctionExpression(fn)
+        const body = !isFunction
+          ? fn
+          : ts.isBlock(fn.body)
+            ? fn.body.statements.find(ts.isReturnStatement)?.expression
+            : fn.body
         const array = arrayOf(body)
         if (array) wrongFirst(property, array)
       }
@@ -80,10 +100,7 @@ export function keyProblems(id, file, text) {
     ) {
       const array = arrayOf(node.initializer)
       if (array) wrongFirst(node, array)
-      else if (
-        !ts.isCallExpression(node.initializer) ||
-        !/Keys\.\w+$/.test(node.initializer.expression.getText())
-      )
+      else if (!isKeysMember(node.initializer))
         problems.push(
           `${where(node)} queryKey is not a key array or a *Keys helper; build it with a helper so the module id is checked`,
         )
