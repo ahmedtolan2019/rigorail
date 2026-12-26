@@ -242,13 +242,19 @@ test('the README tells the same story', async () => {
   // Pictures come from this folder on main, so a project's copy shows them too.
   const folder =
     'https://raw.githubusercontent.com/ahmedtolan2019/rigorail/main/packages/landing/public/'
-  const pictures = all(/(?:src|srcset)="(https:[^"]+)"/g, readme)
-  assert.ok(pictures.length > 10)
-  for (const [, address] of pictures) {
-    assert.ok(address.startsWith(folder), address)
-    const file = path.join(here, 'public', address.slice(folder.length))
-    assert.ok(existsSync(file), address)
-  }
+  const pictures = all(/(?:src|srcset)="(https:[^"]+)"/g, readme).map(
+    ([, address]) => {
+      assert.ok(address.startsWith(folder), address)
+      return address.slice(folder.length)
+    },
+  )
+  for (const file of pictures)
+    assert.ok(existsSync(path.join(here, 'public', file)), file)
+  // A picture made for the README alone goes when the README drops it.
+  for (const file of globSync('img/readme-*', {
+    cwd: path.join(here, 'public'),
+  }))
+    assert.ok(pictures.includes(file), `the README does not use ${file}`)
 })
 
 test('the page is complete without script or motion', () => {
