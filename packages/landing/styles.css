@@ -422,8 +422,9 @@ h1 > span {
 }
 
 .try p {
-  color: #dbe7e4;
-  font-size: 16px;
+  color: #ffffff;
+  font-size: 17px;
+  font-weight: 600;
   font-variant-numeric: tabular-nums;
 }
 
@@ -769,7 +770,6 @@ h1 > span {
 
 .beam {
   position: sticky;
-  z-index: 2;
   top: 62vh;
   pointer-events: none;
 }
@@ -785,6 +785,12 @@ h1 > span {
 
 html:not(.moving) .beam {
   display: none;
+}
+
+/* The line passes behind the words. */
+.gate ol {
+  position: relative;
+  z-index: 1;
 }
 
 .gate li {
@@ -853,6 +859,19 @@ html:not(.moving) .beam {
   background: #e5484d
     url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 26 26' fill='none' stroke='%23fff' stroke-width='2.6' stroke-linecap='round'%3E%3Cpath d='M9 9l8 8M17 9l-8 8'/%3E%3C/svg%3E");
   box-shadow: none;
+}
+
+.gate .said {
+  background: var(--code);
+  color: var(--soft);
+  transition:
+    background-color 0.3s,
+    color 0.3s;
+}
+
+.moving .gate li.asked .said {
+  background: var(--bad-field);
+  color: var(--bad);
 }
 
 .honest {
@@ -959,6 +978,7 @@ html:not(.moving) .beam {
 
 .names a {
   color: var(--ink);
+  white-space: nowrap;
   text-decoration-color: var(--line);
 }
 
@@ -1498,6 +1518,10 @@ footer nav {
     font-size: 14px;
   }
 
+  .first.rot {
+    font-size: 0.86em;
+  }
+
   .copycat.two {
     display: none !important;
   }
@@ -1519,7 +1543,7 @@ footer nav {
   }
 
   .phones picture {
-    --rise: 90px !important;
+    --rise: 20px !important;
   }
 }
 

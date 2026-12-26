@@ -395,7 +395,7 @@ function opening(hero, paint) {
     if (next === 'first') say('Prompt 1. Easy.', 'npm run check')
     if (next === 'mess') say('1,000 prompts, no checks.', 'npm run check')
     if (next === 'check') say('Checking 1,000 prompts.', 'npm run check')
-    if (next === 'order') say('1,000 prompts, all on rails.', 'Skip the checks')
+    if (next === 'order') say('1,000 prompts, all on rails.', 'Without checks')
     if (next === 'slip') say('Checks skipped.', 'npm run check')
   }
   let shown = false // the visitor has seen the check work once
