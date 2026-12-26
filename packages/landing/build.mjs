@@ -12,7 +12,7 @@ import {
 } from 'node:fs'
 import path from 'node:path'
 import { fileURLToPath, pathToFileURL } from 'node:url'
-import { layerMaps, tangleMaps } from './maps.mjs'
+import { asks, files, flows, parts } from './content.mjs'
 
 export const siteUrl = 'https://ahmedtolan2019.github.io/rigorail/'
 export const basePath = new URL(siteUrl).pathname
@@ -50,36 +50,42 @@ export async function compositions() {
   })
 }
 
-// Shown large; the others follow as links with their names.
-const shown = [
-  'approval-chain',
-  'reconciliation',
-  'report-builder',
-  'kanban',
-  'permission-matrix',
-  'quote-builder',
-]
+/** A picture with its dark twin, both `<name>-<theme>.webp` in public/img. */
+const picture = (name, width, height, alt) =>
+  `<picture><source media="(prefers-color-scheme: dark)" srcset="img/${name}-dark.webp"><img src="img/${name}-light.webp" width="${width}" height="${height}" loading="lazy" alt="${alt}"></picture>`
 
-const picture = (view) =>
-  `<picture><source media="(prefers-color-scheme: dark)" srcset="img/screens/${view}-dark.webp"><img src="img/screens/${view}-light.webp" width="912" height="570" loading="lazy" alt=""></picture>`
-
-async function screens() {
-  const all = (await compositions()).map(({ view, name }, index) => ({
-    view,
-    name: escapeHtml(name),
-    // The first view is the page's default and carries no search parameter.
-    link: `demo/compositions${index ? `?view=${view}` : ''}`,
-  }))
-  const tiles = shown.map((view) => {
-    const screen = all.find((item) => item.view === view)
-    if (!screen) throw new Error(`No composition ${view}`)
-    return `<li><a href="${screen.link}">${picture(view)}<span>${screen.name}</span></a></li>`
-  })
-  const names = all
-    .filter(({ view }) => !shown.includes(view))
-    .map(({ link, name }) => `<a href="${link}">${name}</a>`)
-  return { tiles: tiles.join('\n'), names: `${names.join(', ')}.` }
+async function names() {
+  const all = (await compositions()).map(
+    ({ view, name }, index) =>
+      // The first view is the page's default and carries no search parameter.
+      `<a href="demo/compositions${index ? `?view=${view}` : ''}">${escapeHtml(name)}</a>`,
+  )
+  return `${all.slice(0, -1).join(', ')} and ${all.at(-1)}.`
 }
+
+const askItem = ({ check, question, wrote, said, note }) =>
+  `<li><p class="check"><code>${check}</code></p><h3>${question}</h3><div>${[
+    wrote && `<pre><code>${wrote}</code></pre>`,
+    said && `<pre class="said"><samp>${escapeHtml(said)}</samp></pre>`,
+    note && `<p>${note}</p>`,
+  ]
+    .filter(Boolean)
+    .join('')}</div></li>`
+
+/** One slice of the picture; the style sheet moves it by `x`, `y` and `turn`. */
+const slice = ({ name, box: [left, top, width, height], from: [x, y, turn] }) =>
+  `<i style="--l:${left / 1440};--t:${top / 900};--w:${width / 1440};--h:${height / 900};--x:${x};--y:${y};--turn:${turn}deg">${name && `<b>${name}</b>`}</i>`
+
+const flow = ({ name, link, picture: file, alt, stops, text }, index) =>
+  `<article class="flow" data-scene="flow" style="--i:${index}"><div><h3><a href="${link}">${name}</a></h3><p>${text}</p><ol style="--n:${stops.length}">${stops
+    .map((stop, at) => `<li style="--at:${at}">${stop}</li>`)
+    .join('')}</ol></div>${picture(`flow-${file}`, 1440, 900, alt)}</article>`
+
+const phones = [
+  ['requests', 'The list of requests on a phone, as cards above a tab bar.'],
+  ['detail', 'One request on a phone.'],
+  ['reports', 'The reports on a phone.'],
+]
 
 /** The steps of `npm run check` in order; a script that only chains is replaced. */
 export function checks() {
@@ -101,18 +107,23 @@ const withStyles = (html) =>
   )
 
 export async function landingPage() {
-  const { tiles, names } = await screens()
-  const parts = {
-    tangle: tangleMaps(),
-    layers: layerMaps(),
-    line: checks()
-      .map((name) => `<li><code>${name}</code></li>`)
+  const marks = {
+    checks: asks.map(askItem).join('\n'),
+    parts: `<div class="parts" aria-hidden="true">${parts.map(slice).join('')}</div>`,
+    names: await names(),
+    flows: flows.map(flow).join('\n'),
+    phones: `<div class="phones">${phones
+      .map(([name, alt]) => picture(`phone-${name}`, 390, 844, alt))
+      .join('')}</div>`,
+    files: files
+      .map(
+        ([name, use], index) =>
+          `<div style="--i:${index}"><dt>${name}</dt><dd>${use}</dd></div>`,
+      )
       .join('\n'),
-    tiles,
-    names,
   }
   return withStyles(
-    Object.entries(parts).reduce(
+    Object.entries(marks).reduce(
       (html, [mark, text]) => swap(html, `<!-- ${mark} -->`, text),
       read('index.html'),
     ),

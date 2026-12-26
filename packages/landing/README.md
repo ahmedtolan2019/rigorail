@@ -24,15 +24,26 @@ node --test packages/landing/build.test.mjs
 
 ## Files
 
-| File             | Purpose                                                                                                    |
-| ---------------- | ---------------------------------------------------------------------------------------------------------- |
-| `index.html`     | The page and all its text. `build.mjs` fills in the drawing and the wall of screens                        |
-| `styles.css`     | Placed inside the page at build time. Colors are the app's tokens from `src/index.css`                     |
-| `drawing/`       | The strands and rails, wide for desktops and tall for phones, and `card.svg`, the picture for shared links |
-| `redirect.js`    | Runs in `404.html`: opens demo links, moves links from before the demo had its own path                    |
-| `not-found.html` | What a wrong address shows                                                                                 |
-| `public/`        | Copied as it is: pictures, font, `sitemap.xml`, `og.png`                                                   |
-| `build.test.mjs` | Compares every number, check name, message and link on the page with the repository                        |
+| File              | Purpose                                                                                        |
+| ----------------- | ---------------------------------------------------------------------------------------------- |
+| `index.html`      | The page, its text and the small script that follows the scroll                                |
+| `content.mjs`     | The lists on the page as data: the checks and their messages, the flows, the files of a module |
+| `styles.css`      | Placed inside the page at build time                                                           |
+| `public/scene.js` | The opening: 1,000 pictures in WebGL, no library                                               |
+| `redirect.js`     | Runs in `404.html`: opens demo links, moves links from before the demo had its own path        |
+| `not-found.html`  | What a wrong address shows                                                                     |
+| `public/`         | Copied as it is: pictures, font, `sitemap.xml`, `og.png`                                       |
+| `build.test.mjs`  | Compares every number, check name, message and link on the page with the repository            |
+
+## Motion
+
+- All text is in the HTML, and the page is complete before any script runs. The
+  opening draws over the heading and never changes its text.
+- A scroll scene is an element with `data-scene`. The script writes one number,
+  `--p`, from 0 to 1, and the style sheet draws the scene from it. The style sheet
+  itself says 1, the finished scene, which is what visitors without script or with
+  reduced motion get.
+- The opening stops drawing when nothing moves or when it leaves the screen.
 
 ## Search engines
 
@@ -47,10 +58,11 @@ node --test packages/landing/build.test.mjs
 
 ## When the app changes
 
-- A composition added or removed changes the wall. Take its two pictures
-  (`public/img/wall/<view>-light.webp` and `-dark.webp`, 480 x 300) from the demo;
-  the tests fail until they exist.
+- A composition added or removed changes the list of names by itself, and the
+  tests ask for the new count in the text. `public/img/screens.webp` holds all 42
+  pictures of the opening, seven in a row at 292 x 182.
 - A new step in `npm run check`, or a changed message, fails the tests until the
   page says the same. The red messages are real output: break a copy, run the
   check, paste what it prints.
-- `og.png` is `drawing/card.svg` opened in Chrome at 1200 x 630 and saved.
+- `og.png`, `public/img/wave-wide.webp` and `wave-tall.webp` are pictures of the
+  finished opening. Take them again when it changes.
