@@ -105,20 +105,10 @@ A single screen is rarely the hard part. These reference flows run from the firs
 to the last, with permissions, errors and conflicting edits. Your agent reads their
 source.
 
-<p>
-<a href="https://ahmedtolan2019.github.io/rigorail/demo/ref/procurement"><picture>
-  <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/ahmedtolan2019/rigorail/main/packages/landing/public/img/flow-purchasing-dark.webp" />
-  <img src="https://raw.githubusercontent.com/ahmedtolan2019/rigorail/main/packages/landing/public/img/flow-purchasing-light.webp" alt="A purchase request at the quotes step: progress from draft to received, items, three supplier quotes and the approval chain." width="32.5%" />
-</picture></a>
-<a href="https://ahmedtolan2019.github.io/rigorail/demo/ref/case-files"><picture>
-  <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/ahmedtolan2019/rigorail/main/packages/landing/public/img/flow-customer-files-dark.webp" />
-  <img src="https://raw.githubusercontent.com/ahmedtolan2019/rigorail/main/packages/landing/public/img/flow-customer-files-light.webp" alt="A customer file with contact details, equipment, the latest visit and the history of visits." width="32.5%" />
-</picture></a>
-<a href="https://ahmedtolan2019.github.io/rigorail/demo/ref/counter"><picture>
-  <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/ahmedtolan2019/rigorail/main/packages/landing/public/img/flow-counter-dark.webp" />
-  <img src="https://raw.githubusercontent.com/ahmedtolan2019/rigorail/main/packages/landing/public/img/flow-counter-light.webp" alt="A point of sale screen with item search, categories, item tiles and the current sale." width="32.5%" />
-</picture></a>
-</p>
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/ahmedtolan2019/rigorail/main/packages/landing/public/img/readme-flows-dark.webp" />
+  <img src="https://raw.githubusercontent.com/ahmedtolan2019/rigorail/main/packages/landing/public/img/readme-flows-light.webp" alt="Three screens side by side: a purchase request with its supplier quotes, a customer file with its visits, and a point of sale with item tiles." width="100%" />
+</picture>
 
 - **[Purchasing](https://ahmedtolan2019.github.io/rigorail/demo/ref/procurement).**
   Request → Approve → Compare quotes → Order → Receive. Requests above a limit also need
