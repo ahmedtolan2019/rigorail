@@ -288,7 +288,7 @@ function charges(
 }
 const iso = (time: number) => new Date(time).toISOString()
 
-function seedFiles(seededAt: number): CaseFile[] {
+export function seedFiles(seededAt: number): CaseFile[] {
   const next = seededRandom(seedFrom('ref-case-file'))
   const today = calendarDay(seededAt)
   const between = (min: number, max: number) =>
