@@ -280,8 +280,10 @@ src/modules/<domain>/      Business modules with AGENTS.md, contract.md, public.
 src/shared/                UI, data table, export, uploads, i18n, auth, API client
 tests/e2e/                 Playwright flows and accessibility audits
 scripts/                   Architecture audit, catalog, scaffolding, API types
-packages/create-rigorail/  The `npm create rigorail` initializer
 ```
+
+The `npm create rigorail` initializer is in the template repository only:
+https://github.com/ahmedtolan2019/rigorail/tree/main/packages/create-rigorail
 
 ## Scripts
 
