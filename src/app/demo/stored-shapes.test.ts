@@ -1,5 +1,7 @@
 // @vitest-environment node
 import { createHash } from 'node:crypto'
+import { readdirSync, readFileSync } from 'node:fs'
+import path from 'node:path'
 import { expect, test } from 'vitest'
 import { createClock } from './kit/clock'
 import type { DemoContext, DemoDomainFactory } from './kit/domain'
@@ -111,5 +113,30 @@ test('a stored demo data set changes shape only with a version bump', () => {
         `stored demo data "${set.name}" is now version ${version} with shape ${shape}: record it in this file as { version: ${version}, shape: "${shape}" }.`,
       )
   }
+  expect(problems).toEqual([])
+})
+
+test('every stored demo data set is recorded here', () => {
+  const root = path.join(process.cwd(), 'src/app/demo')
+  const problems = readdirSync(root, { recursive: true, encoding: 'utf8' })
+    .filter((file) => /\.ts$/.test(file) && !/\.test\.ts$/.test(file))
+    .filter((file) => file !== path.join('kit', 'storage.ts'))
+    .flatMap((file) => {
+      const text = readFileSync(path.join(root, file), 'utf8')
+      if (!/\bpersisted\s*[<(]/.test(text)) return []
+      const names = [...text.matchAll(/\bkey\(\s*'([^']+)'/g)].map(
+        ([, name]) => name,
+      )
+      if (!names.length)
+        return [
+          `src/app/demo/${file} stores demo data without key('<name>', 1)`,
+        ]
+      return names
+        .filter((name) => !sets.some((set) => set.name === name))
+        .map(
+          (name) =>
+            `src/app/demo/${file} stores demo data "${name}" that this file does not watch: add its factory and seed to \`sets\`, then record its version and shape.`,
+        )
+    })
   expect(problems).toEqual([])
 })
