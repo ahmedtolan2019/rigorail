@@ -1,0 +1,64 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 680" width="600" height="680" role="img" aria-labelledby="t">
+  <title id="t">A direct import from reports/page.tsx to the private file categories.ts stops at the wall of the requests module. The import through public.ts arrives.</title>
+  <style>
+    text { font: 21px ui-monospace, 'SF Mono', 'Cascadia Mono', Menlo, Consolas, monospace; fill: #eef6f4; }
+    .middle text { text-anchor: middle; }
+    .yard { fill: #0b1f1b; stroke: #24403a; stroke-width: 2; }
+    .quiet, .name { fill: #b6c8c3; }
+    .file rect { fill: #16332d; stroke: #3a5c54; stroke-width: 2; }
+    .wire { fill: none; stroke-width: 6; stroke-linecap: round; stroke-linejoin: round; stroke-dasharray: 1 1; }
+    .no { stroke: #ff9a97; }
+    .yes { stroke: #5fd3c6; }
+    .stop circle { fill: #ff9a97; }
+    .stop path { fill: none; stroke: #2d1719; stroke-width: 5; stroke-linecap: round; }
+    .stop { transform-origin: 129px 290px; }
+    .door rect { fill: #0a6f69; stroke: #5fd3c6; }
+    .glow { fill: none; stroke: #5fd3c6; stroke-width: 3; opacity: 0; }
+    .said text { font-size: 18px; }
+    .fail rect { fill: #2d1719; }
+    .fail text { fill: #ffb3ae; }
+    .pass rect { fill: #0f2d27; }
+    .pass text { fill: #8fe6db; }
+    .pass { opacity: 0; }
+    /* Twelve seconds: the short way, the wall, the message, the door. */
+    @media (prefers-reduced-motion: no-preference) {
+      .wire, .stop, .glow, .fail, .pass, .file.target rect { animation: 12s infinite both; }
+      .wire.no { animation-name: short; }
+      .stop { animation-name: stop; }
+      .fail { animation-name: fail; }
+      .glow { animation-name: glow; }
+      .wire.out { animation-name: out; }
+      .wire.in { animation-name: in; }
+      .pass { animation-name: pass; }
+      .file.target rect { animation-name: reach; }
+    }
+    @keyframes short { 0%, 5% { stroke-dashoffset: 1; opacity: 1; } 17%, 46% { stroke-dashoffset: 0; opacity: 1; } 51%, 100% { stroke-dashoffset: 0; opacity: 0; } }
+    @keyframes stop { 0%, 16.5% { opacity: 0; transform: scale(.2); } 19% { opacity: 1; transform: scale(1.25); } 21%, 46% { opacity: 1; transform: scale(1); } 51%, 100% { opacity: 0; transform: scale(1); } }
+    @keyframes fail { 0%, 19% { opacity: 0; } 22%, 62% { opacity: 1; } 66%, 100% { opacity: 0; } }
+    @keyframes glow { 0%, 34% { opacity: 0; } 38% { opacity: 1; } 42% { opacity: .2; } 46%, 92% { opacity: 1; } 96%, 100% { opacity: 0; } }
+    @keyframes out { 0%, 48% { stroke-dashoffset: 1; opacity: 1; } 58%, 92% { stroke-dashoffset: 0; opacity: 1; } 96%, 100% { stroke-dashoffset: 0; opacity: 0; } }
+    @keyframes in { 0%, 58% { stroke-dashoffset: 1; opacity: 1; } 65%, 92% { stroke-dashoffset: 0; opacity: 1; } 96%, 100% { stroke-dashoffset: 0; opacity: 0; } }
+    @keyframes reach { 0%, 64% { stroke: #3a5c54; } 67%, 92% { stroke: #5fd3c6; } 97%, 100% { stroke: #3a5c54; } }
+    @keyframes pass { 0%, 67% { opacity: 0; } 70%, 92% { opacity: 1; } 96%, 100% { opacity: 0; } }
+  </style>
+  <rect width="600" height="680" rx="20" fill="#04110f" />
+  <rect class="yard" x="24" y="24" width="552" height="146" rx="14" />
+  <rect class="yard" x="24" y="290" width="552" height="246" rx="14" />
+  <text class="name" x="44" y="60">src/modules/reports</text>
+  <text class="name" x="44" y="516">src/modules/requests</text>
+  <path class="wire no" pathLength="1" d="M129 138V288" />
+  <path class="wire yes out" pathLength="1" d="M216 110H433Q465 110 465 142V262" />
+  <path class="wire yes in" pathLength="1" d="M465 318V362Q465 394 433 394H248" />
+  <g class="middle">
+    <g class="file"><rect x="44" y="84" width="170" height="52" rx="8" /><text x="129" y="117">page.tsx</text></g>
+    <g class="file target"><rect x="44" y="368" width="200" height="52" rx="8" /><text x="144" y="401">categories.ts</text></g>
+    <g class="file"><rect x="44" y="434" width="150" height="50" rx="8" /><text class="quiet" x="119" y="466">queries.ts</text></g>
+    <g class="file"><rect x="208" y="434" width="130" height="50" rx="8" /><text class="quiet" x="273" y="466">rules.ts</text></g>
+    <g class="file"><rect x="352" y="434" width="150" height="50" rx="8" /><text class="quiet" x="427" y="466">schema.ts</text></g>
+    <g class="file door"><rect x="380" y="264" width="170" height="52" rx="8" /><text x="465" y="297">public.ts</text></g>
+  </g>
+  <rect class="glow" x="374" y="258" width="182" height="64" rx="12" />
+  <g class="stop"><circle cx="129" cy="290" r="22" /><path d="M120 281l18 18M138 281l-18 18" /></g>
+  <g class="said fail"><rect x="24" y="554" width="552" height="102" rx="14" /><text x="44" y="588">modules/requests/categories.ts violates</text><text x="44" y="613">module ownership; import from</text><text x="44" y="638">"@/modules/requests/public" instead</text></g>
+  <g class="said pass"><rect x="24" y="554" width="552" height="102" rx="14" /><text x="44" y="611">Architecture passed</text></g>
+</svg>

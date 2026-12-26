@@ -45,6 +45,15 @@ node --test packages/landing/build.test.mjs
   reduced motion get.
 - The opening stops drawing when nothing moves or when it leaves the screen.
 
+## The repository's README
+
+It tells the same story with the pictures in this folder, by their address on `main`.
+A project made from the template therefore shows them without carrying them. The ones
+named `readme-*` are for it alone. `readme-opening.webp` is the opening as a loop, with
+the heading drawn into it, and `readme-still.webp` is its first frame for readers who
+asked for less motion. The tests compare the README's numbers, checks and pictures with
+the repository too.
+
 ## Search engines
 
 - The landing page is the one address offered for indexing: canonical link,
