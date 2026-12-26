@@ -106,7 +106,7 @@
         <a class="section" href="#checks">Checks</a>
         <a class="section" href="#screens">Screens</a>
         <a class="section" href="#architecture">Architecture</a>
-        <a class="section" href="#agents">Prompt</a>
+        <a class="section" href="#agents">Agent prompt</a>
         <a href="https://github.com/ahmedtolan2019/rigorail">GitHub</a>
         <a href="https://www.npmjs.com/package/create-rigorail">npm</a>
         <a class="button small" href="demo/">Live demo</a>
@@ -443,7 +443,10 @@
               id="mirror"
               aria-label="Share of the picture shown in English and light mode"
             />
-            <span class="handle" aria-hidden="true"></span>
+            <span class="handle" aria-hidden="true"
+              ><svg viewBox="0 0 24 24">
+                <path d="M9 7l-5 5 5 5M15 7l5 5-5 5" /></svg
+            ></span>
           </figure>
         </div>
         <div class="wrap phones">
@@ -472,7 +475,7 @@
                 />
               </picture>
             </li>
-            <li>
+            <li class="wide-only">
               <picture>
                 <source
                   media="(prefers-color-scheme: dark)"

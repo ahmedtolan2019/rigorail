@@ -410,9 +410,15 @@ h1 span {
   font-size: 15px;
 }
 
-.tracks .halt {
+.tracks .halt,
+.tracks .note {
   fill: var(--stop);
   font-size: 17px;
+}
+
+.tracks .note {
+  fill: var(--soft);
+  font-weight: 500;
 }
 
 @media (prefers-reduced-motion: no-preference) {
@@ -431,7 +437,8 @@ h1 span {
     animation-timing-function: cubic-bezier(0.2, 0.6, 0.3, 1);
   }
 
-  .tracks .halt {
+  .tracks .halt,
+  .tracks .note {
     animation: appear 0.3s 0.9s both;
   }
 
@@ -670,6 +677,7 @@ h1 span {
 .wall img {
   width: 100%;
   border-radius: 6px;
+  box-shadow: 0 0 0 1px color-mix(in srgb, var(--on-field) 14%, transparent);
 }
 
 /* The ring follows the picture, which may be enlarged. */
@@ -781,23 +789,26 @@ h1 span {
   background: var(--rail);
 }
 
-.handle::after {
-  content: '';
+.handle svg {
   position: absolute;
   top: 50%;
   left: 50%;
   width: 2.75rem;
+  max-width: none;
   height: 2.75rem;
-  border: 6px solid var(--rail);
+  padding: 0.25rem;
+  border: 5px solid var(--rail);
   border-radius: 50%;
-  background:
-    linear-gradient(var(--rail) 0 0) 35% 50% / 3px 0.875rem no-repeat,
-    linear-gradient(var(--rail) 0 0) 65% 50% / 3px 0.875rem no-repeat,
-    var(--bg);
+  background: var(--bg);
+  fill: none;
+  stroke: var(--rail);
+  stroke-width: 3;
+  stroke-linecap: round;
+  stroke-linejoin: round;
   transform: translate(-50%, -50%);
 }
 
-.mirror input:focus-visible + .handle::after {
+.mirror input:focus-visible + .handle svg {
   outline: 3px solid var(--ink);
   outline-offset: 3px;
 }
@@ -849,17 +860,38 @@ h1 span {
   margin-top: 2.75rem;
 }
 
-/* Four rails, drawn once, from each slab down to the next one. */
-.layers > li + li::before {
+/* Four rails with arrowheads, from each slab down to the next one. */
+.layers > li + li::before,
+.layers > li + li::after {
   content: '';
   position: absolute;
+}
+
+.layers > li + li::before {
   inset: -2.75rem 12.5% auto;
-  height: 2.75rem;
+  height: 2.25rem;
   background: repeating-linear-gradient(
     90deg,
     var(--rail) 0 6px,
     transparent 6px calc((100% - 6px) / 3)
   );
+}
+
+.layers > li + li::after {
+  --head: conic-gradient(
+    from -45deg at 50% 100%,
+    var(--rail) 90deg,
+    transparent 0
+  );
+  inset: calc(-0.25rem - 11px) calc(12.5% - 8px) auto;
+  height: 11px;
+  background:
+    var(--head) 0 0,
+    var(--head) calc(100% / 3) 0,
+    var(--head) calc(200% / 3) 0,
+    var(--head) 100% 0;
+  background-repeat: no-repeat;
+  background-size: 22px 11px;
 }
 
 .layers code {
@@ -898,8 +930,8 @@ h1 span {
 }
 
 .layers .contract {
-  background: var(--ink);
-  color: var(--bg);
+  background: var(--console);
+  color: var(--on-console);
 }
 
 .layers .contract span {
@@ -1112,6 +1144,15 @@ footer nav {
 
   .signal pre {
     font-size: 0.8125rem;
+  }
+
+  /* The hero already shows this screen at full width. */
+  .wide-only {
+    display: none;
+  }
+
+  .phones ul {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 
   .mirror {
