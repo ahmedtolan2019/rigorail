@@ -34,7 +34,7 @@
     />
     <meta
       property="og:description"
-      content="Vibe coding. Engineered frontends. Clear module boundaries, 42 working screens to copy and checks that stop AI spaghetti code."
+      content="Your 1,000th prompt should be as easy as the first. An open source React template with 42 working screens and checks that stop shortcuts."
     />
     <meta
       property="og:image"
@@ -45,7 +45,7 @@
     <meta property="og:image:height" content="630" />
     <meta
       property="og:image:alt"
-      content="Vibe coding. Engineered frontends. Tangled coloured strands pass through a gate labelled npm run check and leave as straight parallel rails."
+      content="Your 1,000th prompt should be as easy as the first. Left, files that import each other in a tangle. Right, the same project in six ordered folders."
     />
     <meta name="twitter:card" content="summary_large_image" />
     <meta
@@ -54,7 +54,7 @@
     />
     <meta
       name="twitter:description"
-      content="Vibe coding. Engineered frontends. Clear module boundaries, 42 working screens to copy and checks that stop AI spaghetti code."
+      content="Your 1,000th prompt should be as easy as the first. An open source React template with 42 working screens and checks that stop shortcuts."
     />
     <meta
       name="twitter:image"
@@ -96,489 +96,388 @@
   </head>
   <body>
     <a class="skip" href="#main">Skip to content</a>
-
     <header class="top wrap">
-      <a class="brand" href="./" aria-label="Rigorail home">
-        <img src="favicon.svg" alt="" width="32" height="32" />
-        <span>Rigorail</span>
-      </a>
+      <a class="brand" href="./" aria-label="Rigorail home"
+        ><img src="favicon.svg" alt="" width="32" height="32" /><span
+          >Rigorail</span
+        ></a
+      >
       <nav aria-label="Main">
         <a class="section" href="#checks">Checks</a>
         <a class="section" href="#screens">Screens</a>
-        <a class="section" href="#architecture">Architecture</a>
         <a class="section" href="#agents">Agent prompt</a>
         <a href="https://github.com/ahmedtolan2019/rigorail">GitHub</a>
         <a href="https://www.npmjs.com/package/create-rigorail">npm</a>
-        <a class="button small" href="demo/">Live demo</a>
+        <a class="demo" href="demo/">Live demo</a>
       </nav>
     </header>
-
     <main id="main">
-      <section class="hero" aria-labelledby="title">
-        <div class="wrap">
-          <h1 id="title">
-            <span>Vibe coding.</span> <span>Engineered frontends.</span>
-          </h1>
-          <div class="pitch">
-            <p>
-              Rigorail is an open source React template that makes AI coding
-              agents work like frontend engineers. They get clear module
-              boundaries, working screens to copy, and checks that fail when
-              they cut corners.
-            </p>
-            <div class="start">
-              <div class="command">
-                <code id="create">npm create rigorail@latest my-app</code>
-                <button type="button" data-copy="create">Copy</button>
-              </div>
-              <p class="links">
-                <a class="button" href="demo/">Open the live demo</a>
-                <a href="https://github.com/ahmedtolan2019/rigorail"
-                  >Source on GitHub</a
-                >
-                <a href="https://www.npmjs.com/package/create-rigorail"
-                  >Package on npm</a
-                >
-              </p>
-            </div>
+      <section class="hero wrap" aria-labelledby="title">
+        <h1 id="title">
+          <span>Your 1,000th prompt</span> <span>should be as easy</span>
+          <span>as the first.</span>
+        </h1>
+        <div class="pitch">
+          <p>
+            Rigorail is an open source React template for Claude Code, Codex,
+            Gemini and Copilot. It has 42 working screens to copy, one folder
+            per business area, and checks that stop shortcuts.
+          </p>
+          <div class="command">
+            <code id="create">npm create rigorail@latest my-app</code
+            ><button type="button" data-copy="create">Copy</button>
           </div>
-        </div>
-
-        <div
-          class="tracks"
-          role="img"
-          aria-label="Drawing: tangled coloured strands reach a gate labelled npm run check. One is stopped there. The others leave it as straight parallel rails that run down into the app."
-        >
-          <!-- tracks -->
-        </div>
-
-        <div class="wrap">
-          <figure class="window">
-            <a href="demo/requests" aria-label="Open the Requests screen">
-              <picture>
-                <source
-                  media="(max-width: 719px) and (prefers-color-scheme: dark)"
-                  srcset="img/phone-requests-dark.webp"
-                  width="640"
-                  height="1385"
-                />
-                <source
-                  media="(max-width: 719px)"
-                  srcset="img/phone-requests-light.webp"
-                  width="640"
-                  height="1385"
-                />
-                <source
-                  media="(prefers-color-scheme: dark)"
-                  srcset="
-                    img/requests-dark-1200.webp 1200w,
-                    img/requests-dark-2400.webp 2400w
-                  "
-                  sizes="(max-width: 1280px) 92vw, 1180px"
-                  width="1440"
-                  height="900"
-                />
-                <img
-                  src="img/requests-light-1200.webp"
-                  srcset="
-                    img/requests-light-1200.webp 1200w,
-                    img/requests-light-2400.webp 2400w
-                  "
-                  sizes="(max-width: 1280px) 92vw, 1180px"
-                  width="1440"
-                  height="900"
-                  fetchpriority="high"
-                  alt="The Requests screen of the Rigorail demo: status tabs with counts, saved views, filters, export and a table of 240 requests."
-                />
-              </picture>
-            </a>
-            <figcaption>
-              The Requests module, as it runs in the live demo. Local sample
-              data: no backend, API key or account.
-            </figcaption>
-          </figure>
+          <p class="links">
+            <a class="button" href="demo/">Open the live demo</a>
+            <a href="https://github.com/ahmedtolan2019/rigorail"
+              >Source on GitHub</a
+            >
+          </p>
         </div>
       </section>
 
-      <section class="why wrap" aria-labelledby="why">
-        <h2 id="why">Getting a screen working was never the hard part</h2>
-        <div>
+      <section class="growth" aria-labelledby="growth-title">
+        <h2 id="growth-title" class="hidden">
+          The same project after 1, 50, 250 and 1,000 prompts
+        </h2>
+        <fieldset class="stops">
+          <legend class="hidden">Choose a prompt</legend>
+          <ol class="wrap">
+            <li>
+              <input type="radio" name="prompt-number" id="p1" /><label for="p1"
+                ><span class="n"><span class="word">Prompt</span> 1</span>
+                <span class="ask">Build a list of orders.</span></label
+              >
+            </li>
+            <li>
+              <input type="radio" name="prompt-number" id="p2" /><label for="p2"
+                ><span class="n"><span class="word">Prompt</span> 50</span>
+                <span class="ask">Show the orders in the reports.</span></label
+              >
+            </li>
+            <li>
+              <input type="radio" name="prompt-number" id="p3" /><label for="p3"
+                ><span class="n"><span class="word">Prompt</span> 250</span>
+                <span class="ask">Add Arabic.</span></label
+              >
+            </li>
+            <li>
+              <input type="radio" name="prompt-number" id="p4" checked /><label
+                for="p4"
+                ><span class="n"><span class="word">Prompt</span> 1,000</span>
+                <span class="ask">The API renamed an order field.</span></label
+              >
+            </li>
+          </ol>
+        </fieldset>
+        <div class="maps">
+          <div class="map loose">
+            <div>
+              <h3>Nothing asks for order</h3>
+              <div class="captions">
+                <p class="on-1">Three new files. So far, so good.</p>
+                <p class="on-2">
+                  Reports brings its own fetch and its own table.
+                </p>
+                <p class="on-3">Six files hold their own texts.</p>
+                <p class="on-4">Eleven files may still use the old name.</p>
+              </div>
+              <!-- tangle -->
+            </div>
+          </div>
+          <div class="map kept">
+            <div>
+              <h3>With Rigorail</h3>
+              <div class="captions">
+                <p class="on-1">
+                  One new folder, written by <code>npm run module:create</code>.
+                </p>
+                <p class="on-2">
+                  Reports goes through <code>orders/public.ts</code>. Any other
+                  way in fails the check.
+                </p>
+                <p class="on-3">
+                  Each folder has one <code>messages.ts</code>. A missing
+                  translation fails the check.
+                </p>
+                <p class="on-4">
+                  Three places. The check fails until
+                  <code>schema.ts</code> matches the contract.
+                </p>
+              </div>
+              <!-- layers -->
+            </div>
+          </div>
+        </div>
+        <div class="key wrap">
+          <p><i></i> What this prompt has to touch</p>
           <p>
-            The trouble starts later. Every prompt adds another
-            <span class="whole">one-off</span> component, another copy of the
-            same fetch logic, another skipped error state. A few hundred prompts
-            in, neither you nor your agent can safely change the code.
+            <i class="no" aria-hidden="true">×</i> A private import, stopped
           </p>
           <p>
-            Agents skip module boundaries, API contracts, permission states and
-            tests when nothing asks for them. In Rigorail something does. The
-            rules are in the repository, and a command enforces them.
+            The orders app is an example. The checks are real, and six of them
+            are below.
           </p>
         </div>
       </section>
 
       <section class="checks wrap" id="checks" aria-labelledby="checks-title">
-        <div class="aside">
-          <h2 id="checks-title">One command, 16 stops</h2>
-          <p>
-            <code>npm run check</code> runs these in order and ends at the first
-            failure. CI runs the same command on every pull request.
-          </p>
-          <p>
-            The red signals are real. We broke a copy of the repository on
-            purpose, six different ways, and pasted what each check printed.
-          </p>
-        </div>
-
-        <ol class="line">
-          <li class="stopped">
-            <p><code>lint</code> ESLint, with zero warnings allowed.</p>
-            <div class="signal">
-              <h3>A layout that breaks in right-to-left languages</h3>
-              <pre
-                aria-label="Code"
-              ><code>&lt;div className="ml-4 text-left"&gt;</code></pre>
-              <pre
-                class="says"
-                aria-label="What the check printed"
-              ><samp>error  Use logical Tailwind utilities (ms, me, ps, pe, start, end, border-s, rounded-e, text-start) so the layout mirrors in right-to-left languages</samp></pre>
-            </div>
-          </li>
-          <li>
-            <p>
-              <code>format:check</code> One code style, so diffs stay small.
-            </p>
-          </li>
-          <li class="stopped">
-            <p>
-              <code>check:architecture</code> Layers, module contracts and
-              import cycles.
-            </p>
-            <div class="signal">
-              <h3>An import that reaches inside another module</h3>
-              <pre
-                aria-label="Code"
-              ><code>import { StatusBadge } from '@/modules/requests/presentation'</code></pre>
-              <pre
-                class="says"
-                aria-label="What the check printed"
-              ><samp>modules/reports/page.tsx -&gt; modules/requests/presentation.tsx violates module ownership; import from "@/modules/requests/public" instead</samp></pre>
-            </div>
-          </li>
-          <li>
-            <p>
-              <code>check:catalog</code> The component catalog matches the
-              source.
-            </p>
-          </li>
-          <li>
-            <p>
-              <code>check:api</code> Generated API types match the OpenAPI file.
-            </p>
-          </li>
-          <li>
-            <p>
-              <code>check:plan</code> The plan every agent reads first stays
-              under 16 KB.
-            </p>
-          </li>
-          <li class="stopped">
-            <p>
-              <code>check:messages</code> Every text exists in every language.
-            </p>
-            <div class="signal">
-              <h3>A label that was never translated</h3>
-              <pre
-                aria-label="Code"
-              ><code>&lt;p&gt;{t('forecastHint')}&lt;/p&gt;</code></pre>
-              <pre
-                class="says"
-                aria-label="What the check printed"
-              ><samp>src/modules/reports/page.tsx:164 "reports:forecastHint" has no Arabic text</samp></pre>
-            </div>
-          </li>
-          <li>
-            <p>
-              <code>check:docs</code> Every file path a guide names still
-              exists.
-            </p>
-          </li>
-          <li class="stopped">
-            <p>
-              <code>check:query-keys</code> Cache keys start with their module's
-              id.
-            </p>
-            <div class="signal">
-              <h3>A screen that would stay stale after a save</h3>
-              <pre
-                aria-label="Code"
-              ><code>queryKey: ['spend', scope, 'requests', query],</code></pre>
-              <pre
-                class="says"
-                aria-label="What the check printed"
-              ><samp>src/modules/reports/queries.ts:11 query key starts with "spend"; it must start with "reports" so the module's invalidation reaches it</samp></pre>
-            </div>
-          </li>
-          <li>
-            <p>
-              <code>check:presenter</code> Demo notes cover the routed screens.
-            </p>
-          </li>
-          <li class="stopped">
-            <p>
-              <code>typecheck</code> Strict TypeScript, API contract included.
-            </p>
-            <div class="signal">
-              <h3>A field your backend does not send</h3>
-              <pre
-                aria-label="Code"
-              ><code>amount: z.number().positive(), // the contract says amountMinor</code></pre>
-              <pre
-                class="says"
-                aria-label="What the check printed"
-              ><samp>src/modules/requests/contract.check.ts(6,10): error TS2344: Type 'false' does not satisfy the constraint 'true'.</samp></pre>
-            </div>
-          </li>
-          <li>
-            <p>
-              <code>check:tooling</code> Tests for the checks and the module
-              scaffolding.
-            </p>
-          </li>
-          <li>
-            <p><code>test</code> Unit and component tests in Vitest.</p>
-          </li>
-          <li>
-            <p><code>build:demo</code> The demo builds.</p>
-          </li>
-          <li class="stopped">
-            <p>
-              <code>check:bundle</code> Size budgets for the entry and every
-              lazy chunk.
-            </p>
-            <div class="signal">
-              <h3>A chart library loaded before the first screen</h3>
-              <pre
-                aria-label="Code"
-              ><code>import * as charts from 'recharts' // in src/main.tsx</code></pre>
-              <pre
-                class="says"
-                aria-label="What the check printed"
-              ><samp>Entry JavaScript exceeds the 207 KiB gzip budget; inspect eager dependencies.</samp></pre>
-            </div>
-          </li>
-          <li>
-            <p>
-              <code>check:production</code> The API build ships no demo or
-              presenter code.
-            </p>
-          </li>
-          <li class="terminus">
-            <p>
-              Then CI opens real browsers. The Playwright suite runs in
-              Chromium, with the core flows in Firefox and WebKit too. axe
-              audits the screens against WCAG 2.2 AA, every composition in light
-              and in dark.
-            </p>
-          </li>
-        </ol>
-      </section>
-
-      <section class="field" id="screens" aria-labelledby="screens-title">
-        <div class="wrap split">
-          <h2 id="screens-title">42 screens to copy from, and here they are</h2>
-          <p>
-            Ask an agent for an approval route with nothing to look at and it
-            invents one, differently each time. Here it opens the closest
-            composition, adapts it to your module and keeps the behavior. Pick
-            any tile to use that screen live.
-          </p>
-        </div>
-        <ul class="wall">
-          <!-- wall -->
-        </ul>
-      </section>
-
-      <section class="both" aria-labelledby="both-title">
-        <div class="wrap split">
-          <h2 id="both-title">Every screen, in both directions</h2>
-          <p>
-            The template ships in English and Arabic, in light and in dark. The
-            layout mirrors, and dates, numbers and currency follow the locale.
-            Drag the handle across one report.
-          </p>
-        </div>
-        <div class="wrap">
-          <figure class="mirror">
-            <img
-              src="img/reports-en-light-1200.webp"
-              srcset="
-                img/reports-en-light-1200.webp 1200w,
-                img/reports-en-light-2400.webp 2400w
-              "
-              sizes="(max-width: 1280px) 92vw, 1180px"
-              width="1440"
-              height="900"
-              loading="lazy"
-              alt="The Reports screen in English and light mode, with the sidebar on the left."
-            />
-            <img
-              class="over"
-              src="img/reports-ar-dark-1200.webp"
-              srcset="
-                img/reports-ar-dark-1200.webp 1200w,
-                img/reports-ar-dark-2400.webp 2400w
-              "
-              sizes="(max-width: 1280px) 92vw, 1180px"
-              width="1440"
-              height="900"
-              loading="lazy"
-              alt="The same Reports screen in Arabic and dark mode, mirrored, with the sidebar on the right."
-            />
-            <input
-              type="range"
-              min="0"
-              max="100"
-              value="50"
-              id="mirror"
-              aria-label="Share of the picture shown in English and light mode"
-            />
-            <span class="handle" aria-hidden="true"
-              ><svg viewBox="0 0 24 24">
-                <path d="M9 7l-5 5 5 5M15 7l5 5-5 5" /></svg
-            ></span>
-          </figure>
-        </div>
-        <div class="wrap phones">
-          <div>
-            <h3>On a phone it behaves like an app</h3>
-            <p>
-              Sections move to a bottom tab bar, tables become cards, and
-              dialogs and menus open as sheets. Agents get this from the shared
-              components without asking for it, because lint refuses the raw
-              dialog and dropdown inside modules.
-            </p>
-          </div>
+        <h2 id="checks-title">
+          Shortcuts pile up. <span class="whole">npm run check</span> stops
+          them.
+        </h2>
+        <p class="intro">
+          Agents skip whatever nothing asks for. Here something asks, and its
+          message says what to write instead. We made six shortcuts in a copy of
+          the repository. This is what the checks printed.
+        </p>
+        <fieldset class="review">
+          <legend class="hidden">Choose a shortcut</legend>
           <ul>
             <li>
-              <picture>
-                <source
-                  media="(prefers-color-scheme: dark)"
-                  srcset="img/phone-reports-dark.webp"
-                />
-                <img
-                  src="img/phone-reports-light.webp"
-                  width="640"
-                  height="1385"
-                  loading="lazy"
-                  alt="Reports on a phone: figures in two columns, a trend chart and the tab bar."
-                />
-              </picture>
-            </li>
-            <li class="wide-only">
-              <picture>
-                <source
-                  media="(prefers-color-scheme: dark)"
-                  srcset="img/phone-requests-dark.webp"
-                />
-                <img
-                  src="img/phone-requests-light.webp"
-                  width="640"
-                  height="1385"
-                  loading="lazy"
-                  alt="The request list on a phone: each row is a card with amount and status."
-                />
-              </picture>
+              <input type="radio" name="shortcut" id="c1" checked />
+              <label for="c1">Importing another module's private file</label>
+              <div class="case">
+                <div class="bad">
+                  <h3>The agent writes</h3>
+                  <pre><code>import { categoryIcons } from '<b>@/modules/requests/categories</b>'</code></pre>
+                </div>
+                <div class="says">
+                  <h3><code>check:architecture</code> fails</h3>
+                  <pre><samp>modules/reports/page.tsx -&gt; modules/requests/categories.ts violates module ownership; import from "@/modules/requests/public" instead</samp></pre>
+                </div>
+                <div class="good">
+                  <h3>The agent fixes it</h3>
+                  <pre><code>import { categoryIcons } from '<b>@/modules/requests/public</b>'</code></pre>
+                </div>
+              </div>
             </li>
             <li>
-              <picture>
-                <source
-                  media="(prefers-color-scheme: dark)"
-                  srcset="img/phone-detail-dark.webp"
-                />
-                <img
-                  src="img/phone-detail-light.webp"
-                  width="640"
-                  height="1385"
-                  loading="lazy"
-                  alt="One request on a phone, with its actions at the bottom."
-                />
-              </picture>
+              <input type="radio" name="shortcut" id="c2" />
+              <label for="c2">Using a field the backend does not send</label>
+              <div class="case">
+                <div class="bad">
+                  <h3>The agent writes</h3>
+                  <pre><code><b>amount: z.number().positive(),</b></code></pre>
+                </div>
+                <div class="says">
+                  <h3><code>typecheck</code> fails</h3>
+                  <pre><samp>src/modules/requests/contract.check.ts(6,10): error TS2344: Type 'false' does not satisfy the constraint 'true'.</samp></pre>
+                </div>
+                <div class="good">
+                  <h3>The agent fixes it</h3>
+                  <pre><code><b>amountMinor: z.number().int().positive(),</b></code></pre>
+                </div>
+              </div>
+            </li>
+            <li>
+              <input type="radio" name="shortcut" id="c3" />
+              <label for="c3"
+                >Caching a list that stays stale after a save</label
+              >
+              <div class="case">
+                <div class="bad">
+                  <h3>The agent writes</h3>
+                  <pre><code>queryKey: [<b>'spend'</b>, scope, 'requests', query],</code></pre>
+                </div>
+                <div class="says">
+                  <h3><code>check:query-keys</code> fails</h3>
+                  <pre><samp>src/modules/reports/queries.ts:11 query key starts with "spend"; it must start with "reports" so the module's invalidation reaches it</samp></pre>
+                </div>
+                <div class="good">
+                  <h3>The agent fixes it</h3>
+                  <pre><code>queryKey: [<b>'reports'</b>, scope, 'requests', query],</code></pre>
+                </div>
+              </div>
+            </li>
+            <li>
+              <input type="radio" name="shortcut" id="c4" />
+              <label for="c4">Showing a text in one language only</label>
+              <div class="case">
+                <div class="bad">
+                  <h3>The agent writes</h3>
+                  <pre><code>forecastHint: 'Based on the last 90 days',</code></pre>
+                </div>
+                <div class="says">
+                  <h3><code>check:messages</code> fails</h3>
+                  <pre><samp>src/modules/reports/page.tsx:164 "reports:forecastHint" has no Arabic text</samp></pre>
+                </div>
+                <div class="good">
+                  <h3>The agent fixes it</h3>
+                  <pre><code>forecastHint: '<bdi lang="ar">بناءً على آخر 90 يومًا</bdi>',</code></pre>
+                </div>
+              </div>
+            </li>
+            <li>
+              <input type="radio" name="shortcut" id="c5" />
+              <label for="c5">Fixing the layout to left and right</label>
+              <div class="case">
+                <div class="bad">
+                  <h3>The agent writes</h3>
+                  <pre><code>&lt;p className="<b>ml-4 text-left</b>"&gt;</code></pre>
+                </div>
+                <div class="says">
+                  <h3><code>lint</code> fails</h3>
+                  <pre><samp>error Use logical Tailwind utilities (ms, me, ps, pe, start, end, border-s, rounded-e, text-start) so the layout mirrors in right-to-left languages</samp></pre>
+                </div>
+                <div class="good">
+                  <h3>The agent fixes it</h3>
+                  <pre><code>&lt;p className="<b>ms-4 text-start</b>"&gt;</code></pre>
+                </div>
+              </div>
+            </li>
+            <li>
+              <input type="radio" name="shortcut" id="c6" />
+              <label for="c6"
+                >Loading the chart library before the first screen</label
+              >
+              <div class="case">
+                <div class="bad">
+                  <h3>The agent writes</h3>
+                  <pre><code>import * as charts from <b>'recharts'</b> // in src/main.tsx</code></pre>
+                </div>
+                <div class="says">
+                  <h3><code>check:bundle</code> fails</h3>
+                  <pre><samp>Entry JavaScript exceeds the 207 KiB gzip budget; inspect eager dependencies.</samp></pre>
+                </div>
+                <div class="good">
+                  <h3>The agent fixes it</h3>
+                  <pre><code>component: <b>lazyRouteComponent</b>(() =&gt; import('./page')),</code></pre>
+                </div>
+              </div>
             </li>
           </ul>
+        </fieldset>
+        <div class="line-text">
+          <p>
+            The command runs 16 checks in this order and ends at the first
+            failure. CI runs the same command on every pull request.
+          </p>
+          <ol class="line">
+            <!-- line -->
+          </ol>
         </div>
       </section>
 
-      <section
-        class="architecture wrap"
-        id="architecture"
-        aria-labelledby="architecture-title"
-      >
-        <div class="aside">
-          <h2 id="architecture-title">Dependencies point down</h2>
-          <p>
-            Three layers and one rule. A module owns its routes, screens,
-            schemas, queries, permissions and strings, and other code imports
-            only its <code>public.ts</code>. The architecture check fails on
-            anything else.
+      <section class="screens" id="screens" aria-labelledby="screens-title">
+        <div class="wrap">
+          <h2 id="screens-title">New screens start from a finished one.</h2>
+          <p class="intro">
+            Ask for an approval route, and the agent opens the working one and
+            adapts it to your module. All 42 screens run in the live demo.
           </p>
-          <p>
-            Your backend stays a separate service. The two sides agree on
-            <code>contracts/openapi.yaml</code>, and the types come from that
-            file.
-          </p>
-          <p>
-            <a
-              href="https://github.com/ahmedtolan2019/rigorail/blob/main/docs/architecture.md"
-              >Read the architecture guide</a
-            >
+          <ul class="tiles">
+            <!-- tiles -->
+          </ul>
+          <p class="more">
+            And 36 more:
+            <!-- names -->
           </p>
         </div>
-        <ol class="layers">
-          <li class="app">
-            <code>src/app</code>
-            <span>Shell, routing, session, module registry</span>
-          </li>
-          <li class="modules">
-            <code>src/modules</code>
-            <ul>
-              <li>requests</li>
-              <li>reports</li>
-              <li>account</li>
-              <li class="yours">your-domain</li>
-            </ul>
-            <span>One folder per business area, joined only by contracts</span>
-          </li>
-          <li class="shared">
-            <code>src/shared</code>
-            <span>UI kits, data table, i18n, auth, API client</span>
-          </li>
-          <li class="contract">
-            <code>contracts/openapi.yaml</code>
-            <span>The agreement with your backend, a separate service</span>
-          </li>
-        </ol>
+      </section>
+
+      <section class="ready wrap" aria-labelledby="ready-title">
+        <h2 id="ready-title">Nobody has to prompt for this.</h2>
+        <p class="intro">
+          What usually arrives as prompt 400 is there from the start. Drag the
+          handle: one report, two languages, two themes.
+        </p>
+        <figure class="mirror">
+          <img
+            src="img/reports-en-light-1200.webp"
+            srcset="
+              img/reports-en-light-1200.webp 1200w,
+              img/reports-en-light-2400.webp 2400w
+            "
+            sizes="(max-width: 1280px) 92vw, 1180px"
+            width="1440"
+            height="900"
+            loading="lazy"
+            alt="The Reports screen in English and light mode, with the sidebar on the left."
+          />
+          <img
+            class="over"
+            src="img/reports-ar-dark-1200.webp"
+            srcset="
+              img/reports-ar-dark-1200.webp 1200w,
+              img/reports-ar-dark-2400.webp 2400w
+            "
+            sizes="(max-width: 1280px) 92vw, 1180px"
+            width="1440"
+            height="900"
+            loading="lazy"
+            alt="The same Reports screen in Arabic and dark mode, mirrored, with the sidebar on the right."
+          />
+          <input
+            type="range"
+            min="0"
+            max="100"
+            value="50"
+            id="mirror"
+            aria-label="Share of the picture shown in English and light mode"
+          />
+          <span class="handle" aria-hidden="true"
+            ><svg viewBox="0 0 24 24">
+              <path d="M9 7l-5 5 5 5M15 7l5 5-5 5" /></svg
+          ></span>
+        </figure>
+        <dl>
+          <div>
+            <dt>Right to left</dt>
+            <dd>
+              English and Arabic ship with every screen. The layout mirrors, and
+              dates, numbers and currency follow the locale.
+            </dd>
+          </div>
+          <div>
+            <dt>Light and dark</dt>
+            <dd>
+              Design tokens carry both themes and two densities, down to the
+              charts.
+            </dd>
+          </div>
+          <div>
+            <dt>Phones</dt>
+            <dd>
+              Sections move to a bottom tab bar, tables become cards, and
+              dialogs open as sheets.
+            </dd>
+          </div>
+          <div>
+            <dt>Accessibility</dt>
+            <dd>
+              CI audits the screens against WCAG 2.2 AA in light and dark, on
+              desktop and mobile.
+            </dd>
+          </div>
+        </dl>
       </section>
 
       <section class="agents" id="agents" aria-labelledby="agents-title">
         <div class="wrap">
-          <div class="aside">
-            <h2 id="agents-title">Paste this and let it work</h2>
+          <div>
+            <h2 id="agents-title">Your agent knows where to start.</h2>
             <p>
-              Claude Code, Codex, Gemini, Copilot and any agent that reads
-              <code>AGENTS.md</code> start from the same file. It is short, and
-              it points to one guide per task.
+              Every agent begins at one short file, <code>AGENTS.md</code>. From
+              there, <code>npm run context -- requests</code> prints one
+              module's contract, files and checks, so it reads what the task
+              needs and leaves the rest.
             </p>
             <p>
-              <code>npm run context -- requests</code> prints one module's
-              contract, source map and focused checks, so the agent reads what
-              the task needs and leaves the rest.
+              Your backend stays yours. Rigorail is frontend only, and the two
+              sides agree on <code>contracts/openapi.yaml</code>.
             </p>
             <p>
+              Paste the prompt to set up a project. There are
               <a
                 href="https://github.com/ahmedtolan2019/rigorail#prompts-for-your-agent"
-                >Six more prompts in the README</a
+                >six more in the README</a
+              >, and the
+              <a
+                href="https://github.com/ahmedtolan2019/rigorail/blob/main/docs/architecture.md"
+                >architecture guide</a
               >
+              has the details.
             </p>
           </div>
           <div class="prompt">
@@ -596,89 +495,29 @@
         </div>
       </section>
 
-      <section class="inside wrap" aria-labelledby="inside-title">
-        <h2 id="inside-title">Already in the box</h2>
-        <dl>
-          <div>
-            <dt>Shell</dt>
-            <dd>
-              Sidebar or top navigation, command palette, shortcut help,
-              breadcrumbs, route progress, light, dark and system themes, two
-              densities.
-            </dd>
-          </div>
-          <div>
-            <dt>Data</dt>
-            <dd>
-              TanStack Query and Router, server data table, saved views, Excel
-              and CSV export, reports, live updates over Server-Sent Events.
-            </dd>
-          </div>
-          <div>
-            <dt>Forms and records</dt>
-            <dd>
-              React Hook Form with Zod, confirmations, uploads, print layouts,
-              version conflicts and unsaved-changes guards.
-            </dd>
-          </div>
-          <div>
-            <dt>Account</dt>
-            <dd>
-              Sign-in with two-step verification, password recovery, single
-              sign-on entry, session expiry and cross-tab sign-out.
-            </dd>
-          </div>
-          <div>
-            <dt>Access</dt>
-            <dd>
-              Permissions per module, record-level checks, feature flags, plans
-              and quotas.
-            </dd>
-          </div>
-          <div>
-            <dt>Platform</dt>
-            <dd>
-              OpenAPI contract with generated types, error reporting, analytics
-              and Web Vitals hooks, recovery from stale deploys.
-            </dd>
-          </div>
-          <div>
-            <dt>Client demos</dt>
-            <dd>
-              Presenter mode with a note for each screen and guided walkthroughs
-              of the real UI. API builds leave it out.
-            </dd>
-          </div>
-          <div>
-            <dt>Stack</dt>
-            <dd>
-              React 19, TypeScript, Vite 8, Tailwind CSS 4, shadcn/ui on Radix,
-              Vitest and Playwright.
-            </dd>
-          </div>
-        </dl>
-      </section>
-
-      <section class="field end" aria-labelledby="start-title">
+      <section class="end" aria-labelledby="start-title">
         <div class="wrap">
-          <h2 id="start-title">Lay the first rail</h2>
-          <div class="command">
-            <code id="create-again">npm create rigorail@latest my-app</code>
-            <button type="button" data-copy="create-again">Copy</button>
+          <h2 id="start-title">Write prompt 1.</h2>
+          <div>
+            <div class="command">
+              <code id="create-again">npm create rigorail@latest my-app</code
+              ><button type="button" data-copy="create-again">Copy</button>
+            </div>
+            <p class="links">
+              <a class="button" href="demo/">Open the live demo</a>
+              <a href="https://github.com/ahmedtolan2019/rigorail"
+                >Source on GitHub</a
+              >
+              <a href="https://www.npmjs.com/package/create-rigorail"
+                >Package on npm</a
+              >
+            </p>
+            <p class="spec">
+              Free under the MIT license. React 19, TypeScript, Vite 8, Tailwind
+              CSS 4, TanStack Query and Router, React Hook Form with Zod. You
+              need Node 24 and npm 11.
+            </p>
           </div>
-          <p>
-            You need Node 24 and npm 11. Then run <code>npm install</code> and
-            <code>npm run dev</code>, or look around first:
-          </p>
-          <p class="links">
-            <a class="button" href="demo/">Open the live demo</a>
-            <a href="https://github.com/ahmedtolan2019/rigorail"
-              >Source on GitHub</a
-            >
-            <a href="https://www.npmjs.com/package/create-rigorail"
-              >Package on npm</a
-            >
-          </p>
         </div>
       </section>
     </main>
@@ -711,8 +550,8 @@
         <a href="https://github.com/ahmedtolan2019/rigorail/issues">Issues</a>
       </nav>
     </footer>
-
     <p class="skip" role="status" id="status"></p>
+
     <script>
       for (const button of document.querySelectorAll('[data-copy]')) {
         const label = button.textContent

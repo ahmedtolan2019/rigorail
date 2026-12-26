@@ -12,6 +12,7 @@ import {
 } from 'node:fs'
 import path from 'node:path'
 import { fileURLToPath, pathToFileURL } from 'node:url'
+import { layerMaps, tangleMaps } from './maps.mjs'
 
 export const siteUrl = 'https://ahmedtolan2019.github.io/rigorail/'
 export const basePath = new URL(siteUrl).pathname
@@ -49,10 +50,47 @@ export async function compositions() {
   })
 }
 
-const tile = ({ view, name }, index) => {
-  // The first view is the page's default and carries no search parameter.
-  const link = `demo/compositions${index ? `?view=${view}` : ''}`
-  return `<li><a href="${link}"><picture><source media="(prefers-color-scheme: dark)" srcset="img/wall/${view}-dark.webp"><img src="img/wall/${view}-light.webp" width="480" height="300" loading="lazy" alt=""></picture><span>${escapeHtml(name)}</span></a></li>`
+// Shown large; the others follow as links with their names.
+const shown = [
+  'approval-chain',
+  'reconciliation',
+  'report-builder',
+  'kanban',
+  'permission-matrix',
+  'quote-builder',
+]
+
+const picture = (view) =>
+  `<picture><source media="(prefers-color-scheme: dark)" srcset="img/screens/${view}-dark.webp"><img src="img/screens/${view}-light.webp" width="912" height="570" loading="lazy" alt=""></picture>`
+
+async function screens() {
+  const all = (await compositions()).map(({ view, name }, index) => ({
+    view,
+    name: escapeHtml(name),
+    // The first view is the page's default and carries no search parameter.
+    link: `demo/compositions${index ? `?view=${view}` : ''}`,
+  }))
+  const tiles = shown.map((view) => {
+    const screen = all.find((item) => item.view === view)
+    if (!screen) throw new Error(`No composition ${view}`)
+    return `<li><a href="${screen.link}">${picture(view)}<span>${screen.name}</span></a></li>`
+  })
+  const names = all
+    .filter(({ view }) => !shown.includes(view))
+    .map(({ link, name }) => `<a href="${link}">${name}</a>`)
+  return { tiles: tiles.join('\n'), names: `${names.join(', ')}.` }
+}
+
+/** The steps of `npm run check` in order; a script that only chains is replaced. */
+export function checks() {
+  const { scripts } = JSON.parse(readRepository('package.json'))
+  const expand = (name) => {
+    const parts = scripts[name].split(' && ')
+    return parts.every((part) => /^npm (run )?[\w:-]+$/.test(part))
+      ? parts.flatMap((part) => expand(part.replace(/^npm (run )?/, '')))
+      : [name]
+  }
+  return expand('check')
 }
 
 const withStyles = (html) =>
@@ -63,13 +101,20 @@ const withStyles = (html) =>
   )
 
 export async function landingPage() {
-  const wall = (await compositions()).map(tile).join('\n')
-  const drawing = read('drawing/wide.svg') + read('drawing/tall.svg')
+  const { tiles, names } = await screens()
+  const parts = {
+    tangle: tangleMaps(),
+    layers: layerMaps(),
+    line: checks()
+      .map((name) => `<li><code>${name}</code></li>`)
+      .join('\n'),
+    tiles,
+    names,
+  }
   return withStyles(
-    swap(
-      swap(read('index.html'), '<!-- wall -->', wall),
-      '<!-- tracks -->',
-      drawing,
+    Object.entries(parts).reduce(
+      (html, [mark, text]) => swap(html, `<!-- ${mark} -->`, text),
+      read('index.html'),
     ),
   )
 }
