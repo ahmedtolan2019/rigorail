@@ -1110,6 +1110,10 @@ footer nav {
     padding: 1rem;
   }
 
+  .signal pre {
+    font-size: 0.8125rem;
+  }
+
   .mirror {
     width: calc(100% + 2.5rem);
     margin-inline: -1.25rem;
@@ -1191,7 +1195,7 @@ footer nav {
   .end .command code,
   .command button {
     flex: 1 0 100%;
-    font-size: 0.8125rem;
+    font-size: 0.7625rem;
   }
 
   .command button {
