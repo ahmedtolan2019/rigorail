@@ -1354,6 +1354,7 @@ footer nav {
 
 .lost .links {
   margin-top: 32px;
+  max-width: none;
 }
 
 /* Cards stick only where a whole card fits on the screen. */
