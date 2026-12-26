@@ -1,7 +1,9 @@
 # create-rigorail
 
-Create a new [Rigorail](https://github.com/ahmedtolan2019/rigorail) project:
-vibe coding with engineered React frontends.
+Create a new [Rigorail](https://ahmedtolan2019.github.io/rigorail/) project:
+vibe coding with engineered React frontends. Look around first in the
+[live demo](https://ahmedtolan2019.github.io/rigorail/demo/), or read the
+[source on GitHub](https://github.com/ahmedtolan2019/rigorail).
 
 ```sh
 npm create rigorail@latest my-app

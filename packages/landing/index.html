@@ -1,0 +1,682 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Rigorail - React template for AI coding agents</title>
+    <meta
+      name="description"
+      content="Open source React template made for AI coding agents. They add and change screens, one command catches what they break. 42 working screens to copy."
+    />
+    <link rel="canonical" href="https://ahmedtolan2019.github.io/rigorail/" />
+    <meta name="author" content="Ahmed Tolan" />
+    <meta name="color-scheme" content="light dark" />
+    <meta name="theme-color" content="#04110f" />
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="Rigorail" />
+    <meta property="og:locale" content="en_US" />
+    <meta
+      property="og:url"
+      content="https://ahmedtolan2019.github.io/rigorail/"
+    />
+    <meta
+      property="og:title"
+      content="Rigorail - React template for AI coding agents"
+    />
+    <meta
+      property="og:description"
+      content="Your 1,000th prompt should be as easy as the first. An open source React template with 42 working screens and one command that catches what your agent breaks."
+    />
+    <meta
+      property="og:image"
+      content="https://ahmedtolan2019.github.io/rigorail/og.png"
+    />
+    <meta property="og:image:type" content="image/png" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta
+      property="og:image:alt"
+      content="Your 1,000th prompt should be as easy as the first. Behind the words, a thousand screens lie in order on curved rails."
+    />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta
+      name="twitter:title"
+      content="Rigorail - React template for AI coding agents"
+    />
+    <meta
+      name="twitter:description"
+      content="Your 1,000th prompt should be as easy as the first. An open source React template with 42 working screens and one command that catches what your agent breaks."
+    />
+    <meta
+      name="twitter:image"
+      content="https://ahmedtolan2019.github.io/rigorail/og.png"
+    />
+    <link rel="icon" type="image/svg+xml" href="favicon.svg" />
+    <link rel="apple-touch-icon" href="apple-touch-icon.png" />
+    <link
+      rel="preload"
+      href="fonts/inter.woff2"
+      as="font"
+      type="font/woff2"
+      crossorigin
+    />
+    <link rel="stylesheet" href="styles.css" />
+    <script>
+      // The page is complete as written. The opening plays only where it can.
+      if (
+        window.WebGL2RenderingContext &&
+        !matchMedia('(prefers-reduced-motion: reduce)').matches
+      )
+        document.documentElement.classList.add('live')
+    </script>
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@type": "SoftwareSourceCode",
+        "name": "Rigorail",
+        "description": "Open source React and TypeScript template made for AI coding agents, with module boundaries, working reference screens and automated checks that catch what a change breaks.",
+        "url": "https://ahmedtolan2019.github.io/rigorail/",
+        "image": "https://ahmedtolan2019.github.io/rigorail/og.png",
+        "codeRepository": "https://github.com/ahmedtolan2019/rigorail",
+        "codeSampleType": "template",
+        "programmingLanguage": "TypeScript",
+        "license": "https://github.com/ahmedtolan2019/rigorail/blob/main/LICENSE",
+        "isAccessibleForFree": true,
+        "inLanguage": "en",
+        "keywords": "React template, AI coding agents, vibe coding, TypeScript, Vite, Tailwind CSS, enterprise frontend, RTL",
+        "sameAs": "https://www.npmjs.com/package/create-rigorail",
+        "author": {
+          "@type": "Person",
+          "name": "Ahmed Tolan",
+          "url": "https://github.com/ahmedtolan2019"
+        }
+      }
+    </script>
+  </head>
+  <body>
+    <a class="skip" href="#main">Skip to content</a>
+    <header class="top wrap">
+      <a class="brand" href="./" aria-label="Rigorail home"
+        ><img src="favicon.svg" alt="" width="32" height="32" /><span
+          >Rigorail</span
+        ></a
+      >
+      <nav aria-label="Main">
+        <a class="section" href="#checks">Checks</a>
+        <a class="section" href="#screens">Screens</a>
+        <a class="section" href="#modules">Modules</a>
+        <a href="https://github.com/ahmedtolan2019/rigorail">GitHub</a>
+        <a class="npm" href="https://www.npmjs.com/package/create-rigorail"
+          >npm</a
+        >
+        <a class="demo" href="demo/">Live demo</a>
+      </nav>
+    </header>
+    <main id="main">
+      <section class="hero night" id="hero" aria-labelledby="title">
+        <canvas aria-hidden="true"></canvas>
+        <div class="veil"></div>
+        <div class="bar" aria-hidden="true"><span>npm run check</span></div>
+        <div class="wrap words">
+          <h1 id="title">
+            <span class="first" data-check="typecheck" data-at="900"
+              >Your <span class="count">1,000th</span> prompt</span
+            >
+            <span class="second" data-check="lint" data-at="200"
+              >should be as easy</span
+            >
+            <span class="third" data-check="format:check" data-at="120"
+              >as the first.</span
+            >
+          </h1>
+          <p class="lead" data-check="check:messages" data-at="420">
+            <span
+              ><strong
+                >Rigorail is the React template made for AI coding
+                agents.</strong
+              >
+              They can add a screen or change a rule, and one command tells them
+              what it broke and how to fix it.</span
+            >
+          </p>
+          <div class="start" data-check="check:catalog" data-at="650">
+            <a class="button" href="demo/">Open the live demo</a>
+            <div class="command">
+              <code id="create">npm create rigorail@latest my-app</code
+              ><button type="button" data-copy="create">Copy</button>
+            </div>
+            <i class="copycat one" aria-hidden="true"></i>
+            <i class="copycat two" aria-hidden="true"></i>
+          </div>
+          <div class="try">
+            <button type="button">npm run check</button>
+            <p></p>
+          </div>
+        </div>
+      </section>
+
+      <section class="follow night" aria-labelledby="follow-title">
+        <div class="wrap">
+          <h2 id="follow-title">Follow one change.</h2>
+          <div class="track" data-scene="steps">
+            <svg
+              class="stage"
+              viewBox="0 0 600 600"
+              role="img"
+              aria-label="Two modules, reports and requests. A direct line from page.tsx to the private file categories.ts stops at the wall of requests. A second line goes through public.ts and arrives."
+            >
+              <g class="yard">
+                <rect x="20" y="20" width="560" height="150" rx="16" />
+                <rect
+                  class="wall"
+                  x="20"
+                  y="330"
+                  width="560"
+                  height="250"
+                  rx="16"
+                />
+                <text x="44" y="58">src/modules/reports</text>
+                <text x="44" y="562">src/modules/requests</text>
+              </g>
+              <path class="wire no" pathLength="1" d="M129 136V330" />
+              <path
+                class="wire yes"
+                pathLength="1"
+                d="M214 110H433Q465 110 465 142V304"
+              />
+              <path
+                class="wire yes inner"
+                pathLength="1"
+                d="M465 356V402Q465 434 433 434H244"
+              />
+              <g class="file">
+                <rect x="44" y="84" width="170" height="52" rx="8" />
+                <text x="129" y="117">page.tsx</text>
+              </g>
+              <g class="file private">
+                <rect x="44" y="408" width="200" height="52" rx="8" />
+                <text x="144" y="441">categories.ts</text>
+              </g>
+              <g class="file quiet">
+                <rect x="44" y="476" width="150" height="52" rx="8" />
+                <text x="119" y="509">queries.ts</text>
+                <rect x="208" y="476" width="130" height="52" rx="8" />
+                <text x="273" y="509">rules.ts</text>
+                <rect x="352" y="476" width="150" height="52" rx="8" />
+                <text x="427" y="509">schema.ts</text>
+              </g>
+              <g class="file door">
+                <rect x="380" y="304" width="170" height="52" rx="8" />
+                <text x="465" y="337">public.ts</text>
+              </g>
+              <g class="stop">
+                <circle cx="129" cy="330" r="22" />
+                <path d="M120 321l18 18M138 321l-18 18" />
+              </g>
+            </svg>
+            <ol>
+              <li>
+                <h3>You ask for something small.</h3>
+                <p class="ask">
+                  Show the icon of each category in the reports.
+                </p>
+              </li>
+              <li>
+                <h3>The agent takes the shortest way.</h3>
+                <p>
+                  The icons live in another module, in a private file. It
+                  imports that file. The screen looks right, and the next change
+                  in Requests can break Reports.
+                </p>
+                <pre><code>import { categoryIcons } from '<b class="no">@/modules/requests/categories</b>'</code></pre>
+              </li>
+              <li>
+                <h3>The check stops it at the wall.</h3>
+                <p>
+                  <code>check:architecture</code> fails, and its message names
+                  the way in.
+                </p>
+                <pre
+                  class="said"
+                ><samp>modules/reports/page.tsx -&gt; modules/requests/categories.ts violates module ownership; import from "@/modules/requests/public" instead</samp></pre>
+              </li>
+              <li>
+                <h3>The agent goes through the door.</h3>
+                <pre><code>import { categoryIcons } from '<b class="yes">@/modules/requests/public</b>'</code></pre>
+                <p>
+                  <code>public.ts</code> is the one file other modules may use.
+                  The check passes, and Requests stays free to change everything
+                  behind it.
+                </p>
+              </li>
+            </ol>
+          </div>
+        </div>
+      </section>
+
+      <section class="checks" id="checks" aria-labelledby="checks-title">
+        <div class="wrap">
+          <h2 id="checks-title">That was one question. There are 16.</h2>
+          <p class="intro">
+            <code>npm run check</code> asks them in this order and ends at the
+            first failure, so the agent repairs its own mistake before you see
+            it. CI asks them again on every pull request. We made these mistakes
+            in a copy of the repository, and this is what it printed.
+          </p>
+        </div>
+        <div class="gate">
+          <div class="beam" aria-hidden="true">
+            <span class="wrap"><b>npm run check</b></span>
+          </div>
+          <ol class="wrap">
+            <!-- checks -->
+          </ol>
+        </div>
+        <p class="wrap honest">
+          They catch many kinds of break, not every one. A wrong idea, built
+          correctly, still needs you.
+        </p>
+      </section>
+
+      <section class="screens" id="screens" aria-labelledby="screens-title">
+        <div class="wrap">
+          <div class="pair">
+            <h2 id="screens-title">
+              Screens are put together from parts that work.
+            </h2>
+            <p class="intro">
+              Ask for a list, and the agent has no reason to invent a table. It
+              takes <code>DataTable</code> and <code>SavedViews</code> from the
+              catalog of 61 components and starts from the closest finished
+              screen.
+            </p>
+          </div>
+          <div class="built" data-scene="built">
+            <picture>
+              <source
+                media="(prefers-color-scheme: dark)"
+                srcset="
+                  img/requests-dark-1200.webp 1200w,
+                  img/requests-dark-2400.webp 2400w
+                "
+                sizes="(max-width: 1280px) 92vw, 1180px"
+              />
+              <img
+                src="img/requests-light-1200.webp"
+                srcset="
+                  img/requests-light-1200.webp 1200w,
+                  img/requests-light-2400.webp 2400w
+                "
+                sizes="(max-width: 1280px) 92vw, 1180px"
+                width="1440"
+                height="900"
+                loading="lazy"
+                alt="The Requests screen: sidebar, status tabs with counts, saved views, search, filters, a table of requests and paging."
+              />
+            </picture>
+            <!-- parts -->
+          </div>
+          <h3>42 finished screens to start from</h3>
+          <p class="names">
+            <!-- names -->
+          </p>
+        </div>
+      </section>
+
+      <section class="flows" aria-labelledby="flows-title">
+        <div class="wrap">
+          <div class="pair">
+            <h2 id="flows-title">Three whole jobs to learn from.</h2>
+            <p class="intro">
+              A single screen is rarely the hard part. These reference flows run
+              from the first click to the last, with permissions, errors and
+              conflicting edits. Your agent reads their source.
+            </p>
+          </div>
+          <!-- flows -->
+        </div>
+      </section>
+
+      <section class="ready" aria-labelledby="ready-title">
+        <div class="wrap">
+          <h2 id="ready-title">Then someone asks for Arabic.</h2>
+          <p class="intro">
+            It is already there, and so are dark mode and phones. One report,
+            two languages, two themes. Drag the handle.
+          </p>
+          <figure class="mirror" data-scene="mirror">
+            <img
+              src="img/reports-en-light-1200.webp"
+              srcset="
+                img/reports-en-light-1200.webp 1200w,
+                img/reports-en-light-2400.webp 2400w
+              "
+              sizes="(max-width: 1280px) 92vw, 1180px"
+              width="1440"
+              height="900"
+              loading="lazy"
+              alt="The Reports screen in English and light mode, with the sidebar on the left."
+            />
+            <img
+              class="over"
+              src="img/reports-ar-dark-1200.webp"
+              srcset="
+                img/reports-ar-dark-1200.webp 1200w,
+                img/reports-ar-dark-2400.webp 2400w
+              "
+              sizes="(max-width: 1280px) 92vw, 1180px"
+              width="1440"
+              height="900"
+              loading="lazy"
+              alt="The same Reports screen in Arabic and dark mode, mirrored, with the sidebar on the right."
+            />
+            <input
+              type="range"
+              min="0"
+              max="100"
+              value="50"
+              aria-label="Share of the picture shown in English and light mode"
+            />
+            <span class="handle" aria-hidden="true"
+              ><svg viewBox="0 0 24 24">
+                <path d="M9 7l-5 5 5 5M15 7l5 5-5 5" /></svg
+            ></span>
+          </figure>
+          <div class="pocket" data-scene="pocket">
+            <!-- phones -->
+            <dl>
+              <div>
+                <dt>Right to left</dt>
+                <dd>
+                  Every screen ships in English and Arabic. The layout mirrors,
+                  and dates, numbers and currency follow the locale.
+                </dd>
+              </div>
+              <div>
+                <dt>Light and dark</dt>
+                <dd>
+                  Design tokens carry both themes and two densities, down to the
+                  charts.
+                </dd>
+              </div>
+              <div>
+                <dt>Phones</dt>
+                <dd>
+                  Sections move to a bottom tab bar, tables become cards, and
+                  dialogs open as sheets.
+                </dd>
+              </div>
+              <div>
+                <dt>Accessibility</dt>
+                <dd>
+                  CI audits representative screens against WCAG 2.2 AA in light
+                  and dark, on desktop and mobile.
+                </dd>
+              </div>
+            </dl>
+          </div>
+        </div>
+      </section>
+
+      <section class="modules" id="modules" aria-labelledby="modules-title">
+        <div class="wrap">
+          <h2 id="modules-title">A new module arrives whole.</h2>
+          <div class="pair">
+            <p class="intro">
+              <code>npm run module:create -- orders</code> writes the folder,
+              registers its routes and gives it sample data, so it runs before
+              the backend exists. Every business area has the same files, and an
+              agent that knows one knows them all.
+            </p>
+            <p class="intro">
+              When it returns months later, <code>AGENTS.md</code> sends it to
+              <code>npm run context -- orders</code>. That prints this module's
+              contract, files and checks, and leaves the rest of the project
+              unread.
+            </p>
+          </div>
+          <dl class="files" data-scene="files">
+            <!-- files -->
+          </dl>
+          <div class="pair leave">
+            <h3>It leaves whole, too.</h3>
+            <div>
+              <p>
+                <code>npm run module:remove -- orders</code> takes out the
+                folder, its registration, its presenter notes and its sample
+                data. Then it lists every line that still mentions it.
+              </p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="present" aria-labelledby="present-title">
+        <div class="wrap pair">
+          <div>
+            <h2 id="present-title">And when it is time to show it.</h2>
+            <p class="intro">
+              Demo builds carry presenter mode. It has notes for each screen,
+              and guided stories that play a whole job through the real
+              interface while you talk.
+            </p>
+            <p class="intro">
+              None of it reaches your product. The last of the 16 checks builds
+              the real app and looks for leftovers.
+            </p>
+          </div>
+          <div class="desk" data-scene="desk">
+            <picture>
+              <source
+                media="(prefers-color-scheme: dark)"
+                srcset="img/requests-dark-1200.webp"
+              />
+              <img
+                src="img/requests-light-1200.webp"
+                width="1440"
+                height="900"
+                loading="lazy"
+                alt=""
+              />
+            </picture>
+            <picture class="notes">
+              <source
+                media="(prefers-color-scheme: dark)"
+                srcset="img/presenter-dark.webp"
+              />
+              <img
+                src="img/presenter-light.webp"
+                width="728"
+                height="1656"
+                loading="lazy"
+                alt="The presenter panel beside the Requests screen: what the screen does, why it matters, what to point at and a wow moment."
+              />
+            </picture>
+          </div>
+        </div>
+      </section>
+
+      <section class="end night" id="start" aria-labelledby="start-title">
+        <div class="wrap">
+          <h2 id="start-title">Write your first prompt.</h2>
+          <div class="pair">
+            <div>
+              <div class="command">
+                <code id="create-again">npm create rigorail@latest my-app</code
+                ><button type="button" data-copy="create-again">Copy</button>
+              </div>
+              <p class="links">
+                <a class="button" href="demo/">Open the live demo</a>
+                <a href="https://github.com/ahmedtolan2019/rigorail"
+                  >Source on GitHub</a
+                >
+                <a href="https://www.npmjs.com/package/create-rigorail"
+                  >Package on npm</a
+                >
+              </p>
+              <p class="spec">
+                Free under the MIT license. Works with Claude Code, Codex,
+                Gemini and Copilot. React 19, TypeScript, Vite 8, Tailwind CSS
+                4, TanStack Query and Router, React Hook Form with Zod. Frontend
+                only: your backend agrees with it on
+                <code>contracts/openapi.yaml</code>. You need Node 24 and
+                npm&nbsp;11.
+              </p>
+            </div>
+            <div class="prompt">
+              <h3>Or let your agent do it</h3>
+              <button type="button" data-copy="prompt">Copy prompt</button>
+              <pre
+                id="prompt"
+              ><span>Set up a new frontend project from the Rigorail template.
+
+</span><span>1. Run `npm create rigorail@latest &lt;app-name&gt;` and open the new folder. If that is not available, clone https://github.com/ahmedtolan2019/rigorail.
+</span><span>2. Use the Node version in .nvmrc, then run `npm ci`. Browsers are installed only in CI; agents never run Playwright.
+</span><span>3. Run `npm run check` and report the results honestly.
+</span><span>4. Start `npm run dev`, open http://localhost:5173 and confirm the demo loads.
+</span><span>5. Read AGENTS.md, then summarize the architecture, the commands I will use daily, and which docs you will follow for new screens. Do not change code yet.</span></pre>
+              <p>
+                There are
+                <a
+                  href="https://github.com/ahmedtolan2019/rigorail#prompts-for-your-agent"
+                  >six more prompts in the README</a
+                >, and the
+                <a
+                  href="https://github.com/ahmedtolan2019/rigorail/blob/main/docs/architecture.md"
+                  >architecture guide</a
+                >
+                has the details.
+              </p>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <footer class="night">
+      <div class="wrap">
+        <p>
+          Designed and engineered by
+          <a href="https://github.com/ahmedtolan2019">Ahmed Tolan</a>. Free
+          under the
+          <a href="https://github.com/ahmedtolan2019/rigorail/blob/main/LICENSE"
+            >MIT license</a
+          >. Grown from the idea of
+          <a href="https://github.com/kston83/react-ai-template"
+            >kston83/react-ai-template</a
+          >.
+        </p>
+        <nav aria-label="Project">
+          <a
+            href="https://github.com/ahmedtolan2019/rigorail/blob/main/docs/screen-recipes.md"
+            >Screen recipes</a
+          >
+          <a
+            href="https://github.com/ahmedtolan2019/rigorail/blob/main/docs/backend-contract.md"
+            >Backend contract</a
+          >
+          <a
+            href="https://github.com/ahmedtolan2019/rigorail/blob/main/CONTRIBUTING.md"
+            >Contributing</a
+          >
+          <a href="https://github.com/ahmedtolan2019/rigorail/issues">Issues</a>
+        </nav>
+      </div>
+    </footer>
+    <p class="skip" role="status" id="status"></p>
+
+    <script>
+      for (const button of document.querySelectorAll('[data-copy]')) {
+        const label = button.textContent
+        button.addEventListener('click', async () => {
+          const source = document.getElementById(button.dataset.copy)
+          try {
+            await navigator.clipboard.writeText(source.textContent)
+            button.textContent = 'Copied'
+          } catch {
+            // No clipboard permission: select the text so one keystroke copies it.
+            getSelection().selectAllChildren(source)
+            button.textContent = 'Selected'
+          }
+          document.getElementById('status').textContent = button.textContent
+          setTimeout(() => (button.textContent = label), 2000)
+        })
+      }
+
+      const mirror = document.querySelector('.mirror')
+      const slider = mirror.querySelector('input')
+      let dragged = false
+      const divide = (share) => mirror.style.setProperty('--v', share)
+      slider.addEventListener('input', () => {
+        dragged = true
+        divide(slider.value / 100)
+      })
+
+      // Scroll scenes. Every scene is drawn from one number, --p, and the style
+      // sheet says 1: finished. So without this script, or when the visitor asks
+      // for less motion, the page shows each scene complete.
+      if (!matchMedia('(prefers-reduced-motion: reduce)').matches) {
+        const scenes = [...document.querySelectorAll('[data-scene]')]
+        const steps = document.querySelectorAll('.track li')
+        const asks = [...document.querySelectorAll('.gate li')]
+        const beam = document.querySelector('.beam')
+        const middle = (element) => {
+          const box = element.getBoundingClientRect()
+          return box.top + box.height / 2
+        }
+        const travel = {
+          // Each step stands beside the picture (or below it on a phone) in turn.
+          steps(height) {
+            const line = height * (innerWidth < 900 ? 0.74 : 0.5)
+            const first = middle(steps[0])
+            return (line - first) / (middle(steps[steps.length - 1]) - first)
+          },
+          files: (height, box) => (height * 0.88 - box.top) / box.height,
+          mirror: (height, box) =>
+            (height * 0.55 - box.top) / (box.height * 0.5 + height * 0.05),
+          other: (height, box) =>
+            (height * 0.98 - box.top) / (box.height * 0.5 + height * 0.46),
+        }
+        let asked = false
+        const draw = () => {
+          asked = false
+          const height = innerHeight
+          const boxes = scenes.map((scene) => scene.getBoundingClientRect())
+          const values = scenes.map((scene, index) => {
+            const box = boxes[index]
+            if (box.bottom < -height || box.top > height * 2) return null
+            const way = travel[scene.dataset.scene] ?? travel.other
+            return Math.min(1, Math.max(0, way(height, box)))
+          })
+          const line = beam.getBoundingClientRect().top
+          const passed = asks.map((ask) => {
+            const box = ask.getBoundingClientRect()
+            return box.bottom < line ? 'passed' : box.top < line ? 'asked' : ''
+          })
+          scenes.forEach((scene, index) => {
+            if (values[index] === null) return
+            scene.style.setProperty('--p', values[index].toFixed(4))
+            if (scene === mirror && !dragged) {
+              slider.value = 100 - values[index] * 50
+              divide(1 - values[index] / 2)
+            }
+          })
+          asks.forEach((ask, index) => (ask.className = passed[index]))
+        }
+        const ask = () => {
+          if (!asked) requestAnimationFrame(draw)
+          asked = true
+        }
+        document.documentElement.classList.add('moving')
+        addEventListener('scroll', ask, { passive: true })
+        addEventListener('resize', ask)
+        draw()
+      }
+    </script>
+    <script
+      type="module"
+      src="scene.js"
+      onerror="document.documentElement.classList.remove('live')"
+    ></script>
+  </body>
+</html>

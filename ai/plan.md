@@ -167,5 +167,6 @@ not connected or load-tested. Export beyond 5,000 rows and import jobs are backe
 work. Public repository: https://github.com/ahmedtolan2019/rigorail. `origin` points
 there; `upstream` preserves the original author's repository. Work happens on feature
 branches and reaches `main` through a pull request whose checks pass. A push to `main`
-deploys the live demo; a `create-rigorail@<version>` tag on `main` publishes the npm
+deploys https://ahmedtolan2019.github.io/rigorail/ (landing page, live demo under
+`demo/`); a `create-rigorail@<version>` tag on `main` publishes the npm
 initializer, which downloads the template from `main`.
