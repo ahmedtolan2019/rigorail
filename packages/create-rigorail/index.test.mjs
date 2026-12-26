@@ -1,5 +1,11 @@
 import { spawnSync } from 'node:child_process'
-import { mkdtempSync, readdirSync, readFileSync, symlinkSync } from 'node:fs'
+import {
+  existsSync,
+  mkdtempSync,
+  readdirSync,
+  readFileSync,
+  symlinkSync,
+} from 'node:fs'
 import { tmpdir } from 'node:os'
 import path from 'node:path'
 import { test } from 'node:test'
@@ -68,8 +74,18 @@ test('the manifest drops template identity and keeps scripts and dependencies', 
 test('a new project names none of the files the initializer removes', () => {
   const root = fileURLToPath(new URL('../../', import.meta.url))
   const read = (file) => readFileSync(path.join(root, file), 'utf8')
+  // The initializer downloads a Git archive, and `export-ignore` in
+  // .gitattributes keeps more files out of it. A project has no such file.
+  const attributes = path.join(root, '.gitattributes')
+  const ignored = existsSync(attributes)
+    ? [
+        ...readFileSync(attributes, 'utf8').matchAll(
+          /^\/(\S+)\s+export-ignore$/gm,
+        ),
+      ].map((match) => match[1])
+    : []
   const removed = (named) =>
-    MAINTAINER_FILES.some(
+    [...MAINTAINER_FILES, ...ignored].some(
       (file) => named === file || named.startsWith(`${file}/`),
     )
 

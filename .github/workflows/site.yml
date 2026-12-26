@@ -1,0 +1,60 @@
+name: Public site
+
+# https://ahmedtolan2019.github.io/rigorail/: the landing page (packages/landing)
+# with the live demo under demo/. Pull requests build and test it, main publishes
+# it. Only the template's own repository runs this; a copy publishes its demo with
+# pages.yml instead.
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: site-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    if: github.repository == 'ahmedtolan2019/rigorail'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - run: npm install --global npm@11.16.0
+      - run: npm ci
+      - run: node --test packages/landing/build.test.mjs
+      - run: npm run build:demo
+        env:
+          VITE_BASE_PATH: /rigorail/demo/
+          # The public demo shows the template itself: list the design system,
+          # compositions and reference modules, which client demo builds leave out.
+          VITE_REFERENCE_SCREENS: 'true'
+          VITE_APP_RELEASE: ${{ github.sha }}
+      - run: node packages/landing/build.mjs
+      - if: github.ref == 'refs/heads/main'
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: packages/landing/dist
+
+  deploy:
+    if: github.ref == 'refs/heads/main'
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4

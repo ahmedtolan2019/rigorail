@@ -19,6 +19,9 @@ concurrency:
 
 jobs:
   deploy:
+    # The template's own site has a landing page in front of the demo and its own
+    # workflow. This one is for every other repository.
+    if: github.repository != 'ahmedtolan2019/rigorail'
     runs-on: ubuntu-latest
     timeout-minutes: 15
     environment:

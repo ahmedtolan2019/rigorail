@@ -1,0 +1,7 @@
+# Files that present this template to the world and mean nothing in a project made
+# from it. `git archive` leaves them out, and so does the GitHub archive that
+# `npm create rigorail` downloads. Other template-only files are listed in
+# packages/create-rigorail/index.mjs (MAINTAINER_FILES).
+/packages/landing export-ignore
+/.github/workflows/site.yml export-ignore
+/.gitattributes export-ignore
