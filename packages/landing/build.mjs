@@ -127,6 +127,19 @@ const withStyles = (html) =>
     `<style>\n${read('styles.css')}</style>`,
   )
 
+/**
+ * The visit counter, which uses no cookies. The version and its hash are fixed, so
+ * the browser refuses a script that has changed. See "Visits" in README.md.
+ */
+export const visitsUrl = 'https://rigorail.goatcounter.com/'
+const withCounter = (html, settings = '') =>
+  swap(
+    html,
+    '</body>',
+    `<script data-goatcounter="${visitsUrl}count"${settings} async src="https://gc.zgo.at/count.v5.js" crossorigin="anonymous" integrity="sha384-atnOLvQb9t+jTSipvd75X2yginT4PjVbqDdlJAmxMm+wYElFmeR6EmLP5bYeoRVQ"></script>
+  </body>`,
+  )
+
 const fill = (html, marks) =>
   Object.entries(marks).reduce(
     (text, [mark, value]) => swap(text, `<!-- ${mark} -->`, value),
@@ -149,7 +162,7 @@ export async function landingPage() {
       )
       .join('\n'),
   }
-  return withStyles(fill(read('index.html'), marks))
+  return withCounter(withStyles(fill(read('index.html'), marks)))
 }
 
 /** Every composition with its picture. The demo itself is kept out of search. */
@@ -158,22 +171,24 @@ export async function screensPage() {
   const order = groups.flatMap(({ screens }) => screens.map(({ view }) => view))
   const card = ({ view, name, hint, source }) =>
     `<li id="${view}">${picture(`screens/${view}`, 960, 600, `${escapeHtml(name)} screen`)}<h3>${escapeHtml(name)}</h3><p>${escapeHtml(hint)}</p><div class="links"><a class="live" href="${demoLink(view, order.indexOf(view))}" aria-label="Open live: ${escapeHtml(name)}">Open live</a><a href="${sourceUrl}${source}" aria-label="Source: ${escapeHtml(name)}">Source</a></div></li>`
-  return withStyles(
-    fill(read('screens.html'), {
-      jump: groups
-        .map(
-          ({ id, title, screens }) =>
-            `<a href="#${id}">${title} <span>${screens.length}</span></a>`,
-        )
-        .join('\n'),
-      groups: groups
-        .map(
-          ({ id, title, screens }) =>
-            `<section class="gallery" id="${id}" aria-labelledby="${id}-title"><div class="wrap"><h2 id="${id}-title">${title}</h2><ul>${screens.map(card).join('\n')}</ul></div></section>`,
-        )
-        .join('\n'),
-      footer: read('index.html').match(/<footer[^]*<\/footer>/)[0],
-    }),
+  return withCounter(
+    withStyles(
+      fill(read('screens.html'), {
+        jump: groups
+          .map(
+            ({ id, title, screens }) =>
+              `<a href="#${id}">${title} <span>${screens.length}</span></a>`,
+          )
+          .join('\n'),
+        groups: groups
+          .map(
+            ({ id, title, screens }) =>
+              `<section class="gallery" id="${id}" aria-labelledby="${id}-title"><div class="wrap"><h2 id="${id}-title">${title}</h2><ul>${screens.map(card).join('\n')}</ul></div></section>`,
+          )
+          .join('\n'),
+        footer: read('index.html').match(/<footer[^]*<\/footer>/)[0],
+      }),
+    ),
   )
 }
 
@@ -188,16 +203,18 @@ export async function agentGuide() {
 /**
  * The demo's index.html with its own words for people and link previews. Search
  * engines get `noindex`: hundreds of screens of sample data would otherwise
- * compete with the landing page for the project's name.
+ * compete with the landing page for the project's name. Whichever screen a visit
+ * starts on, the counter calls it `demo`.
  */
 export function demoPage(html) {
   const title = 'Rigorail live demo'
   const description =
     'Use the Rigorail template in your browser: requests, reports, access control and 42 screen compositions with local sample data. No account needed.'
-  return swap(
-    swap(html, '<title>Rigorail</title>', `<title>${title}</title>`),
-    '<meta name="description" content="Rigorail: vibe coding with engineered React frontends." />',
-    `<meta name="description" content="${description}" />
+  return withCounter(
+    swap(
+      swap(html, '<title>Rigorail</title>', `<title>${title}</title>`),
+      '<meta name="description" content="Rigorail: vibe coding with engineered React frontends." />',
+      `<meta name="description" content="${description}" />
     <meta name="robots" content="noindex, follow" />
     <meta property="og:type" content="website" />
     <meta property="og:site_name" content="Rigorail" />
@@ -207,6 +224,8 @@ export function demoPage(html) {
     <meta property="og:image:width" content="1200" />
     <meta property="og:image:height" content="630" />
     <meta name="twitter:card" content="summary_large_image" />`,
+    ),
+    ` data-goatcounter-settings='{"path":"demo"}'`,
   )
 }
 

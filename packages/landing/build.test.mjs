@@ -12,10 +12,12 @@ import {
   basePath,
   checks,
   compositions,
+  demoPage,
   demoRoutes,
   landingPage,
   screensPage,
   siteUrl,
+  visitsUrl,
 } from './build.mjs'
 
 const here = fileURLToPath(new URL('./', import.meta.url))
@@ -386,6 +388,30 @@ test('the page is complete without script or motion', () => {
 test('the pages write plain dashes', () => {
   for (const text of [html, screens, guide, npmReadme])
     assert.doesNotMatch(text, /[\u2013\u2014]/)
+})
+
+test('each page counts a visit once, with a script that cannot change', () => {
+  // The app itself has no counter: a project made from the template must not
+  // report to this one.
+  const app = read('index.html')
+  assert.doesNotMatch(app, /goatcounter/)
+  const [, description] = read('src/app/config.ts').match(
+    /description:\s*'([^']+)'/,
+  )
+  const demo = demoPage(
+    app
+      .replaceAll('%APP_NAME%', 'Rigorail')
+      .replace('%APP_DESCRIPTION%', description),
+  )
+  for (const page of [html, screens, demo]) {
+    const [counter, ...others] = all(/<script data-goatcounter[^]*?>/g, page)
+    assert.deepEqual(others, [])
+    assert.ok(counter[0].includes(`"${visitsUrl}count"`))
+    assert.match(counter[0], / async src="[^"]+\/count\.v\d+\.js"/)
+    assert.match(counter[0], / integrity="sha384-[\w+/]{64}"/)
+  }
+  const settings = demo.match(/data-goatcounter-settings='([^']+)'/)[1]
+  assert.deepEqual(JSON.parse(settings), { path: 'demo' })
 })
 
 test('unknown addresses: the demo opens, old demo links move, others explain', () => {

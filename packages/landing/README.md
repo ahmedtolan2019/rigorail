@@ -85,6 +85,16 @@ the repository too.
   read such files; chat assistants read the HTML, and Google ignores the file.
 - The text of both pages is in the HTML, because these readers do not run scripts.
 
+## Visits
+
+- `https://rigorail.goatcounter.com/` shows the visits of the landing page, of
+  `/screens` and of the demo, and where they came from. GoatCounter uses no cookies.
+- The build adds its script to these pages only. The app in `src/` and projects made
+  from the template have no counter.
+- The whole demo is one line, `demo`, whichever of its screens a visit starts on.
+- Visits from `localhost` do not count. To leave out your own visits to the public
+  site, open it once with `#toggle-goatcounter` at the end of the address.
+
 ## When the app changes
 
 - A composition added or removed changes the lists of names by itself, and the
