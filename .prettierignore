@@ -2,3 +2,4 @@ src/modules/design-system/components.json
 docs/component-catalog.md
 dist/
 node_modules/
+packages/landing/public/google*.html

@@ -101,6 +101,17 @@ test('search engines and link previews get complete, matching details', () => {
   )
 })
 
+test('the file that proves ownership to Google is as Google gave it', () => {
+  const [file, ...others] = globSync('google*.html', {
+    cwd: path.join(here, 'public'),
+  })
+  assert.deepEqual(others, [])
+  assert.equal(
+    read(`packages/landing/public/${file}`),
+    `google-site-verification: ${file}`,
+  )
+})
+
 test('every picture exists, keeps its space and has a text alternative', () => {
   const pages = html + screens
   const images = all(/<img\b[^>]*>/g, pages).map((match) => match[0])
