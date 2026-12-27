@@ -12,9 +12,11 @@ import {
 } from 'node:fs'
 import path from 'node:path'
 import { fileURLToPath, pathToFileURL } from 'node:url'
-import { asks, files, flows, parts } from './content.mjs'
+import { asks, files, flows, groupTitles, parts } from './content.mjs'
 
 export const siteUrl = 'https://ahmedtolan2019.github.io/rigorail/'
+const sourceUrl = 'https://github.com/ahmedtolan2019/rigorail/blob/main/'
+const rawUrl = 'https://raw.githubusercontent.com/ahmedtolan2019/rigorail/main/'
 export const basePath = new URL(siteUrl).pathname
 
 const here = fileURLToPath(new URL('./', import.meta.url))
@@ -33,22 +35,42 @@ function swap(html, mark, text) {
 const escapeHtml = (text) =>
   text.replace(/[&<>"]/g, (character) => `&#${character.charCodeAt(0)};`)
 
-/** Every composition in catalog order, with the English name the demo shows. */
-export async function compositions() {
-  const { compositionViews } = await import(
+/** The composition catalog in order, with the English texts the demo shows. */
+export async function catalog() {
+  const { compositionGroups } = await import(
     pathToFileURL(path.join(repository, 'src/modules/compositions/views.ts'))
   )
-  // messages.ts imports through the app's aliases, so read the names as text.
-  // English comes first in the file.
+  // messages.ts imports through the app's aliases, so read the texts from the
+  // file itself. English comes first in it.
   const messages = readRepository('src/modules/compositions/messages.ts')
-  return compositionViews.map((view) => {
-    const name = messages.match(
-      new RegExp(`^ {4}(?:'${view}'|${view}):\\s+(['"])(.+)\\1,$`, 'm'),
+  const text = (key) => {
+    const found = messages.match(
+      new RegExp(`^ {4}(?:'${key}'|${key}):\\s+(['"])(.+)\\1,$`, 'm'),
     )?.[2]
-    if (!name) throw new Error(`No English name for composition ${view}`)
-    return { view, name: name.replaceAll('–', '-') }
+    if (!found) throw new Error(`No English text for ${key}`)
+    return found.replaceAll('–', '-')
+  }
+  return compositionGroups.map(({ id: key, views }) => {
+    const id = key.replace('group', '').toLowerCase()
+    return {
+      id,
+      title: groupTitles[id] ?? text(key),
+      screens: views.map((view) => ({
+        view,
+        name: text(view),
+        hint: text(`${view}Hint`),
+        source: `src/modules/compositions/views/${view}.tsx`,
+      })),
+    }
   })
 }
+
+export const compositions = async () =>
+  (await catalog()).flatMap(({ screens }) => screens)
+
+/** The first view is the page's default and carries no search parameter. */
+const demoLink = (view, index) =>
+  `demo/compositions${index ? `?view=${view}` : ''}`
 
 /** A picture with its dark twin, both `<name>-<theme>.webp` in public/img. */
 const picture = (name, width, height, alt) =>
@@ -57,8 +79,7 @@ const picture = (name, width, height, alt) =>
 async function names() {
   const all = (await compositions()).map(
     ({ view, name }, index) =>
-      // The first view is the page's default and carries no search parameter.
-      `<a href="demo/compositions${index ? `?view=${view}` : ''}">${escapeHtml(name)}</a>`,
+      `<a href="${demoLink(view, index)}">${escapeHtml(name)}</a>`,
   )
   return `${all.slice(0, -1).join(', ')} and ${all.at(-1)}.`
 }
@@ -106,6 +127,12 @@ const withStyles = (html) =>
     `<style>\n${read('styles.css')}</style>`,
   )
 
+const fill = (html, marks) =>
+  Object.entries(marks).reduce(
+    (text, [mark, value]) => swap(text, `<!-- ${mark} -->`, value),
+    html,
+  )
+
 export async function landingPage() {
   const marks = {
     checks: asks.map(askItem).join('\n'),
@@ -122,12 +149,40 @@ export async function landingPage() {
       )
       .join('\n'),
   }
+  return withStyles(fill(read('index.html'), marks))
+}
+
+/** Every composition with its picture. The demo itself is kept out of search. */
+export async function screensPage() {
+  const groups = await catalog()
+  const order = groups.flatMap(({ screens }) => screens.map(({ view }) => view))
+  const card = ({ view, name, hint, source }) =>
+    `<li id="${view}">${picture(`screens/${view}`, 960, 600, `${escapeHtml(name)} screen`)}<h3>${escapeHtml(name)}</h3><p>${escapeHtml(hint)}</p><div class="links"><a class="live" href="${demoLink(view, order.indexOf(view))}" aria-label="Open live: ${escapeHtml(name)}">Open live</a><a href="${sourceUrl}${source}" aria-label="Source: ${escapeHtml(name)}">Source</a></div></li>`
   return withStyles(
-    Object.entries(marks).reduce(
-      (html, [mark, text]) => swap(html, `<!-- ${mark} -->`, text),
-      read('index.html'),
-    ),
+    fill(read('screens.html'), {
+      jump: groups
+        .map(
+          ({ id, title, screens }) =>
+            `<a href="#${id}">${title} <span>${screens.length}</span></a>`,
+        )
+        .join('\n'),
+      groups: groups
+        .map(
+          ({ id, title, screens }) =>
+            `<section class="gallery" id="${id}" aria-labelledby="${id}-title"><div class="wrap"><h2 id="${id}-title">${title}</h2><ul>${screens.map(card).join('\n')}</ul></div></section>`,
+        )
+        .join('\n'),
+      footer: read('index.html').match(/<footer[^]*<\/footer>/)[0],
+    }),
   )
+}
+
+/** What an agent reads about the project: see "AI agents" in README.md. */
+export async function agentGuide() {
+  const screens = (await compositions()).map(
+    ({ name, hint, source }) => `- [${name}](${rawUrl}${source}): ${hint}`,
+  )
+  return fill(read('llms.txt'), { screens: screens.join('\n') })
 }
 
 /**
@@ -190,6 +245,8 @@ async function build(demoBuild) {
   for (const icon of ['favicon.svg', 'apple-touch-icon.png'])
     cpSync(path.join(repository, 'public', icon), path.join(output, icon))
   write('index.html', await landingPage())
+  write('screens.html', await screensPage())
+  write('llms.txt', await agentGuide())
   write('not-found.html', withStyles(read('not-found.html')))
 
   const demo = demoPage(builtDemo)

@@ -27,9 +27,12 @@ node --test packages/landing/build.test.mjs
 | File             | Purpose                                                                                        |
 | ---------------- | ---------------------------------------------------------------------------------------------- |
 | `index.html`     | The page, its text and the small script that follows the scroll                                |
+| `screens.html`   | The page of the 42 screens. Names, texts and groups come from the compositions module          |
+| `llms.txt`       | What an agent reads about the project; the list of screens is added at build time              |
 | `content.mjs`    | The lists on the page as data: the checks and their messages, the flows, the files of a module |
 | `styles.css`     | Placed inside the page at build time                                                           |
 | `scene.js`       | In the `public` folder. The opening: 1,000 pictures in WebGL, no library                       |
+| `copy.js`        | In the `public` folder. The Copy buttons of both pages                                         |
 | `redirect.js`    | Runs in `404.html`: opens demo links, moves links from before the demo had its own path        |
 | `not-found.html` | What a wrong address shows                                                                     |
 | `public/`        | Copied as it is: pictures, font, `sitemap.xml`, `og.png`                                       |
@@ -56,19 +59,37 @@ the repository too.
 
 ## Search engines
 
-- The landing page is the one address offered for indexing: canonical link,
-  structured data and `sitemap.xml` all name it.
-- Every demo page carries `noindex, follow`. Its screens hold sample data and would
-  compete with the landing page for the project's name.
+- Two addresses are offered for indexing, and `sitemap.xml` names both: the landing
+  page for the project, and `/screens` for people who look for a kanban board, an
+  approval route or a data table in React.
+- Every demo page carries `noindex, follow`. It holds sample data, needs JavaScript
+  and would compete with these two.
 - There is no `robots.txt` here. Crawlers read it only at the root of the host
   (`ahmedtolan2019.github.io/robots.txt`), which this repository does not serve.
 - To verify the site in Google Search Console, put the file Google gives you in
   `public/` and merge it.
+- Bing, Yandex, Naver and Seznam take new addresses through IndexNow, without an
+  account. The `.txt` file with the long name in `public/` is the key; it is public by
+  design. After a page is published or its text changes, send it:
+
+  ```sh
+  site=https://ahmedtolan2019.github.io/rigorail
+  key=$(basename packages/landing/public/*.txt .txt)
+  curl -i "https://api.indexnow.org/indexnow?url=$site/screens&key=$key&keyLocation=$site/$key.txt"
+  ```
+
+## AI agents
+
+- `llms.txt` says what the template is, when it fits and when it does not, and links the
+  guides as Markdown. Both pages point to it with `rel="describedby"`. Coding agents
+  read such files; chat assistants read the HTML, and Google ignores the file.
+- The text of both pages is in the HTML, because these readers do not run scripts.
 
 ## When the app changes
 
-- A composition added or removed changes the list of names by itself, and the
-  tests ask for the new count in the text. `packages/landing/public/img/screens.webp` holds all 42
+- A composition added or removed changes the lists of names by itself, and the
+  tests ask for the new count in the text and for its two pictures in
+  `packages/landing/public/img/screens/`: 960 x 600, light and dark. `packages/landing/public/img/screens.webp` holds all 42
   pictures of the opening, seven in a row at 292 x 182.
 - A new step in `npm run check`, or a changed message, fails the tests until the
   page says the same. The red messages are real output: break a copy, run the

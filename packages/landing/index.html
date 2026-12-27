@@ -9,6 +9,7 @@
       content="Open source React template made for AI coding agents. They add and change screens, one command catches what they break. 42 working screens to copy."
     />
     <link rel="canonical" href="https://ahmedtolan2019.github.io/rigorail/" />
+    <link rel="describedby" type="text/markdown" href="llms.txt" />
     <meta name="author" content="Ahmed Tolan" />
     <meta name="color-scheme" content="light dark" />
     <meta name="theme-color" content="#04110f" />
@@ -320,6 +321,7 @@
           <p class="names">
             <!-- names -->
           </p>
+          <p class="more"><a href="screens">See all 42 with pictures</a></p>
         </div>
       </section>
 
@@ -585,24 +587,8 @@
     </footer>
     <p class="skip" role="status" id="status"></p>
 
+    <script src="copy.js"></script>
     <script>
-      for (const button of document.querySelectorAll('[data-copy]')) {
-        const label = button.textContent
-        button.addEventListener('click', async () => {
-          const source = document.getElementById(button.dataset.copy)
-          try {
-            await navigator.clipboard.writeText(source.textContent)
-            button.textContent = 'Copied'
-          } catch {
-            // No clipboard permission: select the text so one keystroke copies it.
-            getSelection().selectAllChildren(source)
-            button.textContent = 'Selected'
-          }
-          document.getElementById('status').textContent = button.textContent
-          setTimeout(() => (button.textContent = label), 2000)
-        })
-      }
-
       const mirror = document.querySelector('.mirror')
       const slider = mirror.querySelector('input')
       let dragged = false
