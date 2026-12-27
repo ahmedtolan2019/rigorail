@@ -66,8 +66,8 @@ the repository too.
   and would compete with these two.
 - There is no `robots.txt` here. Crawlers read it only at the root of the host
   (`ahmedtolan2019.github.io/robots.txt`), which this repository does not serve.
-- To verify the site in Google Search Console, put the file Google gives you in
-  `public/` and merge it.
+- `packages/landing/public/google5881a903ae215d27.html` proves to Google Search
+  Console who owns the site. Keep it: Google checks it again from time to time.
 - Bing, Yandex, Naver and Seznam take new addresses through IndexNow, without an
   account. The `.txt` file with the long name in `public/` is the key; it is public by
   design. After a page is published or its text changes, send it:
