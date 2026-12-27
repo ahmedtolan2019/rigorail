@@ -1,0 +1,45 @@
+# Rigorail
+
+> Rigorail is an open source (MIT) React template made for AI coding agents. It is the frontend only: React 19, TypeScript, Vite 8, Tailwind CSS 4, shadcn/ui, TanStack Query and Router, React Hook Form with Zod. One command, `npm run check`, runs 16 checks that catch what a change broke and say how to fix it.
+
+Create a project without any questions, then start it on local sample data:
+
+```sh
+npm create --yes rigorail@latest my-app -- --install
+cd my-app
+npm run dev
+```
+
+The project needs Node 24 (24.18 or newer) and npm 11. It needs no backend, API key or account to run.
+
+### When it fits
+
+- Admin panels, back offices, ERP and other internal tools: many tables, forms, approvals, roles and reports.
+- Projects where coding agents write most of the changes and must not break earlier work.
+- Interfaces in English and Arabic. Right-to-left layout, dark mode and phone layouts are already done.
+
+### When it does not fit
+
+- Pages that need server rendering, such as a public shop or a blog. It is a single-page app.
+- A full-stack starter. There is no server or database here; the backend is a separate project that agrees with the frontend on `contracts/openapi.yaml`.
+- A native mobile app or a very small page.
+
+### Working inside a project
+
+Read `AGENTS.md` first. `npm run context -- <module>` prints one module's contract, files and checks, and `npm run context -- compositions kanban` does the same for one screen. `npm run module:create -- <name>` writes a new module, and `npm run module:remove -- <name>` takes one out. `npm run check:fast` is for use while editing, and `npm run check` is the full gate.
+
+## Documentation
+
+- [README](https://raw.githubusercontent.com/ahmedtolan2019/rigorail/main/README.md): What it does, what is inside, quick start and seven prompts to copy
+- [AGENTS.md](https://raw.githubusercontent.com/ahmedtolan2019/rigorail/main/AGENTS.md): Rules and commands for agents that work in a project
+- [Architecture](https://raw.githubusercontent.com/ahmedtolan2019/rigorail/main/docs/architecture.md): Module boundaries, state ownership, React and styling rules
+- [Component catalog](https://raw.githubusercontent.com/ahmedtolan2019/rigorail/main/docs/component-catalog.md): The 61 shared components and their exports
+- [Screen recipes](https://raw.githubusercontent.com/ahmedtolan2019/rigorail/main/docs/screen-recipes.md): Lists, details, forms, dashboards and settings, step by step
+- [Backend contract](https://raw.githubusercontent.com/ahmedtolan2019/rigorail/main/docs/backend-contract.md): What the API, sessions and hosting must provide
+- [create-rigorail](https://raw.githubusercontent.com/ahmedtolan2019/rigorail/main/packages/create-rigorail/README.md): Options of the create command
+
+## Screens
+
+The 42 finished screens, each with a link to its source. The name of the source file is the name to use with `npm run context -- compositions`. People can see them at https://ahmedtolan2019.github.io/rigorail/screens and try them at https://ahmedtolan2019.github.io/rigorail/demo/compositions.
+
+<!-- screens -->

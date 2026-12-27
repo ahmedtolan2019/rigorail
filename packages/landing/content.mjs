@@ -143,6 +143,9 @@ export const flows = [
   },
 ]
 
+/** Headings for the page of screens, where the catalog's own name says too little. */
+export const groupTitles = { distinctive: 'Planning and decisions' }
+
 /** The files `npm run module:create` writes, with what each is for. */
 export const files = [
   ['AGENTS.md', 'What an agent reads first'],

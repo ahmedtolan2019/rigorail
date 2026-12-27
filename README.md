@@ -95,7 +95,7 @@ needs you. On the website you can see
 Ask for a list, and the agent has no reason to invent a table. It takes `DataTable` and
 `SavedViews` from the [catalog of 61 components](docs/component-catalog.md) and starts
 from the closest finished screen. There are
-[42 finished screens](https://ahmedtolan2019.github.io/rigorail/demo/compositions):
+[42 finished screens](https://ahmedtolan2019.github.io/rigorail/screens):
 record pages, approval routes, bank reconciliation, import mapping, a kanban board, a
 calendar, an audit log and more.
 

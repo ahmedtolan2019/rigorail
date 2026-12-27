@@ -109,6 +109,19 @@ test('a new project names none of the files the initializer removes', () => {
     )
 })
 
+test('the README explains every option', () => {
+  const read = (file) =>
+    readFileSync(fileURLToPath(new URL(file, import.meta.url)), 'utf8')
+  const options = (text, pattern) =>
+    [...text.matchAll(pattern)].map((match) => match[0]).sort()
+  const help = read('./index.mjs').match(/const HELP = `([^]*?)`/)[1]
+  const table = read('./README.md').match(/## Options([^]*?)\n## /)[1]
+  assert.deepEqual(
+    [...new Set(options(table.match(/^\|.*$/gm).join('\n'), /--[a-z][\w-]*/g))],
+    options(help.split('Options:')[1], /--[a-z][\w-]*/g),
+  )
+})
+
 test('runs when npm starts it through a node_modules/.bin symlink', () => {
   const bin = path.join(
     mkdtempSync(path.join(tmpdir(), 'create-rigorail-')),

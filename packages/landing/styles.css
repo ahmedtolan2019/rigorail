@@ -987,6 +987,158 @@ html:not(.moving) .beam {
   text-decoration-color: currentcolor;
 }
 
+.more {
+  margin-top: 30px;
+  font-size: clamp(19px, 2vw, 27px);
+  font-weight: 650;
+  letter-spacing: -0.02em;
+}
+
+/* The page of screens */
+
+.opener {
+  position: relative;
+  padding-block: clamp(150px, 17vw, 230px) clamp(44px, 6vw, 80px);
+  background: var(--night) url(img/wave-wide.webp) center / cover;
+}
+
+.opener .veil {
+  background:
+    linear-gradient(0deg, #04110f 0, #04110f00 26%),
+    linear-gradient(90deg, #04110ff5 0, #04110fe6 48%, #04110f40 82%);
+}
+
+.opener .intro {
+  max-width: 38em;
+}
+
+.opener .intro a {
+  color: var(--ink);
+}
+
+.jump {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 36px;
+}
+
+.jump a {
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  min-height: 44px;
+  padding-inline: 16px;
+  border: 1px solid #ffffff40;
+  border-radius: 9px;
+  background: #04110fd9;
+  font-size: 16px;
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.jump a:hover {
+  border-color: #ffffff;
+}
+
+.jump span {
+  color: var(--soft);
+  font-weight: 400;
+}
+
+.gallery {
+  padding-block: clamp(56px, 7vw, 104px);
+}
+
+.gallery:nth-of-type(even) {
+  background: var(--tint);
+}
+
+.gallery h2 {
+  font-size: clamp(34px, 4.6vw, 64px);
+}
+
+.gallery ul {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: clamp(40px, 5vw, 72px) clamp(24px, 3vw, 44px);
+  margin-top: clamp(28px, 3.6vw, 52px);
+}
+
+.gallery li {
+  position: relative;
+  scroll-margin-top: 24px;
+}
+
+.gallery picture {
+  display: block;
+  margin-bottom: 20px;
+}
+
+.gallery img {
+  width: 100%;
+  border-radius: 12px;
+  box-shadow:
+    0 0 0 1px var(--line),
+    0 22px 50px -34px #04110f59;
+  transition: box-shadow 0.2s;
+}
+
+.gallery li:has(.live:hover) img {
+  box-shadow:
+    0 0 0 2px var(--rail),
+    0 22px 50px -30px #04110f80;
+}
+
+.gallery p {
+  margin-top: 6px;
+  color: var(--soft);
+  font-size: 17px;
+  text-wrap: pretty;
+}
+
+.gallery .links {
+  gap: 4px 22px;
+  margin-top: 8px;
+  font-size: 17px;
+}
+
+.gallery .links a {
+  padding-block: 8px;
+  color: var(--soft);
+}
+
+.gallery .links a:hover {
+  color: var(--rail);
+}
+
+.gallery .links .live {
+  color: var(--rail);
+  font-weight: 650;
+}
+
+/* The whole card opens the screen; the link to the source stays above it. */
+.live::after {
+  position: absolute;
+  inset: 0;
+  border-radius: 12px;
+  content: '';
+}
+
+.live + a {
+  position: relative;
+  z-index: 1;
+}
+
+.gallery .live:focus-visible {
+  outline: none;
+}
+
+.live:focus-visible::after {
+  outline: 3px solid var(--rail);
+  outline-offset: 6px;
+}
+
 /* Three flows, each card sliding over the last */
 
 .flows .pair {
@@ -1436,6 +1588,28 @@ footer nav {
   }
 
   .files div {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@media (max-width: 719px) {
+  .jump {
+    gap: 8px;
+  }
+
+  .jump a {
+    flex: 1 1 auto;
+    justify-content: center;
+    gap: 7px;
+    padding-inline: 11px;
+    font-size: 15px;
+  }
+
+  .opener .veil {
+    background: linear-gradient(0deg, #04110f 0, #04110fe0 70%, #04110fa6 100%);
+  }
+
+  .gallery ul {
     grid-template-columns: minmax(0, 1fr);
   }
 }
