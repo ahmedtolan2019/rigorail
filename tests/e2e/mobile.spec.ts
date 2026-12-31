@@ -13,10 +13,13 @@ type Presenter = Window & {
   }
 }
 
+// Compare with clientWidth: on a phone an overflowing page widens innerWidth with it.
 async function noHorizontalOverflow(page: Page) {
   expect(
     await page.evaluate(
-      () => document.documentElement.scrollWidth - window.innerWidth,
+      () =>
+        document.documentElement.scrollWidth -
+        document.documentElement.clientWidth,
     ),
   ).toBeLessThanOrEqual(0)
 }
@@ -46,6 +49,43 @@ for (const language of ['en', 'ar'] as const) {
 
     await page.goto('/reports')
     await expect(page.locator('.recharts-surface').first()).toBeVisible()
+    await noHorizontalOverflow(page)
+  })
+}
+
+for (const language of ['en', 'ar'] as const) {
+  test(`${language}: reports fit a 320px screen with a long requester name`, async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width: 320, height: 640 })
+    await page.addInitScript(
+      (value) => localStorage.setItem('rigorail:language', value),
+      language,
+    )
+    await page.goto('/reports')
+    await expect(page.locator('.recharts-surface').first()).toBeVisible()
+    await noHorizontalOverflow(page)
+
+    const requester = page.locator('main li > button bdi').first()
+    await requester.evaluate((name) => {
+      name.textContent = 'Aleksandra Wiśniewska-Kowalczyk van der Westhuizen'
+    })
+    await noHorizontalOverflow(page)
+    // The name gives way; the amount beside it stays whole and inside the card.
+    const amount = await requester.evaluate((name) => {
+      const card = name.closest('[data-slot="card"]')!.getBoundingClientRect()
+      const box = name.nextElementSibling!.getBoundingClientRect()
+      return box.left >= card.left && box.right <= card.right
+    })
+    expect(amount).toBe(true)
+
+    // A custom range and an active filter make the filter line its longest.
+    await page.goto(
+      '/reports?preset=custom&from=2026-01-01&to=2026-12-31&category=%5B%22software%22%5D',
+    )
+    await expect(
+      page.locator('[data-slot="scroll-fade"]').first(),
+    ).toBeVisible()
     await noHorizontalOverflow(page)
   })
 }

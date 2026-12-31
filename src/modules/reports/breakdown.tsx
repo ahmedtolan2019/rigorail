@@ -219,15 +219,16 @@ export function BreakdownTable({
   })
   return (
     <Card className="min-w-0 gap-4 pb-0">
-      <CardHeader>
+      {/* Phones: the three tabs do not fit beside the title, so they get their own row. */}
+      <CardHeader className="max-sm:has-data-[slot=card-action]:grid-cols-[minmax(0,1fr)]">
         <CardTitle>{t('breakdown')}</CardTitle>
         <CardDescription>{t('breakdownHint')}</CardDescription>
-        <CardAction>
+        <CardAction className="max-sm:col-start-1 max-sm:row-span-1 max-sm:row-start-3 max-sm:mt-2 max-sm:justify-self-stretch">
           <Tabs
             value={breakdown}
             onValueChange={(value) => onBreakdownChange(value as Breakdown)}
           >
-            <TabsList>
+            <TabsList className="max-sm:w-full">
               <TabsTrigger value="category" aria-controls="breakdown-results">
                 {t('byCategoryTab')}
               </TabsTrigger>
