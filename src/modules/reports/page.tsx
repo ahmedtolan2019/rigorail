@@ -29,6 +29,7 @@ import { Illustration } from '@/shared/ui/illustration'
 import { Label } from '@/shared/ui/label'
 import { PageHeader } from '@/shared/ui/page'
 import { Failure } from '@/shared/ui/route-feedback'
+import { ScrollFade } from '@/shared/ui/scroll-fade'
 import { Skeleton } from '@/shared/ui/skeleton'
 import { Switch } from '@/shared/ui/switch'
 import {
@@ -214,7 +215,9 @@ function Dashboard() {
           />
         }
       />
-      <div className="mb-3 flex items-center gap-2">
+      {/* One line that scrolls sideways with faded edges on narrow screens. `relative`
+          keeps the hidden part of the compare label inside the scrolling line. */}
+      <ScrollFade className="relative -mx-1 -mt-1 mb-2">
         <DateRangePicker
           value={{
             from,
@@ -242,15 +245,15 @@ function Dashboard() {
           filters={filters}
           onClearAll={() => update({ category: [], owner: [] })}
         />
-        <div className="flex min-w-0 items-center gap-2 ps-1">
+        <div className="flex items-center gap-2 ps-1">
           <Switch
             id="compare"
             checked={search.compare}
             onCheckedChange={(compare) => update({ compare })}
           />
-          <Label htmlFor="compare" className="min-w-0 font-normal">
-            <span className="sr-only md:not-sr-only">{t('compare')}</span>
-            <span className="truncate md:hidden">{t('previous')}</span>
+          <Label htmlFor="compare" className="font-normal whitespace-nowrap">
+            <span className="sr-only lg:not-sr-only">{t('compare')}</span>
+            <span className="lg:hidden">{t('previous')}</span>
           </Label>
         </div>
         {search.compare && (
@@ -260,7 +263,7 @@ function Dashboard() {
             })}
           </span>
         )}
-      </div>
+      </ScrollFade>
       <div className="mb-4 empty:hidden">
         <ActiveFilters
           filters={filters}
@@ -296,7 +299,7 @@ function Dashboard() {
           <div data-guide="reports.kpis">
             <Kpis report={report} />
           </div>
-          <div className="grid gap-3 md:grid-cols-3 lg:gap-4">
+          <div className="grid gap-3 lg:grid-cols-3 lg:gap-4">
             <TrendChart
               report={report}
               metric={search.metric}
@@ -304,7 +307,7 @@ function Dashboard() {
             />
             <StatusChart report={report} />
           </div>
-          <div className="grid gap-3 md:grid-cols-2 lg:gap-4">
+          <div className="grid gap-3 lg:grid-cols-2 lg:gap-4">
             <CategoryChart
               report={report}
               onSelect={(category) => drill({ category: [category] })}
@@ -344,13 +347,13 @@ function DashboardSkeleton() {
       aria-label={t('loading')}
       className="grid gap-3 lg:gap-4"
     >
-      <div className="grid grid-cols-2 gap-3 md:grid-cols-4 lg:gap-4">
+      <div className="grid grid-cols-2 gap-3 lg:grid-cols-4 lg:gap-4">
         {Array.from({ length: 4 }, (_, index) => (
           <Skeleton key={index} className="h-[6.5rem] rounded-xl" />
         ))}
       </div>
-      <div className="grid gap-3 md:grid-cols-3 lg:gap-4">
-        <Skeleton className="h-[21rem] rounded-xl md:col-span-2" />
+      <div className="grid gap-3 lg:grid-cols-3 lg:gap-4">
+        <Skeleton className="h-[21rem] rounded-xl lg:col-span-2" />
         <Skeleton className="h-[21rem] rounded-xl" />
       </div>
       <Skeleton className="h-72 rounded-xl" />

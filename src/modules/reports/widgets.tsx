@@ -52,6 +52,12 @@ const percent = (value: number, digits = 0) =>
     maximumFractionDigits: digits,
   }).format(value)
 
+/**
+ * Arabic amounts ("79.6 ألف US$") join their words with no-break spaces, which push
+ * them out of a card on a small phone. Plain spaces let them wrap between words.
+ */
+const wrappable = (text: string) => text.replaceAll('\u00a0', ' ')
+
 function periodFormat(language: string, bucket: RequestReport['bucket']) {
   return new Intl.DateTimeFormat(language, {
     month: 'short',
@@ -102,19 +108,23 @@ export function Kpis({ report }: { report: RequestReport }) {
     },
   ]
   return (
-    <div className="grid grid-cols-2 gap-3 md:grid-cols-4 lg:gap-4">
+    <div className="grid grid-cols-2 gap-3 lg:grid-cols-4 lg:gap-4">
       {items.map((item) => {
         const good =
           item.delta !== null &&
           (item.lowerIsBetter ? item.delta <= 0 : item.delta >= 0)
         return (
-          <Card key={item.label} className="min-w-0 gap-1 px-4 py-3.5">
-            <p className="truncate text-[0.8125rem] text-muted-foreground">
+          // Cards share their rows, so values line up when only one label wraps.
+          <Card
+            key={item.label}
+            className="row-span-3 grid min-w-0 grid-cols-[minmax(0,1fr)] grid-rows-subgrid gap-1 px-4 py-3.5"
+          >
+            <p className="text-[0.8125rem] text-muted-foreground">
               {item.label}
             </p>
-            <div className="flex items-end justify-between gap-3">
-              <p className="text-xl leading-tight font-semibold tracking-tight tabular-nums xl:text-2xl">
-                <bdi>{item.value}</bdi>
+            <div className="flex items-start justify-between gap-3 lg:items-end">
+              <p className="text-xl leading-tight font-semibold tracking-tight tabular-nums lg:whitespace-nowrap xl:text-2xl">
+                <bdi>{wrappable(item.value)}</bdi>
               </p>
               {wide && item.spark && item.spark.length > 1 && (
                 <div className="w-20">
@@ -122,7 +132,7 @@ export function Kpis({ report }: { report: RequestReport }) {
                 </div>
               )}
             </div>
-            <div className="mt-1 flex min-h-5 flex-wrap items-center gap-x-2 gap-y-1 text-xs text-muted-foreground">
+            <div className="mt-1 flex min-h-5 flex-wrap items-center gap-x-2 gap-y-1 self-start text-xs text-muted-foreground">
               {item.delta !== null && (
                 <span
                   className={cn(
@@ -148,7 +158,7 @@ export function Kpis({ report }: { report: RequestReport }) {
                   <span className="sr-only">{t('vsPrevious')}</span>
                 </span>
               )}
-              {item.note && <span className="truncate">{item.note}</span>}
+              {item.note && <span>{wrappable(item.note)}</span>}
             </div>
           </Card>
         )
@@ -229,7 +239,7 @@ export function TrendChart({
   const value = (input: number) =>
     amount ? compactMoney(input * 100) : compactNumber(input)
   return (
-    <Card className="min-w-0 md:col-span-2">
+    <Card className="min-w-0 lg:col-span-2">
       <CardHeader>
         <CardTitle>{t('trend')}</CardTitle>
         <CardDescription>
@@ -572,13 +582,14 @@ export function TopRequesters({
         <CardDescription>{t('topRequestersHint')}</CardDescription>
       </CardHeader>
       <CardContent>
-        <ul className="grid gap-1">
+        {/* minmax(0,1fr), here and in the button: an auto column grows to the longest name. */}
+        <ul className="grid grid-cols-[minmax(0,1fr)] gap-1">
           {rows.map((row) => (
             <li key={row.key}>
               <button
                 type="button"
                 onClick={() => onSelect(row.key)}
-                className="grid w-full gap-1.5 rounded-md px-2 py-1.5 text-start transition-colors hover:bg-accent focus-visible:ring-2 focus-visible:ring-ring/50 focus-visible:outline-none"
+                className="grid w-full grid-cols-[minmax(0,1fr)] gap-1.5 rounded-md px-2 py-1.5 text-start transition-colors hover:bg-accent focus-visible:ring-2 focus-visible:ring-ring/50 focus-visible:outline-none"
               >
                 <span className="flex items-baseline justify-between gap-3 text-sm">
                   <bdi className="truncate font-medium">{row.label}</bdi>
